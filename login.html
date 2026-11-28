@@ -1,68 +1,49 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login — Makhanani LTSM</title>
+<title>Login — Makhanani LTSM • Xintimani</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/database":"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
 </head>
 <body class="bg-gray-100 flex items-center justify-center min-h-screen p-4"><div class="bg-white rounded-2xl shadow p-6 w-full max-w-md">
-<div class="text-center"><img src="logo.png" class="w-16 h-16 mx-auto bg-gray-100 rounded-full p-1"><h1 class="font-black text-2xl mt-2">Makhanani LTSM</h1><p class="text-xs text-gray-500">Xintimani Group • Joy. Cherished. Mercy.</p><p class="text-xs font-bold mt-1">We TRACK textbooks — We do NOT supply textbooks.</p></div>
+<div class="text-center"><img src="logo.png" class="w-16 h-16 mx-auto bg-gray-100 rounded-full p-1"><p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • MAKHANANI LTSM</p><h1 class="font-black text-2xl mt-1">Makhanani LTSM</h1><p class="text-xs text-gray-500">Joy. Cherished. Mercy.</p><p class="text-xs font-bold mt-1">We TRACK textbooks — We do NOT supply textbooks.</p></div>
 <div class="mt-4 space-y-2">
 <label class="text-xs font-black">EMAIL</label><input id="email" placeholder="e.g. vusi@xintimani.co.za" class="border-2 rounded-lg px-3 py-2 w-full">
 <label class="text-xs font-black">PASSWORD</label><input id="password" type="password" placeholder="Password" class="border-2 rounded-lg px-3 py-2 w-full">
-<label class="text-xs font-black">SCHOOL EMIS (if Teacher / Librarian)</label><select id="emis" class="border-2 rounded-lg px-3 py-2 w-full"><option value="700310854">Wordsworth — 700310854</option><option value="911360870">George Sonto — 911360870</option><option value="911360825">SHIRILELE — 911360825</option><option value="ALL">Super Admin — ALL SCHOOLS</option></select>
 <button id="loginBtn" class="bg-black text-white w-full py-3 rounded-lg font-black">LOGIN →</button>
 <p id="msg" class="text-sm font-bold text-center"></p>
 <p id="debug" class="text-xs text-gray-500 text-center"></p>
 </div>
-<div class="bg-yellow-50 border rounded-xl p-3 mt-4 text-xs">
-<b>Demo Logins (first time):</b><br>
-👑 Super Admin: <b>vusi@xintimani.co.za / vusi123</b> — ALL SCHOOLS<br>
-📚 Librarian: <b>madlala@school.co.za / madlala123</b> — Wordsworth 700310854<br>
-👩‍🏫 Teacher: <b>teacher@school.co.za / teacher123</b> — Wordsworth<br>
-<button onclick="window._seedUsers()" class="bg-yellow-400 px-3 py-1 rounded-full font-black text-xs mt-2">🌱 CREATE DEMO USERS</button>
-</div>
-<p class="text-center text-[11px] text-gray-400 mt-3">Vusi Chauke • 078 023 3263 • info@xintimani.co.za</p>
+<div class="bg-yellow-50 border rounded-xl p-3 mt-4 text-xs"><b>How it works (same as Librarian):</b><br>1. Firebase Auth checks email + password<br>2. Firestore <b>users / UID</b> gives role + EMIS + name<br>3. Redirects to your dashboard<br><br><b>If it says "No profile":</b> Go to Firebase → Firestore → users → Create doc with ID = your Auth UID → fields: name, email, role, emis, department, classes</div>
+<p class="text-center text-[11px] text-gray-400 mt-3">Vusi Chauke • 078 023 3263 • info@xintimani.co.za<br>Xintimani Group Holdings (Pty) Ltd • 2026/934898/07</p>
 </div>
 <script type="module">
 import { initializeApp } from 'firebase/app';
-import { getDatabase, ref, get, push } from 'firebase/database';
-const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", databaseURL: "https://makhanani-ltsm-default-rtdb.firebaseio.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
-const app = initializeApp(firebaseConfig); const db = getDatabase(app);
-window._seedUsers = async () => {
-  let snap = await get(ref(db,'users')); let val = snap.val()||{}; let arr = Object.values(val);
-  let demo = [
-    {name:'Vusi Chauke', email:'vusi@xintimani.co.za', password:'vusi123', role:'SUPER_ADMIN', emis:'ALL', department:'', classes:[]},
-    {name:'Mrs Madlala', email:'madlala@school.co.za', password:'madlala123', role:'LIBRARIAN', emis:'700310854', department:'', classes:[]},
-    {name:'Mr Dube', email:'teacher@school.co.za', password:'teacher123', role:'TEACHER', emis:'700310854', department:'Mathematics', classes:['10A']},
-    {name:'Mrs Nkosi', email:'hod@school.co.za', password:'hod123', role:'HOD', emis:'700310854', department:'Mathematics', classes:['10A']},
-    {name:'Mr Principal', email:'principal@school.co.za', password:'principal123', role:'PRINCIPAL', emis:'700310854', department:'', classes:[]}
-  ];
-  for(let u of demo){ if(!arr.find(x=>String(x.email).toLowerCase()===u.email.toLowerCase())) await push(ref(db,'users'), {...u, createdAt:new Date().toISOString()}); }
-  document.getElementById('msg').textContent='✅ Demo users created — Now login'; document.getElementById('debug').textContent='Users in DB: '+(arr.length+demo.length);
-};
+import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
+import { getFirestore, doc, getDoc } from 'firebase/firestore';
+const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
+const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
 document.getElementById('loginBtn').addEventListener('click', async()=>{
-  let email=document.getElementById('email').value.trim().toLowerCase(); let pass=document.getElementById('password').value; let emisSel=document.getElementById('emis').value;
+  let email=document.getElementById('email').value.trim(); let pass=document.getElementById('password').value;
   if(!email||!pass){ document.getElementById('msg').textContent='❌ Enter email + password'; return; }
-  document.getElementById('msg').textContent='Checking...';
+  document.getElementById('msg').textContent='Checking Firebase Auth...';
   try{
-    let snap=await get(ref(db,'users')); let val=snap.val()||{}; let users=Object.keys(val).map(k=>({id:k, ...val[k]}));
-    document.getElementById('debug').textContent='Found '+users.length+' users in Realtime DB';
-    let found=users.find(u=>String(u.email||'').toLowerCase()===email);
-    if(!found){ document.getElementById('msg').textContent='❌ User not found: '+email+' — Click 🌱 CREATE DEMO USERS first'; return; }
-    if(String(found.password||'')!==pass){ document.getElementById('msg').textContent='❌ Wrong password for '+email; return; }
-    let role=String(found.role||'TEACHER').toUpperCase();
-    // Use EMIS from user, unless Super Admin picks ALL
-    let emis = role==='SUPER_ADMIN' ? 'ALL' : (found.emis||emisSel);
-    let session={uid:found.id, name:found.name, email:found.email, role, emis:String(emis), department:found.department||'', classes:Array.isArray(found.classes)?found.classes:[]};
+    let cred=await signInWithEmailAndPassword(auth,email,pass);
+    let uid=cred.user.uid;
+    document.getElementById('debug').textContent='Auth OK UID='+uid+' — Reading Firestore users/'+uid;
+    let snap=await getDoc(doc(db,'users',uid));
+    if(!snap.exists()){ document.getElementById('msg').textContent='❌ Auth OK but NO Firestore profile users/'+uid+' — Create it in Firestore'; return; }
+    let d=snap.data();
+    let role=String(d.role||'TEACHER').toUpperCase();
+    let session={uid, name:d.name||email, email, role, emis:String(d.emis||'700310854'), department:String(d.department||''), classes:Array.isArray(d.classes)?d.classes:[]};
     localStorage.setItem('makhanani_session', JSON.stringify(session)); localStorage.setItem('session', JSON.stringify(session));
-    document.getElementById('msg').textContent='✅ Welcome '+found.name+' — Redirecting...';
+    document.getElementById('msg').textContent='✅ Welcome '+session.name+' — Redirecting...';
     setTimeout(()=>{
       if(role==='SUPER_ADMIN') location.href='super-admin.html';
       else if(role==='LIBRARIAN') location.href='librarian.html';
       else if(role==='HOD') location.href='hod-dashboard.html';
       else if(role==='PRINCIPAL') location.href='principal-dashboard.html';
       else location.href='teacher-dashboard.html';
-    }, 600);
+    },600);
   }catch(e){ document.getElementById('msg').textContent='❌ '+e.message; }
 });
 </script></body></html>
