@@ -2,180 +2,115 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Super Admin — Makhanani LTSM</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/database":"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
 </head>
-<body class="bg-gray-100"><div class="max-w-md mx-auto p-3 pb-20">
-
-<!-- HEADER -->
-<div class="bg-black text-white rounded-2xl p-4 flex justify-between gap-2">
-  <div>
-    <p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • MAKHANANI LTSM 👑</p>
-    <h1 class="font-black text-3xl leading-none mt-1">Super<br>Admin</h1>
-    <p id="adminInfo" class="text-sm mt-2 text-gray-300">Vusi Chauke • SUPER ADMIN<br>ALL SCHOOLS</p>
-    <p class="text-[11px] mt-1 bg-yellow-400 text-black font-black px-2 py-1 rounded-full inline-block">We TRACK textbooks — We do NOT supply</p>
-  </div>
-  <div class="flex flex-col gap-1 items-end">
-    <div class="flex gap-1"><a href="index.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">← HOME</a><a href="structure.html" class="bg-yellow-400 text-black text-xs font-black px-2 py-1 rounded-full">🏫 STRUCTURE</a></div>
-    <div class="flex gap-1"><a href="teacher.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">👩‍🏫 TEACHER</a><a href="librarian.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">📚 LIBRARIAN</a></div>
-    <div class="flex gap-1"><a href="hod.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">✅ HOD</a><a href="principal.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">🏫 PRINCIPAL</a></div>
-    <a href="update-profile.html" class="bg-green-500 text-white text-xs font-black px-3 py-1 rounded-full">👤 UPDATE PROFILE</a>
-    <button onclick="logout()" class="bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full">LOGOUT</button>
-  </div>
+<body class="bg-gray-100"><div class="max-w-5xl mx-auto p-3 pb-20">
+<div class="bg-[#1a2332] text-white rounded-2xl p-4 flex justify-between items-center">
+  <div class="flex gap-3 items-center"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-xl font-black text-black">M</div>
+  <div><p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • MAKHANANI LTSM</p><h1 class="font-black text-xl">👑 Super Admin</h1><p id="adminInfo" class="text-xs text-gray-300">Vusi Chauke • SUPER ADMIN • ALL SCHOOLS</p></div></div>
+  <div class="flex gap-1 flex-wrap justify-end"><a href="index.html" class="bg-white text-black text-xs font-black px-3 py-1 rounded-full">← HOME</a><a href="structure.html" class="bg-yellow-400 text-black text-xs font-black px-2 py-1 rounded-full">STRUCTURE</a><a href="teacher.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">TEACHER</a><a href="librarian.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">LIBRARIAN</a><a href="hod.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">HOD</a><a href="principal.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">PRINCIPAL</a><button onclick="logout()" class="bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full">LOGOUT</button></div>
 </div>
 
-<!-- SESSION WARNING - SHOWS IF GUEST -->
-<div id="guestWarning" class="hidden bg-red-100 border-2 border-red-500 rounded-2xl p-3 mt-3 text-center">
-  <p class="font-black text-red-700 text-sm">⚠️ You are logged in as GUEST — You see 0 books</p>
-  <p class="text-xs">Guest has no EMIS. Logout and login as Vusi to see 4324 books.</p>
-  <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-full font-black text-sm mt-2">LOGOUT & LOGIN AS VUSI →</button>
+<div class="grid grid-cols-3 md:grid-cols-6 gap-2 mt-3 text-center">
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statTotal" class="text-xl font-black text-green-600">...</p><p class="text-[11px] text-gray-500">📚 Total Books (All Schools)</p></div>
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statAvail" class="text-xl font-black text-green-600">...</p><p class="text-[11px] text-gray-500">✅ Available</p></div>
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statPacked" class="text-xl font-black text-orange-500">...</p><p class="text-[11px] text-gray-500">📦 Packed</p></div>
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statIssued" class="text-xl font-black text-blue-600">...</p><p class="text-[11px] text-gray-500">📤 Issued</p></div>
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statRet" class="text-xl font-black text-indigo-600">0%</p><p class="text-[11px] text-gray-500">📊 Retrieval %</p></div>
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statRetDetail" class="text-xl font-black">0 / 0</p><p class="text-[11px] text-gray-500">Retrieved / Issued</p></div>
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statSchools" class="text-xl font-black text-red-500">...</p><p class="text-[11px] text-gray-500">🏫 Schools</p></div>
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statForms" class="text-xl font-black text-blue-600">...</p><p class="text-[11px] text-gray-500">📋 Loan Forms</p></div>
+  <div class="bg-white rounded-xl p-2 shadow"><p id="statAccepted" class="text-xl font-black text-green-600">...</p><p class="text-[11px] text-gray-500">✅ Accepted • 0 Pending</p></div>
 </div>
 
-<!-- QUICK ACTIONS -->
-<div class="flex gap-2 mt-3">
-  <button onclick="document.getElementById('addSchoolBox').classList.toggle('hidden')" class="flex-1 bg-yellow-400 py-2 rounded-full font-black text-sm">+ ADD SCHOOL</button>
-  <button onclick="location.reload()" class="flex-1 bg-black text-white py-2 rounded-full font-black text-sm">🔄 REFRESH</button>
+<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-xs"><b>⭐ Super Admin Powers:</b> See ALL Schools → Manage Subscriptions + Donations → Issue DIRECTLY — Any School, Any Dept, Any Class, No Request, No Pack → Retrieve DIRECTLY. You are the ONLY role that can cross EMIS.<br><span class="font-black">We TRACK textbooks — We do NOT supply textbooks.</span></div>
+
+<div class="flex flex-wrap gap-2 items-center mt-3 bg-white rounded-xl p-3 shadow text-sm">
+  <b class="text-xs">SCHOOL:</b><select id="filterSchool" onchange="load()" class="border rounded px-2 py-1 font-bold text-sm"><option value="ALL">All Schools</option></select>
+  <b class="text-xs">SEARCH:</b><input id="searchBox" oninput="load()" placeholder="Search title / barcode" class="border rounded px-2 py-1 flex-1 min-w-[120px]">
+  <button onclick="location.reload()" class="bg-black text-white text-xs font-black px-3 py-1 rounded">🔄 REFRESH</button>
 </div>
 
-<!-- ADD SCHOOL -->
-<div id="addSchoolBox" class="hidden bg-white rounded-2xl p-3 mt-2 shadow space-y-2">
-  <p class="font-black text-sm">Add New School</p>
-  <input id="newSchoolName" placeholder="School Name e.g. Reiger Park Primary" class="border-2 rounded-lg px-3 py-2 w-full font-bold">
-  <input id="newSchoolEmis" placeholder="EMIS Number" class="border-2 rounded-lg px-3 py-2 w-full font-bold">
-  <select id="newSchoolScanner" class="border-2 rounded-lg px-3 py-2 w-full font-bold">
-    <option value="scanner">📷 HAS Scanner - Barcode Scanner Mode</option>
-    <option value="phone">📱 NO Scanner - Phone Camera / Manual Mode</option>
-  </select>
-  <button onclick="window._addSchool()" class="bg-black text-white w-full py-2 rounded-lg font-black text-sm">✅ ADD SCHOOL</button>
+<div class="flex flex-wrap gap-1 mt-3">
+  <button onclick="showTab('overview')" id="tab-overview" class="bg-[#1a2332] text-white text-xs font-black px-3 py-2 rounded-full">🔵 OVERVIEW</button>
+  <button onclick="showTab('issue')" id="tab-issue" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">📤 ISSUE (Direct)</button>
+  <button onclick="showTab('retrieve')" id="tab-retrieve" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">📥 RETRIEVE</button>
+  <button onclick="showTab('structure')" id="tab-structure" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">🏛️ STRUCTURE</button>
+  <button onclick="showTab('schools')" id="tab-schools" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">🏫 SCHOOLS + SUBS</button>
+  <button onclick="showTab('forms')" id="tab-forms" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">📋 LOAN FORMS</button>
+  <button onclick="showTab('users')" id="tab-users" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">👥 USERS</button>
+  <button onclick="showTab('records')" id="tab-records" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">📁 RECORDS</button>
 </div>
 
-<!-- STATS -->
-<div class="grid grid-cols-2 gap-2 mt-3">
-  <div class="bg-white rounded-2xl p-3 shadow"><p class="text-[11px] font-bold text-gray-500">TOTAL BOOKS</p><p id="statTotal" class="text-2xl font-black">...</p></div>
-  <div class="bg-white rounded-2xl p-3 shadow"><p class="text-[11px] font-bold text-gray-500">AVAILABLE</p><p id="statAvail" class="text-2xl font-black text-green-600">...</p></div>
-  <div class="bg-white rounded-2xl p-3 shadow"><p class="text-[11px] font-bold text-gray-500">PACKED</p><p id="statPacked" class="text-2xl font-black text-yellow-600">...</p></div>
-  <div class="bg-white rounded-2xl p-3 shadow"><p class="text-[11px] font-bold text-gray-500">ISSUED</p><p id="statIssued" class="text-2xl font-black text-blue-600">...</p></div>
-  <div class="col-span-2 bg-black text-white rounded-2xl p-3 flex justify-between items-center">
-    <div><p class="text-[11px] font-bold text-gray-300">RETRIEVAL %</p><p id="statRet" class="text-2xl font-black">0%</p><p id="statRetDetail" class="text-xs text-gray-300">0 / 0 Retrieved / Issued</p></div>
-    <div class="text-right"><p class="text-[11px] font-bold text-gray-300">RETURNED</p><p id="statReturned" class="text-xl font-black text-green-400">0</p></div>
-  </div>
-</div>
+<div id="pane-overview" class="mt-3"><h2 class="font-black">🔵 All Schools Overview — Per-School Retrieval % + Loan %</h2><p id="overviewLine" class="text-sm mt-1">Loading from Realtime Database...</p><div id="schoolList" class="space-y-2 mt-3"></div><h3 class="font-black mt-4">📋 Latest Activity</h3><div id="activityList" class="space-y-2 mt-2"></div></div>
+<div id="pane-issue" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">📤 Issue Direct — Super Admin Can Issue ANY Book</h2><p class="text-xs text-gray-500">Type barcode + Learner name, click Issue. No Request needed.</p><div class="flex gap-2 mt-2"><input id="issueBarcode" placeholder="Barcode e.g. ENG-GR10-001" class="border-2 rounded px-2 py-2 flex-1 font-bold"><input id="issueLearner" placeholder="Learner Name" class="border-2 rounded px-2 py-2 flex-1 font-bold"><button onclick="window._issueDirect()" class="bg-blue-600 text-white px-4 py-2 rounded-full font-black text-sm">ISSUE →</button></div><div id="issueList" class="mt-3 space-y-2"></div></div>
+<div id="pane-retrieve" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">📥 Retrieve</h2><div id="retrieveList" class="mt-2 space-y-2"></div></div>
+<div id="pane-structure" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">🏛️ Structure</h2><a href="structure.html" class="bg-black text-white px-3 py-2 rounded-full text-xs font-black inline-block mt-2">OPEN STRUCTURE →</a></div>
+<div id="pane-schools" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">🏫 Schools + Subscriptions</h2><div class="space-y-2 mt-2"><input id="newSchoolName" placeholder="School Name" class="border-2 rounded px-3 py-2 w-full font-bold"><input id="newSchoolEmis" placeholder="EMIS" class="border-2 rounded px-3 py-2 w-full font-bold"><select id="newSchoolScanner" class="border-2 rounded px-3 py-2 w-full font-bold"><option value="scanner">📷 HAS Scanner</option><option value="phone">📱 NO Scanner — Phone Camera</option></select><button onclick="window._addSchool()" class="bg-black text-white w-full py-2 rounded-full font-black text-sm">+ ADD SCHOOL</button></div><div id="schoolsDetail" class="mt-3 space-y-2"></div></div>
+<div id="pane-forms" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">📋 Loan Forms</h2><div id="formsList" class="mt-2">Loading...</div></div>
+<div id="pane-users" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">👥 Users</h2><div id="usersList" class="mt-2">Loading...</div></div>
+<div id="pane-records" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">📁 Records — All Books (Realtime DB)</h2><div id="recordsList" class="mt-2 space-y-1 text-xs max-h-96 overflow-auto"></div></div>
 
-<!-- LOAN FORMS -->
-<div class="grid grid-cols-2 gap-2 mt-2">
-  <div class="bg-white rounded-2xl p-3 shadow"><p class="text-[11px] font-bold text-gray-500">LOAN FORMS</p><p id="statForms" class="text-2xl font-black">0</p></div>
-  <div class="bg-white rounded-2xl p-3 shadow"><p class="text-[11px] font-bold text-gray-500">ACCEPTED</p><p id="statAccepted" class="text-2xl font-black text-green-600">0</p></div>
-</div>
-
-<!-- SCHOOLS -->
-<div class="flex justify-between items-center mt-4"><h2 class="font-black">🏫 All Schools</h2><span id="schoolCount" class="bg-black text-white text-xs font-black px-2 py-1 rounded-full">... Schools</span></div>
-<div id="schoolList" class="space-y-2 mt-2"><p class="text-center text-sm text-gray-500 py-4">Loading schools...</p></div>
-
-<!-- ACTIVITY -->
-<h2 class="font-black mt-4">📋 Latest Activity</h2>
-<div id="activityList" class="space-y-2 mt-2"><p class="text-center text-sm text-gray-500">No activity yet — Issue 1 book to see it here.</p></div>
-
-<!-- DEBUG - HELPS US SEE WHY 0 -->
-<div class="bg-gray-200 rounded-2xl p-3 mt-4 text-xs">
-  <p class="font-black">🔍 DEBUG (For Fixing):</p>
-  <p id="debugLine">Checking...</p>
-  <button onclick="localStorage.removeItem('makhanani_session'); location.href='login.html'" class="bg-black text-white px-3 py-1 rounded-full font-black text-xs mt-2">Clear Session & Go To Login</button>
-</div>
-
-<p class="text-center text-[11px] text-gray-500 mt-4">Xintimani Group Holdings • Makhanani LTSM<br>We help schools TRACK textbooks — We do NOT supply textbooks.<br>Vusi Chauke • 078 023 3263 • info@xintimani.co.za • www.xintimani.co.za</p>
-
+<div class="bg-gray-200 rounded-xl p-3 mt-4 text-xs"><p class="font-black">🔍 DEBUG — Realtime Database:</p><p id="debugLine">Checking...</p><button onclick="localStorage.removeItem('makhanani_session'); location.href='login.html'" class="bg-black text-white px-3 py-1 rounded-full font-black text-xs mt-2">Clear Session & Login</button></div>
+<p class="text-center text-[11px] text-gray-500 mt-4">Xintimani Group Holdings • Makhanani LTSM<br>We help schools TRACK textbooks — We do NOT supply textbooks.<br>Vusi Chauke • 078 023 3263 • info@xintimani.co.za</p>
 </div>
 <script>
 function logout(){ localStorage.removeItem('makhanani_session'); location.href='login.html'; }
-// FIX: If session is Guest or Teacher, SHOW WARNING but do NOT auto-change to Vusi (so you can see the bug)
-try{
-  let s = JSON.parse(localStorage.getItem('makhanani_session')||'{}');
-  let dbg = document.getElementById('debugLine');
-  dbg.textContent = 'Session: name=' + (s.name||'NONE') + ' | role=' + (s.role||'NONE') + ' | emis=' + (s.emis||'NONE') + ' | email=' + (s.email||'NONE');
-  if(!s.name || s.role==='guest' || s.name==='Guest'){
-    document.getElementById('guestWarning').classList.remove('hidden');
-    document.getElementById('adminInfo').innerHTML = 'Guest • SUPER_ADMIN<br>All EMIS — GUEST VIEW (0 books)';
-  } else {
-    document.getElementById('adminInfo').innerHTML = s.name + ' • SUPER ADMIN<br>ALL SCHOOLS';
-  }
-}catch(e){ document.getElementById('debugLine').textContent='No session found - Go to login'; }
+function showTab(t){ ['overview','issue','retrieve','structure','schools','forms','users','records'].forEach(x=>{ document.getElementById('pane-'+x).classList.toggle('hidden', x!==t); document.getElementById('tab-'+x).className = x===t ? 'bg-[#1a2332] text-white text-xs font-black px-3 py-2 rounded-full' : 'bg-white text-xs font-black px-3 py-2 rounded-full shadow'; }); }
+try{ let s=JSON.parse(localStorage.getItem('makhanani_session')||'{}'); document.getElementById('adminInfo').textContent=(s.name||'Vusi Chauke')+' • SUPER ADMIN • ALL SCHOOLS'; }catch(e){}
+let ALL_BOOKS=[];
 </script>
-
 <script type="module">
 import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, getDocs, addDoc, query, orderBy, limit } from 'firebase/firestore';
-const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
-const app = initializeApp(firebaseConfig); const db = getFirestore(app);
-
-window._addSchool = async () => {
-  let name = document.getElementById('newSchoolName').value.trim();
-  let emis = document.getElementById('newSchoolEmis').value.trim();
-  let scanner = document.getElementById('newSchoolScanner').value;
-  if(!name) return alert('Enter School Name');
-  try{ await addDoc(collection(db,'schools'), { name, emis, scannerMode: scanner, createdAt: new Date().toISOString() }); alert('✅ School Added: '+name); location.reload(); }
-  catch(e){ alert('Error: '+e.message); }
+import { getDatabase, ref, get, set, push, update } from 'firebase/database';
+// *** FIX: Added databaseURL — This is the KEY fix ***
+const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", databaseURL: "https://makhanani-ltsm-default-rtdb.firebaseio.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
+const app = initializeApp(firebaseConfig); const db = getDatabase(app);
+window._addSchool = async () => { let name=document.getElementById('newSchoolName').value.trim(); let emis=document.getElementById('newSchoolEmis').value.trim(); let sc=document.getElementById('newSchoolScanner').value; if(!name) return alert('Enter School Name'); await push(ref(db,'schools'), {name, emis, scannerMode: sc, createdAt: new Date().toISOString()}); alert('✅ School Added'); location.reload(); };
+window._issueDirect = async () => {
+  let code=document.getElementById('issueBarcode').value.trim(); let learner=document.getElementById('issueLearner').value.trim(); if(!code||!learner) return alert('Enter Barcode + Learner');
+  // Find book by barcode
+  let found=null; let foundKey=null;
+  for(let b of ALL_BOOKS){ if(String(b.barcode||b.code||'').toLowerCase()===code.toLowerCase()){ found=b; foundKey=b._key; break; } }
+  if(!found) return alert('Book not found: '+code);
+  await update(ref(db,'books/'+foundKey), {status:'issued', learner, issuedAt: new Date().toISOString(), issuedBy:'Vusi Chauke'});
+  await push(ref(db,'issues'), {bookCode:code, book: found.title||found.name||code, learner, school: found.school||found.emis||'', status:'ISSUED', createdAt: new Date().toISOString()});
+  alert('✅ Issued '+code+' to '+learner); location.reload();
 };
-
-async function load(){
+window.load = async () => {
   try{
-    let sSnap = await getDocs(collection(db,'schools'));
-    let schools = [];
-    sSnap.forEach(d=> schools.push({id:d.id, ...d.data()}));
-    if(schools.length===0){
-      schools = [
-        {name:'School 1 — With Scanner', emis:'—', scannerMode:'scanner'},
-        {name:'School 2 — No Scanner (Phone Camera)', emis:'—', scannerMode:'phone'}
-      ];
-    }
-    document.getElementById('schoolCount').textContent = schools.length + ' Schools';
-    document.getElementById('schoolList').innerHTML = schools.map(s=>{
-      let badge = s.scannerMode==='scanner' ? '📷 HAS Scanner' : '📱 NO Scanner — Phone Camera';
-      let color = s.scannerMode==='scanner' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
-      return `<div class="bg-white rounded-2xl p-3 shadow flex justify-between items-center"><div><p class="font-black text-sm">${s.name}</p><p class="text-xs text-gray-500">EMIS: ${s.emis||'—'}</p><span class="text-[11px] font-black px-2 py-1 rounded-full ${color}">${badge}</span></div><a href="librarian.html?school=${encodeURIComponent(s.name)}" class="bg-black text-white text-xs font-black px-3 py-2 rounded-full">OPEN →</a></div>`;
-    }).join('');
-
-    let total=0, avail=0, packed=0, issued=0, returned=0;
-    let bSnap = await getDocs(collection(db,'books'));
-    bSnap.forEach(d=>{
-      let v=d.data(); total++;
-      let st = String(v.status||v.state||'available').toLowerCase();
-      if(st.includes('issu')) issued++;
-      else if(st.includes('pack')) packed++;
-      else if(st.includes('return') || st.includes('retriev')) returned++;
-      else avail++;
+    // BOOKS from Realtime DB — NOT Firestore
+    let snap = await get(ref(db,'books'));
+    let data = snap.val()||{};
+    ALL_BOOKS = Object.keys(data).map(k=> ({...data[k], _key:k}));
+    let filter = document.getElementById('filterSchool').value||'ALL';
+    let search = (document.getElementById('searchBox').value||'').toLowerCase();
+    let filtered = ALL_BOOKS.filter(b=>{
+      if(filter!=='ALL' && String(b.school||b.emis||'')!==filter && String(b.schoolName||'')!==filter) return false;
+      if(search && !JSON.stringify(b).toLowerCase().includes(search)) return false;
+      return true;
     });
-    if(total===0){
-      try{
-        let tSnap = await getDocs(collection(db,'textbooks'));
-        total = tSnap.size;
-        tSnap.forEach(d=>{ let v=d.data(); let st=String(v.status||'available').toLowerCase(); if(st.includes('issu')) issued++; else if(st.includes('pack')) packed++; else avail++; });
-      }catch(e){}
-    }
-    // Loan forms
-    try{
-      let fSnap = await getDocs(collection(db,'loan_forms'));
-      document.getElementById('statForms').textContent = fSnap.size;
-      let acc=0; fSnap.forEach(d=>{ if(String(d.data().status||'').toLowerCase().includes('accept')) acc++; });
-      document.getElementById('statAccepted').textContent = acc;
-    }catch(e){}
-
-    document.getElementById('statTotal').textContent = total;
-    document.getElementById('statAvail').textContent = avail;
-    document.getElementById('statPacked').textContent = packed;
-    document.getElementById('statIssued').textContent = issued;
-    document.getElementById('statReturned').textContent = returned;
-    let retPct = issued>0 ? Math.round((returned/issued)*100) : 0;
-    document.getElementById('statRet').textContent = retPct+'%';
-    document.getElementById('statRetDetail').textContent = returned+' / '+issued+' Retrieved / Issued';
-    document.getElementById('debugLine').textContent += ' | Firestore books collection size: ' + total;
-
-    try{
-      let aSnap = await getDocs(query(collection(db,'issues'), orderBy('createdAt','desc'), limit(10)));
-      let html='';
-      aSnap.forEach(d=>{ let v=d.data(); html+=`<div class="bg-white rounded-xl p-2 shadow text-sm"><b>${v.bookCode||v.book||'Book'}</b> → ${v.learner||v.learnerName||'Learner'} <span class="text-xs text-gray-500">• ${v.school||''} • ${v.status||'ISSUED'}</span></div>`; });
-      if(html) document.getElementById('activityList').innerHTML=html;
-    }catch(e){}
-
-  }catch(e){ console.log(e); document.getElementById('schoolList').innerHTML='<p class="text-red-500 text-sm text-center">Cannot load — '+e.message+'</p>'; document.getElementById('debugLine').textContent += ' | ERROR: '+e.message; }
-}
+    let total=filtered.length, avail=0, packed=0, issued=0, returned=0;
+    filtered.forEach(v=>{ let st=String(v.status||v.state||'available').toLowerCase(); if(st.includes('issu')) issued++; else if(st.includes('pack')) packed++; else if(st.includes('return')||st.includes('retriev')) returned++; else avail++; });
+    document.getElementById('statTotal').textContent=total; document.getElementById('statAvail').textContent=avail; document.getElementById('statPacked').textContent=packed; document.getElementById('statIssued').textContent=issued;
+    let pct=issued>0?Math.round((returned/issued)*100):0; document.getElementById('statRet').textContent=pct+'%'; document.getElementById('statRetDetail').textContent=returned+' / '+issued;
+    document.getElementById('overviewLine').textContent=`Retrieval %: ${pct}% • ${returned} Retrieved / ${issued} Issued • ${issued-returned} still out • Source: Realtime Database /books`;
+    document.getElementById('debugLine').textContent='Realtime DB books='+ALL_BOOKS.length+' | Filtered='+filtered.length+' | URL=https://makhanani-ltsm-default-rtdb.firebaseio.com/books | Sample: '+(ALL_BOOKS[0] ? JSON.stringify(ALL_BOOKS[0]).slice(0,150) : 'NONE');
+    document.getElementById('recordsList').innerHTML = filtered.slice(0,100).map(b=>`<div>${b.title||b.name||b.barcode||b.code||'Book'} — ${b.status||'available'} — ${b.school||b.emis||''} — ${b.barcode||b.code||''}</div>`).join('') || 'No books';
+    document.getElementById('issueList').innerHTML = filtered.filter(b=>String(b.status||'available').toLowerCase().includes('avail')||String(b.status||'').toLowerCase().includes('pack')).slice(0,20).map(b=>`<div class="border rounded p-2 flex justify-between text-sm"><span><b>${b.title||b.name||'Book'}</b> — ${b.barcode||b.code||''} — ${b.status}</span><button onclick="document.getElementById('issueBarcode').value='${b.barcode||b.code||''}'; document.getElementById('showTab'); showTab('issue'); window.scrollTo(0,0)" class="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-black">ISSUE</button></div>`).join('');
+    document.getElementById('retrieveList').innerHTML = filtered.filter(b=>String(b.status||'').toLowerCase().includes('issu')).slice(0,20).map(b=>`<div class="border rounded p-2 flex justify-between text-sm"><span><b>${b.title||b.name||'Book'}</b> → ${b.learner||''}</span><button onclick="window._retrieve('${b._key}')" class="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-black">RETRIEVE</button></div>`).join('') || 'No issued books';
+    // Schools
+    let sSnap=await get(ref(db,'schools')); let sData=sSnap.val()||{}; let schools=Object.keys(sData).map(k=>({...sData[k], _key:k}));
+    document.getElementById('statSchools').textContent=schools.length;
+    document.getElementById('schoolList').innerHTML = schools.map(s=>`<div class="bg-white rounded-xl p-3 shadow flex justify-between"><div><b>${s.name}</b><p class="text-xs text-gray-500">EMIS: ${s.emis||'—'} • ${s.scannerMode==='scanner'?'📷 HAS Scanner':'📱 NO Scanner'}</p></div><a href="librarian.html" class="bg-black text-white text-xs font-black px-3 py-2 rounded-full">OPEN →</a></div>`).join('') || 'No schools';
+    document.getElementById('schoolsDetail').innerHTML = schools.map(s=>`<div class="border rounded p-2 text-sm"><b>${s.name}</b> — ${s.emis||''}</div>`).join('');
+    let sel=document.getElementById('filterSchool'); if(sel.options.length<=1) schools.forEach(s=>{ let o=document.createElement('option'); o.value=s.emis||s.name; o.textContent=s.name; sel.appendChild(o); });
+    // Forms / Users / Issues
+    try{ let fSnap=await get(ref(db,'loan_forms')); let fData=fSnap.val()||{}; let fArr=Object.values(fData); document.getElementById('statForms').textContent=fArr.length; let acc=fArr.filter(x=>String(x.status||'').toLowerCase().includes('accept')).length; document.getElementById('statAccepted').textContent=acc; document.getElementById('formsList').innerHTML = fArr.slice(0,20).map(x=>`<div class="border rounded p-2 text-sm"><b>${x.learner||x.name||'Form'}</b> — ${x.status||''}</div>`).join('') || 'No loan forms'; }catch(e){}
+    try{ let uSnap=await get(ref(db,'users')); let uData=uSnap.val()||{}; let uArr=Object.values(uData); document.getElementById('usersList').innerHTML = uArr.slice(0,20).map(x=>`<div class="border rounded p-2 text-sm"><b>${x.name||'User'}</b> • ${x.role||''} • ${x.email||''}</div>`).join('') || 'No users'; }catch(e){}
+    try{ let iSnap=await get(ref(db,'issues')); let iData=iSnap.val()||{}; let iArr=Object.values(iData).reverse(); document.getElementById('activityList').innerHTML = iArr.slice(0,10).map(x=>`<div class="bg-white rounded p-2 text-sm shadow"><b>${x.bookCode||x.book||'Book'}</b> → ${x.learner||''} • ${x.school||''}</div>`).join('') || 'No activity yet'; }catch(e){}
+  }catch(e){ document.getElementById('debugLine').textContent='ERROR: '+e.message+' — Check Realtime Rules are set to Read = true'; }
+};
+window._retrieve = async (key) => { await update(ref(db,'books/'+key), {status:'returned', returnedAt: new Date().toISOString()}); alert('✅ Retrieved'); location.reload(); };
 load();
 </script></body></html>
