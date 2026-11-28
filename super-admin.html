@@ -1,116 +1,286 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Super Admin — Makhanani LTSM</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/database":"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
+<style>.tabBtn.active{background:#000;color:#fff}.tabBtn{white-space:nowrap}input,select,textarea{outline:none}</style>
 </head>
-<body class="bg-gray-100"><div class="max-w-5xl mx-auto p-3 pb-20">
-<div class="bg-[#1a2332] text-white rounded-2xl p-4 flex justify-between items-center">
-  <div class="flex gap-3 items-center"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-xl font-black text-black">M</div>
-  <div><p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • MAKHANANI LTSM</p><h1 class="font-black text-xl">👑 Super Admin</h1><p id="adminInfo" class="text-xs text-gray-300">Vusi Chauke • SUPER ADMIN • ALL SCHOOLS</p></div></div>
-  <div class="flex gap-1 flex-wrap justify-end"><a href="index.html" class="bg-white text-black text-xs font-black px-3 py-1 rounded-full">← HOME</a><a href="structure.html" class="bg-yellow-400 text-black text-xs font-black px-2 py-1 rounded-full">STRUCTURE</a><a href="teacher.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">TEACHER</a><a href="librarian.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">LIBRARIAN</a><a href="hod.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">HOD</a><a href="principal.html" class="bg-white text-black text-xs font-black px-2 py-1 rounded-full">PRINCIPAL</a><button onclick="logout()" class="bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full">LOGOUT</button></div>
+<body class="bg-gray-100 pb-24"><div class="max-w-7xl mx-auto p-3">
+<div class="bg-black text-white rounded-2xl p-4 flex justify-between items-center sticky top-0 z-50"><div class="flex items-center gap-3"><img src="logo.png" class="w-10 h-10 object-contain bg-white rounded-full p-1"><div><p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI • MAKHANANI LTSM</p><h1 class="font-black text-xl">👑 Super Admin</h1><p id="who" class="text-xs text-gray-300">Super Admin</p></div></div><div class="flex gap-1 flex-wrap justify-end"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-xs">← HOME</a><button id="logoutBtn" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-xs">LOGOUT</button></div></div>
+
+<div class="grid grid-cols-3 md:grid-cols-6 gap-2 mt-3">
+<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black" id="cTotal">0</p><p class="text-xs text-gray-500">📚 Total Books (ALL)</p></div>
+<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-green-700" id="cAvail">0</p><p class="text-xs text-gray-500">✅ Available</p></div>
+<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-yellow-700" id="cPacked">0</p><p class="text-xs text-gray-500">📦 Packed</p></div>
+<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-blue-700" id="cIssued">0</p><p class="text-xs text-gray-500">📤 Currently Issued</p></div>
+<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-purple-200"><p class="text-2xl font-black text-purple-700" id="cRetPct">0%</p><p class="text-xs text-gray-500">🔁 Retrieval %</p></div>
+<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black" id="cRetDetail">0 / 0</p><p class="text-xs text-gray-500">Retrieved / Issued</p></div></div>
+
+<div class="grid grid-cols-3 gap-2 mt-2">
+<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-blue-200"><p class="text-2xl font-black text-blue-700" id="loanTotal">0</p><p class="text-xs text-gray-500">📄 Loan Forms (ALL)</p></div>
+<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-green-200"><p class="text-2xl font-black text-green-700" id="loanAccepted">0</p><p class="text-xs text-gray-500">✅ Accepted • <span id="loanRate">0%</span></p></div>
+<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-red-200"><p class="text-2xl font-black text-red-700" id="cUsers">0</p><p class="text-xs text-gray-500">👥 Users (ALL)</p></div></div>
+
+<div class="bg-white rounded-2xl p-3 mt-3 shadow flex gap-2 flex-wrap items-center">
+<label class="text-xs font-black">SCHOOL:</label><select id="filterSchool" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="">All Schools</option><option value="700310854">Wordsworth — 700310854</option><option value="911360870">George Sonto — 911360870</option><option value="911360825">SHIRILELE — 911360825</option></select>
+<label class="text-xs font-black">DEPT:</label><select id="filterDept" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="">All Depts</option></select>
+<label class="text-xs font-black">SEARCH:</label><input id="searchBox" placeholder="Search title / barcode / learner..." class="border-2 rounded-lg px-2 py-2 w-48">
+<button onclick="window._exportCSV()" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black text-xs">⬇️ EXPORT CSV</button>
 </div>
 
-<div class="grid grid-cols-3 md:grid-cols-6 gap-2 mt-3 text-center">
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statTotal" class="text-xl font-black text-green-600">...</p><p class="text-[11px] text-gray-500">📚 Total Books (All Schools)</p></div>
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statAvail" class="text-xl font-black text-green-600">...</p><p class="text-[11px] text-gray-500">✅ Available</p></div>
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statPacked" class="text-xl font-black text-orange-500">...</p><p class="text-[11px] text-gray-500">📦 Packed</p></div>
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statIssued" class="text-xl font-black text-blue-600">...</p><p class="text-[11px] text-gray-500">📤 Issued</p></div>
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statRet" class="text-xl font-black text-indigo-600">0%</p><p class="text-[11px] text-gray-500">📊 Retrieval %</p></div>
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statRetDetail" class="text-xl font-black">0 / 0</p><p class="text-[11px] text-gray-500">Retrieved / Issued</p></div>
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statSchools" class="text-xl font-black text-red-500">...</p><p class="text-[11px] text-gray-500">🏫 Schools</p></div>
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statForms" class="text-xl font-black text-blue-600">...</p><p class="text-[11px] text-gray-500">📋 Loan Forms</p></div>
-  <div class="bg-white rounded-xl p-2 shadow"><p id="statAccepted" class="text-xl font-black text-green-600">...</p><p class="text-[11px] text-gray-500">✅ Accepted • 0 Pending</p></div>
+<div class="bg-yellow-50 border-2 border-yellow-400 rounded-2xl p-3 mt-3 text-sm"><b>📌 Super Admin Rules:</b> You see <b>ALL schools</b>. Only YOU can change Subscriptions, Donations, Users, and Structure. You can <b>Issue DIRECT</b> (AVAILABLE + PACKED) for ANY school — no Request / Pack needed.<br><b>We TRACK textbooks — We do NOT supply textbooks.</b></div>
+<div id="debugBox" class="bg-gray-200 rounded-xl p-2 mt-2 text-xs">DEBUG: <span id="debugLine">Connecting to Realtime DB...</span></div>
+
+<div class="flex gap-1 overflow-x-auto mt-3 pb-1">
+<button data-tab="overview" class="tabBtn active bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">🌍 OVERVIEW</button>
+<button data-tab="issue" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">📤 ISSUE DIRECT</button>
+<button data-tab="retrieve" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">🔁 RETRIEVE</button>
+<button data-tab="structure" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">🏗️ STRUCTURE</button>
+<button data-tab="schools" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">🏫 SCHOOLS + SUBS</button>
+<button data-tab="loan" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">📄 LOAN FORMS</button>
+<button data-tab="users" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">👥 USERS</button>
+<button data-tab="records" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">📋 RECORDS</button></div>
+
+<div id="tab-overview" class="tabPage bg-white rounded-2xl p-4 mt-2 shadow">
+<h2 class="font-black text-xl">🌍 Overview — All Schools</h2>
+<div class="bg-purple-50 border rounded-xl p-3 text-sm mt-2"><b>🔁 Retrieval %: <span id="retPctBox">0%</span></b> • <span id="retDetailBox">0 Retrieved / 0 Issued</span> • <span id="retStillBox">0 still out</span></div>
+<div class="grid md:grid-cols-3 gap-3 mt-3" id="schoolCards"></div>
+<h3 class="font-black mt-4">⚠️ Lowest Retrieval Classes — Needs Attention</h3><div id="lowestList" class="space-y-2 mt-2 text-sm"></div>
+<h3 class="font-black mt-3">📚 All Books (Filtered)</h3><div id="allBooksList" class="space-y-2 mt-2 text-sm"></div></div>
+
+<div id="tab-issue" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow">
+<h2 class="font-black text-xl">📤 Issue DIRECT — Any School</h2><p class="text-xs text-gray-500">Super Admin Bypass: Issue AVAILABLE + PACKED for ANY school. Grade must still match. 1 Learner = 1 Title.</p>
+<div class="grid md:grid-cols-3 gap-2 mt-3">
+<select id="issueBook" class="border-2 rounded-lg px-3 py-2"><option value="">— Pick AVAILABLE / PACKED Book —</option></select>
+<div class="flex gap-1"><input id="issueScan" placeholder="OR Scan Barcode" class="border-2 rounded-lg px-3 py-2 flex-1"><button onclick="window._openScanner('issue')" class="bg-black text-white px-3 py-2 rounded-lg font-black text-sm">📷 SCAN</button></div>
+<select id="issueLearner" class="border-2 rounded-lg px-3 py-2"><option value="">— Pick Learner —</option></select></div>
+<button id="issueBtn" class="bg-green-600 text-white w-full py-2 rounded-lg font-black mt-2">📤 ISSUE DIRECT →</button><p id="issueMsg" class="text-sm font-bold mt-1"></p></div>
+
+<div id="tab-retrieve" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow">
+<h2 class="font-black text-xl">🔁 Retrieve — Any School</h2>
+<div class="grid md:grid-cols-2 gap-2 mt-3"><select id="retBook" class="border-2 rounded-lg px-3 py-2"><option value="">— Pick ISSUED Book —</option></select><div class="flex gap-1"><input id="retScan" placeholder="OR Scan Barcode" class="border-2 rounded-lg px-3 py-2 flex-1"><button onclick="window._openScanner('retrieve')" class="bg-black text-white px-3 py-2 rounded-lg font-black text-sm">📷 SCAN</button></div></div>
+<button id="retBtn" class="bg-orange-600 text-white w-full py-2 rounded-lg font-black mt-2">🔁 RETRIEVE BOOK →</button><p id="retMsg" class="text-sm font-bold mt-1"></p>
+<h3 class="font-black mt-3">Still Out</h3><div id="stillOutList" class="space-y-2 mt-2 text-sm"></div></div>
+
+<div id="tab-structure" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow">
+<h2 class="font-black text-xl">🏗️ Structure — Departments / Subjects / Classes</h2>
+<p class="text-xs text-gray-500">This is the master structure. If this is empty, Teachers see blank Class dropdowns and HODs see 0 requests.</p>
+<div class="flex gap-2 flex-wrap mt-3">
+<button onclick="window._seedStructure()" class="bg-black text-white px-4 py-2 rounded-lg font-black text-sm">🌱 SEED ALL 3 SCHOOLS</button>
+<button onclick="window._openAdd('department')" class="bg-yellow-400 px-4 py-2 rounded-lg font-black text-sm">+ DEPARTMENT</button>
+<button onclick="window._openAdd('subject')" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-black text-sm">+ SUBJECT</button>
+<button onclick="window._openAdd('class')" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black text-sm">+ CLASS</button>
 </div>
+<div class="grid md:grid-cols-3 gap-3 mt-3">
+<div><h3 class="font-black">Departments</h3><div id="deptList" class="space-y-2 mt-2 text-sm"></div></div>
+<div><h3 class="font-black">Subjects</h3><div id="subjList" class="space-y-2 mt-2 text-sm"></div></div>
+<div><h3 class="font-black">Classes</h3><div id="classList" class="space-y-2 mt-2 text-sm"></div></div>
+</div></div>
 
-<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-xs"><b>⭐ Super Admin Powers:</b> See ALL Schools → Manage Subscriptions + Donations → Issue DIRECTLY — Any School, Any Dept, Any Class, No Request, No Pack → Retrieve DIRECTLY. You are the ONLY role that can cross EMIS.<br><span class="font-black">We TRACK textbooks — We do NOT supply textbooks.</span></div>
+<div id="tab-schools" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow">
+<h2 class="font-black text-xl">🏫 Schools + Subscriptions + Donations</h2>
+<div class="flex gap-2 flex-wrap mt-3"><button onclick="window._seedSchools()" class="bg-black text-white px-4 py-2 rounded-lg font-black text-sm">🌱 SEED 3 SCHOOLS</button><button onclick="window._openAddSchool()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black text-sm">+ ADD SCHOOL</button></div>
+<div id="schoolsList" class="space-y-3 mt-3 text-sm"></div></div>
 
-<div class="flex flex-wrap gap-2 items-center mt-3 bg-white rounded-xl p-3 shadow text-sm">
-  <b class="text-xs">SCHOOL:</b><select id="filterSchool" onchange="load()" class="border rounded px-2 py-1 font-bold text-sm"><option value="ALL">All Schools</option></select>
-  <b class="text-xs">SEARCH:</b><input id="searchBox" oninput="load()" placeholder="Search title / barcode" class="border rounded px-2 py-1 flex-1 min-w-[120px]">
-  <button onclick="location.reload()" class="bg-black text-white text-xs font-black px-3 py-1 rounded">🔄 REFRESH</button>
-</div>
+<div id="tab-loan" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow">
+<h2 class="font-black text-xl">📄 Loan Forms — All Schools</h2>
+<div class="flex gap-2 mt-2"><button onclick="window._filterLoan('ALL')" class="bg-black text-white px-3 py-1 rounded-lg font-bold text-xs">ALL</button><button onclick="window._filterLoan('PENDING')" class="bg-yellow-400 px-3 py-1 rounded-lg font-black text-xs">⏳ PENDING</button><button onclick="window._filterLoan('ACCEPTED')" class="bg-green-600 text-white px-3 py-1 rounded-lg font-bold text-xs">✅ ACCEPTED</button></div>
+<div id="loanList" class="space-y-2 mt-3 text-sm"></div></div>
 
-<div class="flex flex-wrap gap-1 mt-3">
-  <button onclick="showTab('overview')" id="tab-overview" class="bg-[#1a2332] text-white text-xs font-black px-3 py-2 rounded-full">🔵 OVERVIEW</button>
-  <button onclick="showTab('issue')" id="tab-issue" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">📤 ISSUE (Direct)</button>
-  <button onclick="showTab('retrieve')" id="tab-retrieve" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">📥 RETRIEVE</button>
-  <button onclick="showTab('structure')" id="tab-structure" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">🏛️ STRUCTURE</button>
-  <button onclick="showTab('schools')" id="tab-schools" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">🏫 SCHOOLS + SUBS</button>
-  <button onclick="showTab('forms')" id="tab-forms" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">📋 LOAN FORMS</button>
-  <button onclick="showTab('users')" id="tab-users" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">👥 USERS</button>
-  <button onclick="showTab('records')" id="tab-records" class="bg-white text-xs font-black px-3 py-2 rounded-full shadow">📁 RECORDS</button>
-</div>
+<div id="tab-users" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow">
+<h2 class="font-black text-xl">👥 Users — All Schools</h2><p class="text-xs text-gray-500">Users are stored in Realtime DB /users. Login uses localStorage session (no Firebase Auth needed).</p>
+<div class="flex gap-2 flex-wrap mt-2"><input id="userSearch" placeholder="Search name / email..." class="border-2 rounded-lg px-3 py-2 flex-1"><select id="userRoleFilter" class="border-2 rounded-lg px-3 py-2"><option value="">All Roles</option><option>SUPER_ADMIN</option><option>PRINCIPAL</option><option>LIBRARIAN</option><option>HOD</option><option>TEACHER</option></select></div>
+<div id="usersList" class="space-y-2 mt-3 text-sm"></div></div>
 
-<div id="pane-overview" class="mt-3"><h2 class="font-black">🔵 All Schools Overview — Per-School Retrieval % + Loan %</h2><p id="overviewLine" class="text-sm mt-1">Loading from Realtime Database...</p><div id="schoolList" class="space-y-2 mt-3"></div><h3 class="font-black mt-4">📋 Latest Activity</h3><div id="activityList" class="space-y-2 mt-2"></div></div>
-<div id="pane-issue" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">📤 Issue Direct — Super Admin Can Issue ANY Book</h2><p class="text-xs text-gray-500">Type barcode + Learner name, click Issue. No Request needed.</p><div class="flex gap-2 mt-2"><input id="issueBarcode" placeholder="Barcode e.g. ENG-GR10-001" class="border-2 rounded px-2 py-2 flex-1 font-bold"><input id="issueLearner" placeholder="Learner Name" class="border-2 rounded px-2 py-2 flex-1 font-bold"><button onclick="window._issueDirect()" class="bg-blue-600 text-white px-4 py-2 rounded-full font-black text-sm">ISSUE →</button></div><div id="issueList" class="mt-3 space-y-2"></div></div>
-<div id="pane-retrieve" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">📥 Retrieve</h2><div id="retrieveList" class="mt-2 space-y-2"></div></div>
-<div id="pane-structure" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">🏛️ Structure</h2><a href="structure.html" class="bg-black text-white px-3 py-2 rounded-full text-xs font-black inline-block mt-2">OPEN STRUCTURE →</a></div>
-<div id="pane-schools" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">🏫 Schools + Subscriptions</h2><div class="space-y-2 mt-2"><input id="newSchoolName" placeholder="School Name" class="border-2 rounded px-3 py-2 w-full font-bold"><input id="newSchoolEmis" placeholder="EMIS" class="border-2 rounded px-3 py-2 w-full font-bold"><select id="newSchoolScanner" class="border-2 rounded px-3 py-2 w-full font-bold"><option value="scanner">📷 HAS Scanner</option><option value="phone">📱 NO Scanner — Phone Camera</option></select><button onclick="window._addSchool()" class="bg-black text-white w-full py-2 rounded-full font-black text-sm">+ ADD SCHOOL</button></div><div id="schoolsDetail" class="mt-3 space-y-2"></div></div>
-<div id="pane-forms" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">📋 Loan Forms</h2><div id="formsList" class="mt-2">Loading...</div></div>
-<div id="pane-users" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">👥 Users</h2><div id="usersList" class="mt-2">Loading...</div></div>
-<div id="pane-records" class="hidden mt-3 bg-white rounded-xl p-3 shadow"><h2 class="font-black">📁 Records — All Books (Realtime DB)</h2><div id="recordsList" class="mt-2 space-y-1 text-xs max-h-96 overflow-auto"></div></div>
+<div id="tab-records" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow"><h2 class="font-black text-xl">📋 Records — All Schools</h2><div id="recordsList" class="space-y-2 mt-3 text-sm"></div></div>
+<div class="text-center text-xs text-gray-400 mt-4">Xintimani Group • Makhanani LTSM • Super Admin: info@xintimani.co.za • Vusi Chauke 078 023 3263</div></div>
 
-<div class="bg-gray-200 rounded-xl p-3 mt-4 text-xs"><p class="font-black">🔍 DEBUG — Realtime Database:</p><p id="debugLine">Checking...</p><button onclick="localStorage.removeItem('makhanani_session'); location.href='login.html'" class="bg-black text-white px-3 py-1 rounded-full font-black text-xs mt-2">Clear Session & Login</button></div>
-<p class="text-center text-[11px] text-gray-500 mt-4">Xintimani Group Holdings • Makhanani LTSM<br>We help schools TRACK textbooks — We do NOT supply textbooks.<br>Vusi Chauke • 078 023 3263 • info@xintimani.co.za</p>
-</div>
-<script>
-function logout(){ localStorage.removeItem('makhanani_session'); location.href='login.html'; }
-function showTab(t){ ['overview','issue','retrieve','structure','schools','forms','users','records'].forEach(x=>{ document.getElementById('pane-'+x).classList.toggle('hidden', x!==t); document.getElementById('tab-'+x).className = x===t ? 'bg-[#1a2332] text-white text-xs font-black px-3 py-2 rounded-full' : 'bg-white text-xs font-black px-3 py-2 rounded-full shadow'; }); }
-try{ let s=JSON.parse(localStorage.getItem('makhanani_session')||'{}'); document.getElementById('adminInfo').textContent=(s.name||'Vusi Chauke')+' • SUPER ADMIN • ALL SCHOOLS'; }catch(e){}
-let ALL_BOOKS=[];
-</script>
+<div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-[998] flex items-center justify-center p-4"><div class="bg-white rounded-2xl p-4 w-full max-w-md"><h2 id="addTitle" class="font-black text-xl">Add</h2><div id="addFields" class="space-y-2 mt-3"></div><div class="flex gap-2 mt-3"><button onclick="window._closeAdd()" class="bg-gray-200 px-4 py-2 rounded-lg font-bold flex-1">CANCEL</button><button id="addSaveBtn" class="bg-black text-white px-4 py-2 rounded-lg font-black flex-1">SAVE →</button></div></div></div>
+<div id="scannerModal" class="hidden fixed inset-0 bg-black bg-opacity-90 z-[999] flex flex-col items-center justify-center p-4"><div class="bg-white rounded-2xl p-4 w-full max-w-md"><h2 class="font-black text-xl text-center">📷 Scan Barcode</h2><div id="qr-reader" class="mt-3 w-full"></div><input id="scannerManualInput" placeholder="Tap here then scan with Bluetooth / USB scanner..." class="border-2 rounded-lg px-3 py-2 w-full mt-2 font-bold"><div class="flex gap-2 mt-3"><button onclick="window._closeScanner()" class="bg-gray-200 px-4 py-2 rounded-lg font-bold flex-1">✖️ CLOSE</button><button onclick="window._toggleTorch()" class="bg-yellow-400 px-4 py-2 rounded-lg font-black flex-1">🔦 TORCH</button></div></div></div>
+
 <script type="module">
 import { initializeApp } from 'firebase/app';
-import { getDatabase, ref, get, set, push, update } from 'firebase/database';
-// *** FIX: Added databaseURL — This is the KEY fix ***
+import { getDatabase, ref, push, update, remove, onValue } from 'firebase/database';
 const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", databaseURL: "https://makhanani-ltsm-default-rtdb.firebaseio.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
 const app = initializeApp(firebaseConfig); const db = getDatabase(app);
-window._addSchool = async () => { let name=document.getElementById('newSchoolName').value.trim(); let emis=document.getElementById('newSchoolEmis').value.trim(); let sc=document.getElementById('newSchoolScanner').value; if(!name) return alert('Enter School Name'); await push(ref(db,'schools'), {name, emis, scannerMode: sc, createdAt: new Date().toISOString()}); alert('✅ School Added'); location.reload(); };
-window._issueDirect = async () => {
-  let code=document.getElementById('issueBarcode').value.trim(); let learner=document.getElementById('issueLearner').value.trim(); if(!code||!learner) return alert('Enter Barcode + Learner');
-  // Find book by barcode
-  let found=null; let foundKey=null;
-  for(let b of ALL_BOOKS){ if(String(b.barcode||b.code||'').toLowerCase()===code.toLowerCase()){ found=b; foundKey=b._key; break; } }
-  if(!found) return alert('Book not found: '+code);
-  await update(ref(db,'books/'+foundKey), {status:'issued', learner, issuedAt: new Date().toISOString(), issuedBy:'Vusi Chauke'});
-  await push(ref(db,'issues'), {bookCode:code, book: found.title||found.name||code, learner, school: found.school||found.emis||'', status:'ISSUED', createdAt: new Date().toISOString()});
-  alert('✅ Issued '+code+' to '+learner); location.reload();
+let session=null; try{ session=JSON.parse(localStorage.getItem('makhanani_session')||localStorage.getItem('session')||'null'); }catch(e){}
+const S=(v,fb='')=> (v===undefined||v===null)? String(fb) : String(v);
+document.getElementById('who').textContent=(session?.name||'Vusi Chauke')+' • SUPER_ADMIN • All EMIS';
+document.getElementById('logoutBtn').addEventListener('click', ()=>{ localStorage.removeItem('makhanani_session'); localStorage.removeItem('session'); location.href='login.html'; });
+let books=[], learners=[], requests=[], records=[], departments=[], subjects=[], classesList=[], loanForms=[], usersList=[], schools=[], subscriptions=[];
+let loanFilter='ALL';
+function showTab(t){ document.querySelectorAll('.tabPage').forEach(p=>p.classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); document.querySelectorAll('.tabBtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===t)); }
+document.querySelectorAll('.tabBtn').forEach(b=>b.addEventListener('click', ()=>showTab(b.dataset.tab)));
+['filterSchool','filterDept','searchBox','userSearch','userRoleFilter'].forEach(id=>{ let el=document.getElementById(id); if(el) el.addEventListener('input', renderAll); });
+window._filterLoan=(f)=>{ loanFilter=f; renderAll(); showTab('loan'); };
+function schoolNameFor(e){ if(String(e)==='911360870') return 'George Sonto'; if(String(e)==='911360825') return 'SHIRILELE'; if(String(e)==='700310854') return 'Wordsworth'; return 'EMIS '+e; }
+// *** FIX FOR 4324: Normalize ALL books — don't drop books with missing emis/status ***
+function normBooks(){
+  books.forEach(b=>{
+    let st=String(b.status||'available').toLowerCase();
+    b.status = st.includes('issu') ? 'ISSUED' : st.includes('pack') ? 'PACKED' : 'AVAILABLE';
+    // If book has no emis, it belongs to Wordsworth where the 4324 live — assign it so Super Admin counts it
+    let e = b.emis||b.school||b.schoolEmis||b.EMIS||'';
+    if(!e || e==='ALL' || e==='undefined') e='700310854';
+    b.emis=String(e);
+    b.title=b.title||b.name||b.bookTitle||'';
+    b.barcode=b.barcode||b.code||b.bookCode||'';
+    b.department=b.department||b.dept||'';
+    b.grade=b.grade||'';
+  });
+}
+function renderAll(){
+  normBooks();
+  let fEmis=document.getElementById('filterSchool').value; let fDept=document.getElementById('filterDept').value; let q=S(document.getElementById('searchBox').value).toLowerCase();
+  let scoped=books.filter(b=>(!fEmis||String(b.emis)===String(fEmis))&&(!fDept||S(b.department)===fDept));
+  // Top stats = ALL books (not filtered) for Total, filtered for display counts? Use ALL for Total like Librarian does for its EMIS
+  // Super Admin Total = ALL books = 4324
+  document.getElementById('cTotal').textContent=books.length;
+  document.getElementById('cAvail').textContent=books.filter(x=>x.status==='AVAILABLE').length;
+  document.getElementById('cPacked').textContent=books.filter(x=>x.status==='PACKED').length;
+  document.getElementById('cIssued').textContent=books.filter(x=>x.status==='ISSUED').length;
+  let issF=records.filter(r=>r.type==='ISSUE'&&(!fEmis||String(r.emis)===String(fEmis))).length;
+  let retF=records.filter(r=>r.type==='RETRIEVE'&&(!fEmis||String(r.emis)===String(fEmis))).length;
+  if(issF===0 && books.filter(x=>x.status==='ISSUED').length>0) issF = books.filter(x=>x.status==='ISSUED').length;
+  let pct=issF?Math.round((retF/issF)*100):0;
+  document.getElementById('cRetPct').textContent=pct+'%'; document.getElementById('cRetDetail').textContent=retF+' / '+issF;
+  document.getElementById('retPctBox').textContent=pct+'%'; document.getElementById('retDetailBox').textContent=retF+' Retrieved / '+issF+' Issued'; document.getElementById('retStillBox').textContent=(issF-retF)+' still out';
+  let myLoans=loanForms.filter(x=>(!fEmis||String(x.emis)===String(fEmis)));
+  let tot=myLoans.length, acc=myLoans.filter(x=>String(x.status||'').toUpperCase()==='ACCEPTED').length;
+  document.getElementById('loanTotal').textContent=tot; document.getElementById('loanAccepted').textContent=acc; document.getElementById('loanRate').textContent=tot?Math.round((acc/tot)*100)+'%':'0%';
+  document.getElementById('cUsers').textContent=usersList.length;
+  let deptSel=document.getElementById('filterDept'); let curD=deptSel.value; let allDepts=[...new Set(departments.map(d=>S(d.name)).filter(Boolean))]; deptSel.innerHTML='<option value="">All Depts</option>'+allDepts.map(d=>`<option value="${d}">${d}</option>`).join(''); if(curD) deptSel.value=curD;
+  let emises=['700310854','911360870','911360825'];
+  document.getElementById('schoolCards').innerHTML=emises.map(e=>{
+    let b=books.filter(x=>String(x.emis)===String(e));
+    let i2=records.filter(r=>String(r.emis)===String(e)&&r.type==='ISSUE').length; let r2=records.filter(r=>String(r.emis)===String(e)&&r.type==='RETRIEVE').length; let p2=i2?Math.round((r2/i2)*100):0;
+    let totL=loanForms.filter(x=>String(x.emis)===String(e)).length; let accL=loanForms.filter(x=>String(x.emis)===String(e)&&String(x.status||'').toUpperCase()==='ACCEPTED').length; let pL=totL?Math.round((accL/totL)*100):0;
+    let sub=subscriptions.find(x=>String(x.emis)===String(e));
+    let dCount=departments.filter(d=>String(d.emis)===String(e)).length; let sCount=subjects.filter(s=>String(s.emis)===String(e)).length; let cCount=classesList.filter(c=>String(c.emis)===String(e)).length;
+    return `<div class="border-2 rounded-xl p-3 ${sub? 'border-green-300':'border-red-300'}"><b>${schoolNameFor(e)}</b><br><span class="text-xs text-gray-500">EMIS ${e}</span><br><span class="text-xs">${sub? '✅ '+S(sub.plan||'DEMO')+' • '+S(sub.status||'ACTIVE') : '❌ No Sub'}</span><br><span class="text-sm">📚 ${b.length} • ✅ ${b.filter(x=>x.status==='AVAILABLE').length} Avail • 📦 ${b.filter(x=>x.status==='PACKED').length} Packed • 📤 ${b.filter(x=>x.status==='ISSUED').length} Issued<br>🔁 Retrieval <b>${p2}%</b> (${r2}/${i2})<br>📄 Loan <b>${pL}%</b> (${accL}/${totL})<br>🏗️ Depts ${dCount} • Subjects ${sCount} • Classes ${cCount}</span></div>`;
+  }).join('');
+  let classStats={}; records.filter(r=>r.type==='ISSUE').forEach(r=>{ let c=S(r.class)||'—'; if(!classStats[c]) classStats[c]={i:0,r:0}; classStats[c].i++; }); records.filter(r=>r.type==='RETRIEVE').forEach(r=>{ let c=S(r.class)||'—'; if(!classStats[c]) classStats[c]={i:0,r:0}; classStats[c].r++; });
+  let scored=Object.entries(classStats).map(([c,v])=>({c,...v,p:v.i?Math.round((v.r/v.i)*100):100})).sort((a,b)=>a.p-b.p);
+  document.getElementById('lowestList').innerHTML=scored.length? scored.slice(0,5).map(x=>`<div class="border rounded px-3 py-2 ${x.p<80?'bg-red-50':''}"><b>Class ${x.c}</b> — Retrieval ${x.p}% • Issued ${x.i} • Retrieved ${x.r} • Still Out ${x.i-x.r}</div>`).join('') : '<p class="text-gray-500">No issues yet.</p>';
+  let blist=scoped.filter(b=>!q||S(b.title).toLowerCase().includes(q)||S(b.barcode).toLowerCase().includes(q)||S(b.issuedToName).toLowerCase().includes(q));
+  document.getElementById('allBooksList').innerHTML=blist.length? blist.slice(0,200).map(b=>`<div class="border rounded-xl p-3"><b>${S(b.barcode)}</b> — ${S(b.title)} • ${schoolNameFor(b.emis)} • Dept ${S(b.department)} • Grade ${S(b.grade)} • <b>${S(b.status)}</b> ${b.packedForClass? '• Packed For '+S(b.packedForClass):''} ${b.issuedToName? '• To '+S(b.issuedToName)+' • '+S(b.issuedToClass):''}</div>`).join('') : '<p class="text-gray-500">No books for this filter.</p>';
+  document.getElementById('schoolsList').innerHTML=schools.length? schools.map(sc=>{
+    let e=S(sc.emis); let sub=subscriptions.find(x=>String(x.emis)===String(e));
+    return `<div class="border-2 rounded-xl p-3 ${sub? '':'border-red-300'}"><div class="flex justify-between flex-wrap gap-2"><div><b>${S(sc.name)}</b> • EMIS ${e} • ${S(sc.town||'')} • ${S(sc.province||'')}<br><span class="text-xs">Principal: ${S(sc.principal||'—')} • ${S(sc.principalEmail||'')} • Donations: R${S(sc.donations||0)} • Note: ${S(sc.note||'')}</span><br><span class="text-xs font-bold">${sub? '✅ Sub: '+S(sub.plan)+' • '+S(sub.status)+' • Ends '+S(sub.endDate||'') : '❌ No Subscription'}</span></div><div class="flex gap-1"><button onclick="window._editSub('${sc.id}','${e}')" class="bg-yellow-400 px-3 py-1 rounded-lg font-black text-xs">✏️ EDIT SUB</button><button onclick="window._editSchool('${sc.id}')" class="bg-black text-white px-3 py-1 rounded-lg font-bold text-xs">✏️ EDIT SCHOOL</button></div></div></div>`;
+  }).join('') : '<p class="text-gray-500">No schools yet. Click 🌱 SEED 3 SCHOOLS.</p>';
+  document.getElementById('deptList').innerHTML=departments.length? departments.map(d=>`<div class="border rounded p-2 flex justify-between"><span><b>${S(d.name)}</b> • ${schoolNameFor(d.emis)} • HOD ${S(d.hod||'—')}</span><button onclick="window._delDoc('departments','${d.id}')" class="text-red-600 font-bold">🗑️</button></div>`).join('') : '<p class="text-gray-500">No departments. Click 🌱 SEED.</p>';
+  document.getElementById('subjList').innerHTML=subjects.length? subjects.map(s=>`<div class="border rounded p-2 flex justify-between"><span><b>${S(s.name)}</b> (${S(s.code)}) • ${S(s.department)} • ${schoolNameFor(s.emis)}</span><button onclick="window._delDoc('subjects','${s.id}')" class="text-red-600 font-bold">🗑️</button></div>`).join('') : '<p class="text-gray-500">No subjects.</p>';
+  document.getElementById('classList').innerHTML=classesList.length? classesList.map(c=>`<div class="border rounded p-2 flex justify-between"><span><b>${S(c.name)}</b> • Grade ${S(c.grade)} • ${schoolNameFor(c.emis)} • Teacher ${S(c.teacher||'—')}</span><button onclick="window._delDoc('classes','${c.id}')" class="text-red-600 font-bold">🗑️</button></div>`).join('') : '<p class="text-gray-500">No classes.</p>';
+  let loanFiltered = loanFilter==='ALL'? myLoans : myLoans.filter(x=> loanFilter==='ACCEPTED'? String(x.status||'').toUpperCase()==='ACCEPTED' : String(x.status||'').toUpperCase()!=='ACCEPTED');
+  document.getElementById('loanList').innerHTML=loanFiltered.length? loanFiltered.map(l=>`<div class="border rounded-xl p-3"><b>${S(l.learnerName)}</b> — ${S(l.title)} • ${S(l.barcode)} • ${schoolNameFor(l.emis)} • Class ${S(l.class)} • ${String(l.status||'').toUpperCase()==='ACCEPTED'? '✅ ACCEPTED':'⏳ PENDING'} • Due ${S(l.dueDate)}<br><span class="text-xs">Parent ${S(l.parentEmail)} • By ${S(l.createdBy||'')}</span></div>`).join('') : '<p class="text-gray-500">No loan forms for '+loanFilter+'</p>';
+  let uq=S(document.getElementById('userSearch').value).toLowerCase(); let ur=document.getElementById('userRoleFilter').value;
+  let ulist=usersList.filter(u=>(!ur||S(u.role)===ur)&&(!uq||S(u.name).toLowerCase().includes(uq)||S(u.email).toLowerCase().includes(uq)));
+  document.getElementById('usersList').innerHTML=ulist.length? ulist.map(u=>`<div class="border rounded-xl p-3"><div class="flex justify-between flex-wrap gap-2"><div><b>${S(u.name||'No Name')}</b> • ${S(u.email||'')} • <b>${S(u.role||'')}</b><br><span class="text-xs">EMIS ${S(u.emis||'—')} • Dept ${S(u.department||'—')} • Classes ${(Array.isArray(u.classes)?u.classes:[]).join(', ')||'—'} • ID ${u.id}</span></div><div class="flex gap-1"><button onclick="window._editUser('${u.id}')" class="bg-yellow-400 px-3 py-1 rounded-lg font-black text-xs">✏️ EDIT</button><button onclick="window._delDoc('users','${u.id}')" class="bg-red-600 text-white px-3 py-1 rounded-lg font-bold text-xs">🗑️ DELETE</button></div></div></div>`).join('') : '<p class="text-gray-500">No users found.</p>';
+  let recList=records.filter(r=>(!fEmis||String(r.emis)===String(fEmis))&&(!q||S(r.learnerName).toLowerCase().includes(q)||S(r.barcode).toLowerCase().includes(q))).slice(0,200);
+  document.getElementById('recordsList').innerHTML=recList.length? recList.map(r=>`<div class="border rounded-xl p-3"><b>${S(r.type)}</b> • ${S(r.barcode)} — ${S(r.title)} • ${S(r.learnerName)} • ${S(r.class)} • ${schoolNameFor(r.emis)}<br><span class="text-xs">By ${S(r.by)} • ${S(r.createdAt||'').slice(0,16)}</span></div>`).join('') : '<p class="text-gray-500">No records yet.</p>';
+  let still=books.filter(b=>b.status==='ISSUED'&&(!fEmis||String(b.emis)===String(fEmis)));
+  document.getElementById('stillOutList').innerHTML=still.length? still.map(b=>`<div class="border rounded-xl p-3"><b>${S(b.barcode)}</b> — ${S(b.title)} • To ${S(b.issuedToName)} • Class ${S(b.issuedToClass)} • ${schoolNameFor(b.emis)}</div>`).join('') : '<p class="text-gray-500">Nothing still out — 100%! 🎉</p>';
+  updateDropdowns();
+}
+function updateDropdowns(){
+  let issSel=document.getElementById('issueBook'); if(issSel){ let curI=issSel.value; let avail=books.filter(b=>(b.status==='AVAILABLE'||b.status==='PACKED')&&(!document.getElementById('filterSchool').value||String(b.emis)===String(document.getElementById('filterSchool').value))); issSel.innerHTML='<option value="">— Pick AVAILABLE / PACKED Book —</option>'+avail.map(b=>`<option value="${b.id}">${S(b.barcode)} — ${S(b.title)} • ${schoolNameFor(b.emis)} • ${S(b.department)} • ${S(b.status)} • Grade ${S(b.grade)}</option>`).join(''); issSel.value=curI; }
+  let retSel=document.getElementById('retBook'); if(retSel){ let curR=retSel.value; let iss2=books.filter(b=>b.status==='ISSUED'&&(!document.getElementById('filterSchool').value||String(b.emis)===String(document.getElementById('filterSchool').value))); retSel.innerHTML='<option value="">— Pick ISSUED Book —</option>'+iss2.map(b=>`<option value="${b.id}">${S(b.barcode)} — ${S(b.title)} • To ${S(b.issuedToName)} • ${S(b.issuedToClass)} • ${schoolNameFor(b.emis)}</option>`).join(''); retSel.value=curR; }
+  let learnSel=document.getElementById('issueLearner'); if(learnSel){ let curL=learnSel.value; let myL=learners.filter(l=>(!document.getElementById('filterSchool').value||String(l.emis)===String(document.getElementById('filterSchool').value))); learnSel.innerHTML='<option value="">— Pick Learner —</option>'+myL.map(l=>`<option value="${l.id}">${S(l.learnerId)} — ${S(l.name)} — ${S(l.class)} • Grade ${S(l.grade)} • ${schoolNameFor(l.emis)}</option>`).join(''); learnSel.value=curL; }
+}
+window._exportCSV=()=>{ let rows=[['EMIS','School','Barcode','Title','Dept','Status','IssuedTo','Learner','Class']]; books.forEach(b=>rows.push([b.emis,schoolNameFor(b.emis),b.barcode,b.title,b.department||'',b.status||'',b.issuedTo||'',b.issuedToName||'',b.issuedToClass||''])); let csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='super-admin-all.csv'; a.click(); };
+window._delDoc=async(col,id)=>{ if(!confirm('Delete this?')) return; await remove(ref(db,col+'/'+id)); };
+window._seedSchools=async()=>{
+  let seed=[
+    {emis:'700310854', name:'Wordsworth', town:'Wordsworth', province:'Gauteng', principal:'', principalEmail:'', donations:0, note:'Seeded by Super Admin', createdAt:new Date().toISOString()},
+    {emis:'911360870', name:'George Sonto', town:'George Sonto', province:'Gauteng', principal:'', principalEmail:'', donations:0, note:'Seeded by Super Admin', createdAt:new Date().toISOString()},
+    {emis:'911360825', name:'SHIRILELE', town:'Shirilele', province:'Gauteng', principal:'', principalEmail:'', donations:0, note:'Seeded by Super Admin', createdAt:new Date().toISOString()}
+  ];
+  for(let s of seed){ let exists=schools.find(x=>String(x.emis)===String(s.emis)); if(!exists) await push(ref(db,'schools'), s); let subExists=subscriptions.find(x=>String(x.emis)===String(s.emis)); if(!subExists) await push(ref(db,'subscriptions'), {emis:String(s.emis), school:s.name, plan:'DEMO', status:'ACTIVE', startDate:new Date().toISOString().slice(0,10), endDate:'2027-12-31', createdAt:new Date().toISOString()}); }
+  alert('✅ 3 Schools + 3 Subscriptions seeded');
 };
-window.load = async () => {
+window._seedStructure=async()=>{
+  let emises=['700310854','911360870','911360825'];
+  let depts=['Languages','Mathematics','Natural Sciences','Social Sciences','Commerce','Life Orientation'];
+  let subs=[{name:'English',code:'ENG',dept:'Languages'},{name:'Afrikaans',code:'AFR',dept:'Languages'},{name:'Mathematics',code:'MATH',dept:'Mathematics'},{name:'Mathematical Literacy',code:'MLIT',dept:'Mathematics'},{name:'Natural Sciences',code:'NS',dept:'Natural Sciences'},{name:'Life Sciences',code:'LS',dept:'Natural Sciences'},{name:'Physical Sciences',code:'PS',dept:'Natural Sciences'},{name:'Geography',code:'GEO',dept:'Social Sciences'},{name:'History',code:'HIST',dept:'Social Sciences'},{name:'Accounting',code:'ACC',dept:'Commerce'},{name:'Business Studies',code:'BS',dept:'Commerce'},{name:'Economics',code:'ECO',dept:'Commerce'},{name:'Life Orientation',code:'LO',dept:'Life Orientation'}];
+  let classes=['8A','8B','9A','9B','10A','10B','10C','11A','11B','12A','12B'];
+  for(let e of emises){
+    for(let d of depts){ if(!departments.find(x=>String(x.emis)===String(e)&&S(x.name)===d)) await push(ref(db,'departments'), {emis:String(e), name:d, hod:'', createdAt:new Date().toISOString()}); }
+    for(let s of subs){ if(!subjects.find(x=>String(x.emis)===String(e)&&S(x.name)===s.name)) await push(ref(db,'subjects'), {emis:String(e), name:s.name, code:s.code, department:s.dept, createdAt:new Date().toISOString()}); }
+    for(let c of classes){ if(!classesList.find(x=>String(x.emis)===String(e)&&S(x.name)===c)) await push(ref(db,'classes'), {emis:String(e), name:c, grade:String(c.replace(/[^0-9]/g,'')), teacher:'', createdAt:new Date().toISOString()}); }
+  }
+  alert('✅ Structure seeded for all 3 schools: 6 Depts + 13 Subjects + 11 Classes each');
+};
+let addType=''; let editId='';
+window._openAdd=(type)=>{ addType=type; editId=''; document.getElementById('addModal').classList.remove('hidden'); document.getElementById('addTitle').textContent='+ ADD '+type.toUpperCase();
+  let emisOpts=['700310854','911360870','911360825'].map(e=>`<option value="${e}">${schoolNameFor(e)} — ${e}</option>`).join('');
+  let html=`<label class="text-xs font-black">SCHOOL EMIS</label><select id="f_emis" class="border-2 rounded-lg px-3 py-2 w-full">${emisOpts}</select>`;
+  if(type==='department') html+=`<label class="text-xs font-black">DEPARTMENT NAME</label><input id="f_name" placeholder="e.g. Languages" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">HOD NAME (optional)</label><input id="f_hod" class="border-2 rounded-lg px-3 py-2 w-full">`;
+  if(type==='subject') html+=`<label class="text-xs font-black">SUBJECT NAME</label><input id="f_name" placeholder="e.g. English" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">CODE</label><input id="f_code" placeholder="ENG" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">DEPARTMENT</label><input id="f_dept" placeholder="Languages" class="border-2 rounded-lg px-3 py-2 w-full">`;
+  if(type==='class') html+=`<label class="text-xs font-black">CLASS NAME</label><input id="f_name" placeholder="e.g. 10A" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">GRADE</label><input id="f_grade" placeholder="10" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">TEACHER (optional)</label><input id="f_teacher" class="border-2 rounded-lg px-3 py-2 w-full">`;
+  document.getElementById('addFields').innerHTML=html;
+};
+window._openAddSchool=()=>{ addType='school'; editId=''; document.getElementById('addModal').classList.remove('hidden'); document.getElementById('addTitle').textContent='+ ADD SCHOOL'; document.getElementById('addFields').innerHTML=`<label class="text-xs font-black">SCHOOL NAME</label><input id="f_name" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">EMIS</label><input id="f_emis" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">TOWN</label><input id="f_town" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">PRINCIPAL NAME</label><input id="f_principal" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">PRINCIPAL EMAIL</label><input id="f_principalEmail" class="border-2 rounded-lg px-3 py-2 w-full">`; };
+window._editSchool=(id)=>{ let sc=schools.find(x=>x.id===id); if(!sc) return; addType='school'; editId=id; document.getElementById('addModal').classList.remove('hidden'); document.getElementById('addTitle').textContent='✏️ EDIT SCHOOL'; document.getElementById('addFields').innerHTML=`<label class="text-xs font-black">SCHOOL NAME</label><input id="f_name" value="${S(sc.name)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">EMIS</label><input id="f_emis" value="${S(sc.emis)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">TOWN</label><input id="f_town" value="${S(sc.town)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">PRINCIPAL NAME</label><input id="f_principal" value="${S(sc.principal)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">PRINCIPAL EMAIL</label><input id="f_principalEmail" value="${S(sc.principalEmail)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">DONATIONS (R)</label><input id="f_donations" type="number" value="${S(sc.donations||0)}" class="border-2 rounded-lg px-3 py-2 w-full">`; };
+window._editSub=(schoolId,emis)=>{ let sub=subscriptions.find(x=>String(x.emis)===String(emis)); addType='subscription'; editId=sub? sub.id : ''; document.getElementById('addModal').classList.remove('hidden'); document.getElementById('addTitle').textContent='✏️ EDIT SUBSCRIPTION — '+schoolNameFor(emis); document.getElementById('addFields').innerHTML=`<label class="text-xs font-black">EMIS</label><input id="f_emis" value="${emis}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">PLAN</label><select id="f_plan" class="border-2 rounded-lg px-3 py-2 w-full"><option ${sub&&sub.plan==='DEMO'?'selected':''}>DEMO</option><option ${sub&&sub.plan==='Basic'?'selected':''}>Basic</option><option ${sub&&sub.plan==='Premium'?'selected':''}>Premium</option><option ${sub&&sub.plan==='Enterprise'?'selected':''}>Enterprise</option></select><label class="text-xs font-black">STATUS</label><select id="f_status" class="border-2 rounded-lg px-3 py-2 w-full"><option ${sub&&sub.status==='ACTIVE'?'selected':''}>ACTIVE</option><option ${sub&&sub.status==='EXPIRED'?'selected':''}>EXPIRED</option><option ${sub&&sub.status==='SUSPENDED'?'selected':''}>SUSPENDED</option></select><label class="text-xs font-black">END DATE</label><input id="f_endDate" type="date" value="${sub? S(sub.endDate):'2027-12-31'}" class="border-2 rounded-lg px-3 py-2 w-full">`; };
+window._editUser=(id)=>{ let u=usersList.find(x=>x.id===id); if(!u) return; addType='user'; editId=id; document.getElementById('addModal').classList.remove('hidden'); document.getElementById('addTitle').textContent='✏️ EDIT USER — '+S(u.name); document.getElementById('addFields').innerHTML=`<label class="text-xs font-black">NAME</label><input id="f_name" value="${S(u.name)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">EMAIL</label><input id="f_email" value="${S(u.email)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">ROLE</label><select id="f_role" class="border-2 rounded-lg px-3 py-2 w-full"><option ${u.role==='SUPER_ADMIN'?'selected':''}>SUPER_ADMIN</option><option ${u.role==='PRINCIPAL'?'selected':''}>PRINCIPAL</option><option ${u.role==='LIBRARIAN'?'selected':''}>LIBRARIAN</option><option ${u.role==='HOD'?'selected':''}>HOD</option><option ${u.role==='TEACHER'?'selected':''}>TEACHER</option></select><label class="text-xs font-black">EMIS</label><input id="f_emis" value="${S(u.emis)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">DEPARTMENT</label><input id="f_department" value="${S(u.department)}" class="border-2 rounded-lg px-3 py-2 w-full"><label class="text-xs font-black">CLASSES (comma separated, e.g. 10A, 10B)</label><input id="f_classes" value="${(Array.isArray(u.classes)?u.classes:[]).join(', ')}" class="border-2 rounded-lg px-3 py-2 w-full">`; };
+window._closeAdd=()=>{ document.getElementById('addModal').classList.add('hidden'); };
+document.getElementById('addSaveBtn').addEventListener('click', async()=>{
+  let g=(id)=>document.getElementById(id)? S(document.getElementById(id).value).trim() : '';
   try{
-    // BOOKS from Realtime DB — NOT Firestore
-    let snap = await get(ref(db,'books'));
-    let data = snap.val()||{};
-    ALL_BOOKS = Object.keys(data).map(k=> ({...data[k], _key:k}));
-    let filter = document.getElementById('filterSchool').value||'ALL';
-    let search = (document.getElementById('searchBox').value||'').toLowerCase();
-    let filtered = ALL_BOOKS.filter(b=>{
-      if(filter!=='ALL' && String(b.school||b.emis||'')!==filter && String(b.schoolName||'')!==filter) return false;
-      if(search && !JSON.stringify(b).toLowerCase().includes(search)) return false;
-      return true;
-    });
-    let total=filtered.length, avail=0, packed=0, issued=0, returned=0;
-    filtered.forEach(v=>{ let st=String(v.status||v.state||'available').toLowerCase(); if(st.includes('issu')) issued++; else if(st.includes('pack')) packed++; else if(st.includes('return')||st.includes('retriev')) returned++; else avail++; });
-    document.getElementById('statTotal').textContent=total; document.getElementById('statAvail').textContent=avail; document.getElementById('statPacked').textContent=packed; document.getElementById('statIssued').textContent=issued;
-    let pct=issued>0?Math.round((returned/issued)*100):0; document.getElementById('statRet').textContent=pct+'%'; document.getElementById('statRetDetail').textContent=returned+' / '+issued;
-    document.getElementById('overviewLine').textContent=`Retrieval %: ${pct}% • ${returned} Retrieved / ${issued} Issued • ${issued-returned} still out • Source: Realtime Database /books`;
-    document.getElementById('debugLine').textContent='Realtime DB books='+ALL_BOOKS.length+' | Filtered='+filtered.length+' | URL=https://makhanani-ltsm-default-rtdb.firebaseio.com/books | Sample: '+(ALL_BOOKS[0] ? JSON.stringify(ALL_BOOKS[0]).slice(0,150) : 'NONE');
-    document.getElementById('recordsList').innerHTML = filtered.slice(0,100).map(b=>`<div>${b.title||b.name||b.barcode||b.code||'Book'} — ${b.status||'available'} — ${b.school||b.emis||''} — ${b.barcode||b.code||''}</div>`).join('') || 'No books';
-    document.getElementById('issueList').innerHTML = filtered.filter(b=>String(b.status||'available').toLowerCase().includes('avail')||String(b.status||'').toLowerCase().includes('pack')).slice(0,20).map(b=>`<div class="border rounded p-2 flex justify-between text-sm"><span><b>${b.title||b.name||'Book'}</b> — ${b.barcode||b.code||''} — ${b.status}</span><button onclick="document.getElementById('issueBarcode').value='${b.barcode||b.code||''}'; document.getElementById('showTab'); showTab('issue'); window.scrollTo(0,0)" class="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-black">ISSUE</button></div>`).join('');
-    document.getElementById('retrieveList').innerHTML = filtered.filter(b=>String(b.status||'').toLowerCase().includes('issu')).slice(0,20).map(b=>`<div class="border rounded p-2 flex justify-between text-sm"><span><b>${b.title||b.name||'Book'}</b> → ${b.learner||''}</span><button onclick="window._retrieve('${b._key}')" class="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-black">RETRIEVE</button></div>`).join('') || 'No issued books';
-    // Schools
-    let sSnap=await get(ref(db,'schools')); let sData=sSnap.val()||{}; let schools=Object.keys(sData).map(k=>({...sData[k], _key:k}));
-    document.getElementById('statSchools').textContent=schools.length;
-    document.getElementById('schoolList').innerHTML = schools.map(s=>`<div class="bg-white rounded-xl p-3 shadow flex justify-between"><div><b>${s.name}</b><p class="text-xs text-gray-500">EMIS: ${s.emis||'—'} • ${s.scannerMode==='scanner'?'📷 HAS Scanner':'📱 NO Scanner'}</p></div><a href="librarian.html" class="bg-black text-white text-xs font-black px-3 py-2 rounded-full">OPEN →</a></div>`).join('') || 'No schools';
-    document.getElementById('schoolsDetail').innerHTML = schools.map(s=>`<div class="border rounded p-2 text-sm"><b>${s.name}</b> — ${s.emis||''}</div>`).join('');
-    let sel=document.getElementById('filterSchool'); if(sel.options.length<=1) schools.forEach(s=>{ let o=document.createElement('option'); o.value=s.emis||s.name; o.textContent=s.name; sel.appendChild(o); });
-    // Forms / Users / Issues
-    try{ let fSnap=await get(ref(db,'loan_forms')); let fData=fSnap.val()||{}; let fArr=Object.values(fData); document.getElementById('statForms').textContent=fArr.length; let acc=fArr.filter(x=>String(x.status||'').toLowerCase().includes('accept')).length; document.getElementById('statAccepted').textContent=acc; document.getElementById('formsList').innerHTML = fArr.slice(0,20).map(x=>`<div class="border rounded p-2 text-sm"><b>${x.learner||x.name||'Form'}</b> — ${x.status||''}</div>`).join('') || 'No loan forms'; }catch(e){}
-    try{ let uSnap=await get(ref(db,'users')); let uData=uSnap.val()||{}; let uArr=Object.values(uData); document.getElementById('usersList').innerHTML = uArr.slice(0,20).map(x=>`<div class="border rounded p-2 text-sm"><b>${x.name||'User'}</b> • ${x.role||''} • ${x.email||''}</div>`).join('') || 'No users'; }catch(e){}
-    try{ let iSnap=await get(ref(db,'issues')); let iData=iSnap.val()||{}; let iArr=Object.values(iData).reverse(); document.getElementById('activityList').innerHTML = iArr.slice(0,10).map(x=>`<div class="bg-white rounded p-2 text-sm shadow"><b>${x.bookCode||x.book||'Book'}</b> → ${x.learner||''} • ${x.school||''}</div>`).join('') || 'No activity yet'; }catch(e){}
-  }catch(e){ document.getElementById('debugLine').textContent='ERROR: '+e.message+' — Check Realtime Rules are set to Read = true'; }
-};
-window._retrieve = async (key) => { await update(ref(db,'books/'+key), {status:'returned', returnedAt: new Date().toISOString()}); alert('✅ Retrieved'); location.reload(); };
-load();
+    if(addType==='department'){ if(!g('f_name')) return alert('Enter name'); if(editId) await update(ref(db,'departments/'+editId), {emis:g('f_emis'), name:g('f_name'), hod:g('f_hod')}); else await push(ref(db,'departments'), {emis:g('f_emis'), name:g('f_name'), hod:g('f_hod'), createdAt:new Date().toISOString()}); }
+    else if(addType==='subject'){ if(!g('f_name')) return alert('Enter name'); await push(ref(db,'subjects'), {emis:g('f_emis'), name:g('f_name'), code:g('f_code'), department:g('f_dept'), createdAt:new Date().toISOString()}); }
+    else if(addType==='class'){ if(!g('f_name')) return alert('Enter name'); await push(ref(db,'classes'), {emis:g('f_emis'), name:g('f_name'), grade:g('f_grade')||g('f_name').replace(/[^0-9]/g,''), teacher:g('f_teacher'), createdAt:new Date().toISOString()}); }
+    else if(addType==='school'){ if(!g('f_name')||!g('f_emis')) return alert('Enter name + EMIS'); let data={emis:g('f_emis'), name:g('f_name'), town:g('f_town'), principal:g('f_principal'), principalEmail:g('f_principalEmail'), donations:Number(g('f_donations')||0)}; if(editId) await update(ref(db,'schools/'+editId), data); else await push(ref(db,'schools'), {...data, createdAt:new Date().toISOString()}); }
+    else if(addType==='subscription'){ if(!g('f_emis')) return alert('Enter EMIS'); let data={emis:g('f_emis'), plan:g('f_plan'), status:g('f_status'), endDate:g('f_endDate')}; if(editId) await update(ref(db,'subscriptions/'+editId), data); else await push(ref(db,'subscriptions'), {...data, school:schoolNameFor(g('f_emis')), createdAt:new Date().toISOString()}); }
+    else if(addType==='user'){ if(!g('f_name')) return alert('Enter name'); let classes=g('f_classes')? g('f_classes').split(',').map(s=>s.trim()).filter(Boolean):[]; await update(ref(db,'users/'+editId), {name:g('f_name'), email:g('f_email'), role:g('f_role'), emis:g('f_emis'), department:g('f_department'), classes}); }
+    window._closeAdd(); alert('✅ Saved');
+  }catch(e){ alert('❌ '+e.message); }
+});
+document.getElementById('issueBtn').addEventListener('click', async()=>{
+  let bookId=document.getElementById('issueBook').value; let scan=S(document.getElementById('issueScan').value.trim()); let learnerId=document.getElementById('issueLearner').value;
+  let b = scan? books.find(x=>S(x.barcode).toUpperCase()===scan.toUpperCase()) : books.find(x=>x.id===bookId);
+  if(!b){ document.getElementById('issueMsg').textContent='❌ Pick / Scan a book'; return; }
+  if(b.status==='ISSUED'){ document.getElementById('issueMsg').textContent='⛔ BLOCKED: Already ISSUED'; return; }
+  if(b.status!=='AVAILABLE'&&b.status!=='PACKED'){ document.getElementById('issueMsg').textContent='⛔ '+S(b.barcode)+' is '+S(b.status); return; }
+  if(!learnerId){ document.getElementById('issueMsg').textContent='❌ Pick a Learner'; return; }
+  let l=learners.find(x=>x.id===learnerId); if(!l) return;
+  if(String(l.emis)!==String(b.emis)){ document.getElementById('issueMsg').textContent='⛔ Different school: Book '+schoolNameFor(b.emis)+' vs Learner '+schoolNameFor(l.emis); return; }
+  if(String(b.grade)!==String(l.grade)){ document.getElementById('issueMsg').textContent='⛔ BLOCKED: Book Grade '+b.grade+', Learner Grade '+l.grade; return; }
+  let already=books.find(x=>String(x.emis)===String(b.emis)&&x.status==='ISSUED'&&x.issuedTo===l.learnerId&&x.title===b.title);
+  if(already){ document.getElementById('issueMsg').textContent='⛔ '+S(l.name)+' already has '+S(b.title); return; }
+  await update(ref(db,'books/'+b.id), {status:'issued', issuedTo:l.learnerId, issuedToName:l.name, issuedToClass:l.class, issuedBy:S(session?.name,'')+' (SUPER ADMIN DIRECT)', issuedAt:new Date().toISOString(), packedForClass:''});
+  await push(ref(db,'records'), {emis:String(b.emis), type:'ISSUE', barcode:b.barcode, title:b.title, learnerId:l.learnerId, learnerName:l.name, class:l.class, by:S(session?.name,'')+' (SUPER ADMIN DIRECT)', note:'SUPER ADMIN DIRECT', createdAt:new Date().toISOString()});
+  document.getElementById('issueMsg').textContent='✅ Issued '+S(b.barcode)+' → '+S(l.name); document.getElementById('issueScan').value='';
+});
+document.getElementById('retBtn').addEventListener('click', async()=>{
+  let bookId=document.getElementById('retBook').value; let scan=S(document.getElementById('retScan').value.trim());
+  let b = scan? books.find(x=>S(x.barcode).toUpperCase()===scan.toUpperCase()) : books.find(x=>x.id===bookId);
+  if(!b){ document.getElementById('retMsg').textContent='❌ Pick / Scan ISSUED book'; return; }
+  if(b.status!=='ISSUED'){ document.getElementById('retMsg').textContent='⛔ '+S(b.barcode)+' is '+S(b.status); return; }
+  await update(ref(db,'books/'+b.id), {status:'available', issuedTo:'', issuedToName:'', issuedToClass:'', packedForClass:''});
+  await push(ref(db,'records'), {emis:String(b.emis), type:'RETRIEVE', barcode:b.barcode, title:b.title, learnerId:b.issuedTo, learnerName:b.issuedToName, class:b.issuedToClass, by:S(session?.name,'')+' (SUPER ADMIN)', note:'SUPER ADMIN Retrieve', createdAt:new Date().toISOString()});
+  document.getElementById('retMsg').textContent='✅ Retrieved '+S(b.barcode); document.getElementById('retScan').value='';
+});
+let html5QrCode=null; let scannerTarget='issue';
+window._openScanner=async(t)=>{ scannerTarget=t||'issue'; document.getElementById('scannerModal').classList.remove('hidden'); document.getElementById('scannerManualInput').value=''; setTimeout(()=>document.getElementById('scannerManualInput').focus(),300); try{ if(!html5QrCode) html5QrCode=new Html5Qrcode("qr-reader"); await html5QrCode.start({facingMode:"environment"}, {fps:10, qrbox:{width:280,height:120}}, (txt)=>window._onScanSuccess(txt), ()=>{}); }catch(e){} };
+window._closeScanner=async()=>{ try{ if(html5QrCode){ await html5QrCode.stop(); await html5QrCode.clear(); } }catch(e){} html5QrCode=null; document.getElementById('scannerModal').classList.add('hidden'); };
+window._toggleTorch=async()=>{ try{ let v=document.querySelector('#qr-reader video'); if(v&&v.srcObject){ let tr=v.srcObject.getVideoTracks()[0]; await tr.applyConstraints({advanced:[{torch:true}]}); } }catch(e){ alert('Torch not supported'); } };
+window._onScanSuccess=async(code)=>{ code=String(code||'').trim().toUpperCase(); if(!code) return; await window._closeScanner(); if(scannerTarget==='retrieve'){ document.getElementById('retScan').value=code; document.getElementById('retBtn').click(); } else { document.getElementById('issueScan').value=code; document.getElementById('issueMsg').textContent='📷 Scanned: '+code; } };
+document.getElementById('scannerManualInput')?.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); let c=e.target.value.trim(); if(c) window._onScanSuccess(c); } });
+function listen(node, cb){ onValue(ref(db,node), (snap)=>{ let val=snap.val()||{}; let arr = Array.isArray(val) ? val.map((v,i)=>({id:String(i), ...v})) : Object.keys(val).map(k=>({id:k, ...val[k]})); cb(arr); }, (err)=>{ document.getElementById('debugLine').textContent='ERROR '+node+': '+err.message; }); }
+listen('books', (arr)=>{ books=arr; document.getElementById('debugLine').textContent='Realtime OK | books='+arr.length+' | Sample: '+(arr[0]? JSON.stringify(arr[0]).slice(0,150):'none'); renderAll(); });
+listen('learners', (arr)=>{ learners=arr; renderAll(); });
+listen('requests', (arr)=>{ requests=arr; renderAll(); });
+listen('records', (arr)=>{ records=arr.sort((a,b)=> String(b.createdAt||'').localeCompare(String(a.createdAt||''))); renderAll(); });
+listen('departments', (arr)=>{ departments=arr; renderAll(); });
+listen('subjects', (arr)=>{ subjects=arr; renderAll(); });
+listen('classes', (arr)=>{ classesList=arr; renderAll(); });
+listen('loanForms', (arr)=>{ loanForms=arr; renderAll(); });
+listen('users', (arr)=>{ usersList=arr; renderAll(); });
+listen('schools', (arr)=>{ schools=arr; renderAll(); });
+listen('subscriptions', (arr)=>{ subscriptions=arr; renderAll(); });
+renderAll();
 </script></body></html>
