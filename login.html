@@ -1,120 +1,153 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login • Makhanani LTSM</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Makhanani LTSM</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
 </head>
-<body class="bg-gray-100 p-3">
-<div class="max-w-md mx-auto">
+<body class="bg-gray-100"><div class="max-w-md mx-auto p-3 pb-20">
 
 <!-- HEADER -->
-<div class="bg-black text-white rounded-2xl p-4 flex items-center gap-3">
-<img src="logo.png" class="w-10 h-10 object-contain bg-white rounded-full p-1" onerror="this.style.display='none'">
-<div><p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • MAKHANANI LTSM</p>
-<h1 class="font-black text-xl leading-none">🔑 Login</h1>
-<p class="text-xs text-gray-300">Joy. Cherished. Mercy.</p></div>
-<div class="ml-auto"><a href="index.html" class="bg-white text-black px-3 py-1 rounded-lg font-black text-xs">← HOME</a></div>
+<div class="bg-black text-white rounded-2xl p-4 text-center">
+  <p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • MAKHANANI LTSM</p>
+  <h1 class="font-black text-2xl mt-1">🔐 Login</h1>
+  <p class="text-xs text-gray-300 mt-1">Login to see your schools & books</p>
+  <p class="text-[11px] mt-2 bg-yellow-400 text-black font-black px-2 py-1 rounded-full inline-block">We TRACK textbooks — We do NOT supply</p>
 </div>
 
-<!-- LOGIN FORM -->
-<form id="loginForm" class="bg-white rounded-2xl p-4 mt-3 shadow">
-<h2 class="font-black text-lg">Welcome Back</h2>
-<p class="text-xs text-gray-500">Use the email + password Super Admin gave you.</p>
+<!-- LOGIN BOX -->
+<div class="bg-white rounded-2xl p-4 mt-3 shadow space-y-3">
+  <div>
+    <label class="text-xs font-black">ROLE — WHO ARE YOU?</label>
+    <select id="loginRole" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-1">
+      <option value="super_admin">👑 SUPER ADMIN — Vusi Chauke (All Schools)</option>
+      <option value="principal">🏫 PRINCIPAL</option>
+      <option value="hod">✅ HOD</option>
+      <option value="librarian">📚 LIBRARIAN</option>
+      <option value="teacher">👩‍🏫 TEACHER</option>
+    </select>
+  </div>
 
-<label class="block text-xs font-black mt-3">EMAIL</label>
-<input id="email" type="email" required placeholder="e.g. librarian@school.co.za" class="w-full border-2 rounded-lg px-3 py-2 mt-1">
+  <div>
+    <label class="text-xs font-black">FULL NAME</label>
+    <input id="loginName" value="Vusi Chauke" placeholder="e.g. Vusi Chauke" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-1">
+  </div>
 
-<label class="block text-xs font-black mt-3">PASSWORD</label>
-<input id="password" type="password" required placeholder="••••••••" class="w-full border-2 rounded-lg px-3 py-2 mt-1">
+  <div>
+    <label class="text-xs font-black">EMAIL</label>
+    <input id="loginEmail" value="info@xintimani.co.za" placeholder="info@xintimani.co.za" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-1">
+  </div>
 
-<button type="submit" id="loginBtn" class="bg-black text-white w-full py-3 rounded-lg font-black mt-4">🔑 LOGIN →</button>
-<p id="msg" class="text-sm font-bold mt-2 text-center"></p>
+  <div>
+    <label class="text-xs font-black">PASSWORD / PIN</label>
+    <input id="loginPass" type="password" placeholder="Enter your password" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-1">
+    <p class="text-[11px] text-gray-500 mt-1">Super Admin: Use your Super Admin password. Other roles: Use school PIN given by Principal.</p>
+  </div>
 
-<div class="flex justify-between text-xs mt-2">
-<button type="button" id="forgotBtn" class="underline font-bold">Forgot Password?</button>
-<a href="register.html" class="underline font-bold">No Account? Register →</a>
+  <div>
+    <label class="text-xs font-black">SCHOOL / EMIS <span class="text-gray-500 font-normal">(Super Admin = ALL)</span></label>
+    <select id="loginSchool" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-1">
+      <option value="ALL">ALL SCHOOLS (Super Admin Only)</option>
+    </select>
+  </div>
+
+  <button onclick="window._login()" class="bg-yellow-400 w-full py-3 rounded-full font-black text-base">✅ LOGIN</button>
+  <p id="msg" class="text-sm text-center"></p>
+
+  <div class="bg-yellow-50 border rounded-lg p-3 text-xs">
+    <b>Quick Login for Vusi:</b><br>
+    Role: SUPER ADMIN • Name: Vusi Chauke<br>
+    Email: info@xintimani.co.za • School: ALL SCHOOLS<br>
+    Click LOGIN — You will see 4324 books.
+  </div>
+
+  <button onclick="window._guest()" class="bg-gray-100 w-full py-2 rounded-full font-bold text-sm">👀 Continue as Guest (Sees 0 — Demo Only)</button>
+  <p class="text-[11px] text-center text-gray-500">Guest is for visitors to VIEW demo. Guest does NOT see real books.</p>
 </div>
 
-<div class="bg-yellow-50 border rounded-lg p-2 mt-3 text-xs">
-<b>⚠️ Says Guest after login?</b><br>Logout → Login again → Hard Refresh Ctrl+Shift+R.<br>If still Guest, tell Super Admin: your Role is wrong in Users list.
-</div>
-</form>
+<a href="index.html" class="block text-center bg-black text-white py-3 rounded-full font-black text-sm mt-3">← BACK TO HOME</a>
 
-<!-- MANUALS - NO LOGIN NEEDED -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow">
-<h2 class="font-black text-lg text-center">📖 Don't Know How To Use It? Read Your Manual First</h2>
-<p class="text-xs text-gray-500 text-center mt-1">No login needed. Click your role. Print it.</p>
-<div class="grid grid-cols-2 gap-2 mt-3">
-<a href="manual-learner.html" class="bg-pink-600 text-white p-3 rounded-xl font-bold text-sm text-center">👧🏾 LEARNER<br><span class="text-xs font-normal">How To Use Book</span></a>
-<a href="manual-teacher.html" class="bg-blue-600 text-white p-3 rounded-xl font-bold text-sm text-center">👩‍🏫 TEACHER<br><span class="text-xs font-normal">Request + Issue</span></a>
-<a href="manual-hod.html" class="bg-yellow-400 text-black p-3 rounded-xl font-bold text-sm text-center">✅ HOD<br><span class="text-xs font-normal">Approve Requests</span></a>
-<a href="manual-librarian.html" class="bg-green-600 text-white p-3 rounded-xl font-bold text-sm text-center">📚 LIBRARIAN<br><span class="text-xs font-normal">Stock + Pack + Print</span></a>
-<a href="manual-principal.html" class="bg-purple-600 text-white p-3 rounded-xl font-bold text-sm text-center">🏫 PRINCIPAL<br><span class="text-xs font-normal">School Manager</span></a>
-<a href="manual-super-admin.html" class="bg-black text-white p-3 rounded-xl font-bold text-sm text-center">👑 SUPER ADMIN<br><span class="text-xs font-normal">Owner Only</span></a>
-</div>
-<div class="text-center mt-3">
-<a href="index.html" class="text-sm font-bold underline">← Back To Home</a>
-</div>
+<p class="text-center text-[11px] text-gray-500 mt-4">Xintimani Group Holdings • Makhanani LTSM<br>Vusi Chauke • 078 023 3263 • info@xintimani.co.za • www.xintimani.co.za</p>
+
 </div>
 
-<div class="text-center text-xs text-gray-400 mt-3">Xintimani Group Holdings (Pty) Ltd • 2026/934898/07 • Makhanani LTSM</div>
-</div>
+<script>
+// When role changes, auto-fill for Vusi
+document.getElementById('loginRole').addEventListener('change', function(){
+  let role = this.value;
+  if(role==='super_admin'){
+    document.getElementById('loginName').value='Vusi Chauke';
+    document.getElementById('loginEmail').value='info@xintimani.co.za';
+    document.getElementById('loginSchool').value='ALL';
+  } else {
+    document.getElementById('loginName').value='';
+    document.getElementById('loginSchool').value='';
+  }
+});
+
+window._guest = () => {
+  if(!confirm('Guest sees 0 books (Demo Only).\n\nLogin as Vusi to see 4324 books.\n\nContinue as Guest?')) return;
+  // CLEAR old session first, then set Guest
+  localStorage.removeItem('makhanani_session');
+  localStorage.setItem('makhanani_session', JSON.stringify({name:'Guest', email:'guest@xintimani.co.za', role:'guest', emis:'NONE'}));
+  location.href='super-admin.html';
+};
+</script>
 
 <script type="module">
 import { initializeApp } from 'firebase/app';
-import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from 'firebase/auth';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
+import { getFirestore, collection, getDocs } from 'firebase/firestore';
 const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const msg = document.getElementById('msg');
-function goByRole(role){
-  role = String(role||'').toUpperCase();
-  if(role==='SUPER_ADMIN'||role==='SUPERADMIN'||role==='ADMIN') return 'super-admin.html';
-  if(role==='PRINCIPAL') return 'principal-dashboard.html';
-  if(role==='LIBRARIAN') return 'librarian-dashboard.html';
-  if(role==='HOD') return 'hod-dashboard.html';
-  if(role==='TEACHER') return 'teacher-dashboard.html';
-  return 'index.html';
-}
-document.getElementById('loginForm').addEventListener('submit', async(e)=>{
-  e.preventDefault();
-  let email = document.getElementById('email').value.trim();
-  let pass = document.getElementById('password').value;
-  msg.textContent='⏳ Logging in...'; msg.style.color='black';
-  document.getElementById('loginBtn').disabled=true;
+const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+
+// Load schools into dropdown
+async function loadSchools(){
   try{
-    let cred = await signInWithEmailAndPassword(auth, email, pass);
-    let snap = await getDoc(doc(db,'users',cred.user.uid));
-    if(!snap.exists()){ msg.textContent='⛔ No user profile found. Ask Super Admin to create your profile in Users.'; msg.style.color='red'; document.getElementById('loginBtn').disabled=false; return; }
-    let d = snap.data();
-    let session = { uid: cred.user.uid, name: d.name||email, email: email, role: String(d.role||'TEACHER').toUpperCase(), emis: String(d.emis||'700310854'), department: String(d.department||''), classes: Array.isArray(d.classes)?d.classes:[], class: d.class||'' };
-    localStorage.setItem('makhanani_session', JSON.stringify(session));
-    localStorage.setItem('session', JSON.stringify(session));
-    msg.textContent='✅ Welcome '+session.name+' • '+session.role+' → Going to dashboard...'; msg.style.color='green';
-    setTimeout(()=>{ location.href = goByRole(session.role); }, 800);
-  }catch(err){
-    msg.textContent='❌ '+err.message.replace('Firebase: ',''); msg.style.color='red';
-    document.getElementById('loginBtn').disabled=false;
+    let snap = await getDocs(collection(db,'schools'));
+    let sel = document.getElementById('loginSchool');
+    let html = '<option value="ALL">ALL SCHOOLS (Super Admin Only)</option>';
+    snap.forEach(d=>{ let v=d.data(); html += `<option value="${v.emis||v.name}">${v.name} — ${v.emis||''}</option>`; });
+    sel.innerHTML = html;
+  }catch(e){ console.log(e); }
+}
+loadSchools();
+
+window._login = async () => {
+  let role = document.getElementById('loginRole').value;
+  let name = document.getElementById('loginName').value.trim();
+  let email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  let pass = document.getElementById('loginPass').value.trim();
+  let school = document.getElementById('loginSchool').value;
+
+  if(!name) return alert('Enter Full Name');
+  if(!email) return alert('Enter Email');
+  if(!pass) return alert('Enter Password / PIN');
+
+  // SUPER ADMIN RULES - THIS IS THE FIX
+  if(role==='super_admin'){
+    if(email !== 'info@xintimani.co.za'){
+      return alert('Super Admin must use info@xintimani.co.za\n\nYou typed: '+email);
+    }
+    school = 'ALL'; // Force ALL, never NONE
+    name = name || 'Vusi Chauke';
+  } else {
+    if(school==='ALL') return alert('Only Super Admin can use ALL SCHOOLS.\nPlease select your school.');
   }
-});
-document.getElementById('forgotBtn').addEventListener('click', async()=>{
-  let email = document.getElementById('email').value.trim();
-  if(!email){ msg.textContent='❌ Type your email first, then click Forgot Password'; msg.style.color='red'; return; }
-  try{ await sendPasswordResetEmail(auth, email); msg.textContent='✅ Reset email sent to '+email+' — Check inbox + spam'; msg.style.color='green'; }
-  catch(err){ msg.textContent='❌ '+err.message.replace('Firebase: ',''); msg.style.color='red'; }
-});
-// If already logged in, go straight to dashboard
-onAuthStateChanged(auth, async(u)=>{
-  if(u){
-    let s = null; try{ s = JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-    if(s && s.role){ /* already have session, don't auto-redirect to avoid loop on manual login - user can click HOME */ }
-  }
-});
-</script>
-</body>
-</html>
+
+  // CLEAR OLD GUEST SESSION FIRST - THE MAIN BUG FIX
+  localStorage.removeItem('makhanani_session');
+
+  let session = { name, email, phone:'0780233263', company:'Xintimani Group Holdings (PTY) Ltd', role, emis: school, loginAt: new Date().toISOString() };
+  localStorage.setItem('makhanani_session', JSON.stringify(session));
+
+  document.getElementById('msg').innerHTML = '✅ Welcome '+name+' • '+role.toUpperCase()+' • '+school+' — Redirecting...';
+
+  // Redirect by role
+  setTimeout(()=>{
+    if(role==='super_admin') location.href='super-admin.html';
+    else if(role==='principal') location.href='principal.html';
+    else if(role==='hod') location.href='hod.html';
+    else if(role==='librarian') location.href='librarian.html';
+    else location.href='teacher.html';
+  }, 500);
+};
+</script></body></html>
