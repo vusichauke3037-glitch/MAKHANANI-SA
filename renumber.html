@@ -1,66 +1,92 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🔢 Renumber — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
-<body class="bg-gray-100 pb-24"><div class="max-w-4xl mx-auto p-3">
-<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><img src="logo.png" class="w-12 h-12 object-contain bg-white rounded-full p-1 border-2 border-yellow-400" onerror="this.style.display='none'"><div class="flex-1 min-w-0"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI • MAKHANANI LTSM</p><h1 class="font-black text-xl leading-tight">🔢 Renumber Textbooks</h1><p class="text-xs text-gray-300">Fix Duplicates • WHS000001 → WHS004324 • GSHS000001 → GSHS000002</p></div><a href="super-admin.html" class="bg-yellow-400 text-black px-3 py-1 rounded-lg font-black text-xs shrink-0">← SUPER ADMIN</a></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🔢 Batch Renumber Pro — Makhanani</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 pb-24"><div class="max-w-5xl mx-auto p-3">
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><img src="logo.png" class="w-12 h-12 object-contain bg-white rounded-full p-1 border-2 border-yellow-400" onerror="this.style.display='none'"><div class="flex-1 min-w-0"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI • MAKHANANI LTSM</p><h1 class="font-black text-xl leading-tight">🔢 Batch Renumber PRO</h1><p class="text-xs text-gray-300">Per Title • Per Department • Per Grade • Per Selection</p></div><a href="super-admin.html" class="bg-yellow-400 text-black px-3 py-1 rounded-lg font-black text-xs shrink-0">← SUPER ADMIN</a></div>
 <div id="authBox" class="bg-yellow-100 border-2 border-yellow-400 rounded-xl p-2 mt-2 text-xs font-bold text-center">🔐 Connecting...</div>
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><select id="emisSel" class="border-2 rounded-lg px-2 py-2 w-full font-bold"><option value="700310854">WHS — Wordsworth (700310854) — 4324 books</option><option value="911360870">GSHS — George Sonto (911360870) — 2 books</option><option value="ALL">ALL — Both Schools (4326 books)</option></select>
-<div class="bg-yellow-50 border-2 border-yellow-400 rounded-xl p-3 mt-3 text-xs"><b>⚠️ How it works:</b><br>1. Sorts by Title → Old Barcode (so same title stays together)<br>2. Gives fresh numbers: WHS000001, WHS000002... No duplicates, no skipping<br>3. Saves old barcode in <b>oldBarcode</b> field — You never lose old number<br>4. Updates counter to 4324 / 2 automatically</div>
-<div class="flex gap-2 mt-3 flex-wrap"><button onclick="previewRenumber()" class="bg-blue-600 text-white px-4 py-3 rounded-xl font-black flex-1">👀 PREVIEW</button><button onclick="applyRenumber()" class="bg-green-600 text-white px-4 py-3 rounded-xl font-black flex-1">✅ APPLY RENUMBER</button><button onclick="exportLabels()" class="bg-yellow-400 px-4 py-3 rounded-xl font-black">🖨️ CSV LABELS</button></div>
+
+<!-- FILTERS -->
+<div class="bg-white rounded-2xl p-4 mt-3 shadow">
+<h2 class="font-black">🔍 Filter — Choose What To Renumber</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+<select id="emisSel" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="700310854">WHS (700310854)</option><option value="911360870">GSHS (911360870)</option><option value="ALL">ALL Schools</option></select>
+<select id="deptSel" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="">All Departments</option></select>
+<select id="gradeSel" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="">All Grades</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+<select id="titleSel" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="">All Titles</option></select>
+</div>
+<div class="flex gap-2 mt-2"><input id="searchBox" placeholder="🔍 Search title / barcode / subject..." class="border-2 rounded-lg px-2 py-2 flex-1"><button onclick="applyFilters()" class="bg-black text-white px-4 py-2 rounded-lg font-black text-xs">FILTER</button><button onclick="selectAllFiltered()" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-black text-xs">☑️ SELECT ALL FILTERED</button><button onclick="clearSelection()" class="bg-gray-200 px-4 py-2 rounded-lg font-black text-xs">CLEAR</button></div>
+<p class="text-xs text-gray-500 mt-1">Tip: Filter by Title = Renumber only that textbook (e.g. only Grade 10 Maths). Filter by Department = Renumber only that dept.</p>
+</div>
+
+<!-- BATCH ACTIONS -->
+<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-black">
+<div class="flex flex-wrap gap-2 items-center justify-between"><div><b>Selected: <span id="selCount">0</span> books</b> • <span class="text-xs">Filtered: <span id="filtCount">0</span></span><br><span class="text-xs text-gray-500">Renumber mode: <select id="modeSel" class="border rounded px-1 font-bold"><option value="CONTINUE">Continue From Counter (No Gap)</option><option value="RESTART">Restart From 000001 For This Batch</option><option value="KEEP_PREFIX">Keep Same Prefix, New Sequence</option></select></span></div>
+<div class="flex gap-2 flex-wrap"><button onclick="previewBatch()" class="bg-blue-600 text-white px-4 py-3 rounded-xl font-black">👀 PREVIEW SELECTED</button><button onclick="applyBatch()" class="bg-green-600 text-white px-4 py-3 rounded-xl font-black">✅ APPLY BATCH</button><button onclick="exportSelected()" class="bg-yellow-400 px-4 py-3 rounded-xl font-black">🖨️ CSV SELECTED</button></div></div>
 <div class="bg-gray-100 rounded-xl p-2 mt-2 text-xs"><div class="flex justify-between"><span>Progress:</span><b id="progressText">0 / 0</b></div><div class="bg-gray-300 rounded-full h-3 mt-1 overflow-hidden"><div id="progressBar" class="bg-green-600 h-3" style="width:0%"></div></div></div>
-<p id="msg" class="text-sm font-bold mt-2"></p></div>
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">Preview (<span id="previewCount">0</span>) — First 200</h2><div id="previewList" class="text-sm space-y-1 mt-2 max-h-96 overflow-auto"></div></div></div>
+<p id="msg" class="text-sm font-bold mt-2"></p><p class="text-xs text-gray-500">Old barcode saved in <b>oldBarcode</b>. Counter auto-updates. If you renumber only 1 title, other titles are NOT touched.</p></div>
+
+<!-- LIST -->
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">Books — Tap Checkbox To Select</h2><div id="bookList" class="text-sm space-y-1 mt-2 max-h-[500px] overflow-auto"></div></div></div>
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, doc, updateDoc, setDoc, onSnapshot } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, doc, updateDoc, setDoc, getDoc, onSnapshot } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
 const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
-signInAnonymously(auth).then(()=>{ document.getElementById('authBox').textContent='✅ Connected — Auth OK'; document.getElementById('authBox').className='bg-green-100 border-2 border-green-500 rounded-xl p-2 mt-2 text-xs font-bold text-center'; }).catch(e=>{ document.getElementById('authBox').textContent='⚠️ '+e.message; });
-let allBooks=[], previewMap=[];
+signInAnonymously(auth).then(()=>{ document.getElementById('authBox').textContent='✅ Connected'; document.getElementById('authBox').className='bg-green-100 border-2 border-green-500 rounded-xl p-2 mt-2 text-xs font-bold text-center'; }).catch(e=>{ document.getElementById('authBox').textContent='⚠️ '+e.message; });
+let allBooks=[], filtered=[], selected=new Set(), previewMap=[], departments=[];
 function prefixFor(emis){ return emis==='911360870'?'GSHS':'WHS'; }
-window.previewRenumber=()=>{
-  let sel=document.getElementById('emisSel').value;
-  let books = sel==='ALL' ? allBooks : allBooks.filter(b=>String(b.emis)===sel);
-  if(sel!=='ALL' && books.length===0 && sel==='700310854') books=allBooks; // Fallback if emis missing
-  // Sort: Title -> Old Barcode -> ID (stable, so duplicates get different new numbers)
-  let sorted=[...books].sort((a,b)=> String(a.title||'').localeCompare(String(b.title||'')) || String(a.barcode||'').localeCompare(String(b.barcode||'')) || String(a.id).localeCompare(String(b.id)));
-  // If ALL, split by EMIS and number each school separately
+function deptOf(b){ return b.department||b.subject||'General'; }
+function renderFilters(){
+  let depts=[...new Set(allBooks.map(deptOf))].sort(); let titles=[...new Set(allBooks.map(b=>b.title||''))].sort();
+  document.getElementById('deptSel').innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option>${d}</option>`).join('');
+  document.getElementById('titleSel').innerHTML='<option value="">All Titles</option>'+titles.map(t=>`<option>${t}</option>`).join('');
+}
+window.applyFilters=()=>{
+  let emis=document.getElementById('emisSel').value, dept=document.getElementById('deptSel').value, grade=document.getElementById('gradeSel').value, title=document.getElementById('titleSel').value, q=document.getElementById('searchBox').value.toLowerCase();
+  filtered=allBooks.filter(b=>{
+    if(emis!=='ALL' && String(b.emis)!==emis) return false;
+    if(dept && deptOf(b)!==dept) return false;
+    if(grade && String(b.grade)!==grade) return false;
+    if(title && b.title!==title) return false;
+    if(q && !(String(b.title||'').toLowerCase().includes(q)||String(b.barcode||'').toLowerCase().includes(q)||String(b.subject||'').toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''))||String(a.barcode||'').localeCompare(String(b.barcode||'')));
+  document.getElementById('filtCount').textContent=filtered.length;
+  renderList();
+};
+function renderList(){
+  document.getElementById('bookList').innerHTML=filtered.slice(0,500).map(b=>`<label class="border rounded p-2 flex gap-2 items-center cursor-pointer hover:bg-gray-50"><input type="checkbox" ${selected.has(b.id)?'checked':''} onchange="toggleSel('${b.id}',this.checked)" class="w-4 h-4 shrink-0"><span class="flex-1 min-w-0"><b>${b.barcode||''}</b> — ${b.title||''} <span class="text-xs text-gray-500">• ${deptOf(b)} • G${b.grade||''} • ${b.status||'AVAILABLE'}</span></span></label>`).join('') || '<p class="text-gray-400">No books — Tap FILTER</p>';
+  document.getElementById('selCount').textContent=selected.size;
+}
+window.toggleSel=(id,checked)=>{ checked?selected.add(id):selected.delete(id); document.getElementById('selCount').textContent=selected.size; };
+window.selectAllFiltered=()=>{ filtered.forEach(b=>selected.add(b.id)); renderList(); };
+window.clearSelection=()=>{ selected.clear(); renderList(); };
+window.previewBatch=async()=>{
+  if(!selected.size) return alert('Select at least 1 book — Use checkboxes or SELECT ALL FILTERED');
+  let mode=document.getElementById('modeSel').value;
+  let books=[...selected].map(id=>allBooks.find(b=>b.id===id)).filter(Boolean);
+  // Group by school so WHS and GSHS number separately
   previewMap=[];
-  if(sel==='ALL'){
-    let whs=sorted.filter(b=>String(b.emis)==='700310854' || String(b.emis)==='' );
-    let gshs=sorted.filter(b=>String(b.emis)==='911360870');
-    whs.forEach((b,i)=>previewMap.push({id:b.id,emis:'700310854',oldBarcode:String(b.barcode||''),newBarcode:'WHS'+String(i+1).padStart(6,'0'),title:b.title,subject:b.subject||b.department,grade:b.grade,status:b.status}));
-    gshs.forEach((b,i)=>previewMap.push({id:b.id,emis:'911360870',oldBarcode:String(b.barcode||''),newBarcode:'GSHS'+String(i+1).padStart(6,'0'),title:b.title,subject:b.subject||b.department,grade:b.grade,status:b.status}));
-  } else {
-    previewMap=sorted.map((b,i)=>({id:b.id,emis:sel,oldBarcode:String(b.barcode||''),newBarcode:prefixFor(sel)+String(i+1).padStart(6,'0'),title:b.title,subject:b.subject||b.department,grade:b.grade,status:b.status}));
+  for(let emis of ['700310854','911360870']){
+    let group=books.filter(b=>String(b.emis)===emis || (emis==='700310854' && !b.emis));
+    if(!group.length) continue;
+    group.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''))||String(a.barcode||'').localeCompare(String(b.barcode||'')));
+    let start=0;
+    if(mode==='CONTINUE'){ let c=await getDoc(doc(fdb,'counters','textbook_'+emis)); start=c.exists()?(c.data().current||0):0; }
+    if(mode==='RESTART') start=0;
+    group.forEach((b,i)=>previewMap.push({id:b.id,emis,oldBarcode:String(b.barcode||''),newBarcode:prefixFor(emis)+String(start+i+1).padStart(6,'0'),title:b.title}));
   }
-  document.getElementById('previewCount').textContent=previewMap.length;
-  document.getElementById('previewList').innerHTML=previewMap.slice(0,200).map(p=>`<div class="border rounded p-2 flex justify-between gap-2"><span><b>${p.newBarcode}</b> — ${p.title||''} • G${p.grade||''}</span><span class="text-gray-500 text-xs shrink-0">Old: ${p.oldBarcode}</span></div>`).join('');
-  document.getElementById('msg').textContent='👀 Preview: '+previewMap.length+' books — Check first 200, then APPLY. Duplicates will be fixed.';
+  document.getElementById('msg').textContent='👀 Preview '+previewMap.length+' selected: '+previewMap.slice(0,5).map(p=>p.newBarcode).join(', ')+' ... Check console for full list. Tap APPLY BATCH.';
+  console.log('PREVIEW BATCH', previewMap);
+  alert('Preview ready: '+previewMap.length+' books\nFirst: '+previewMap[0]?.newBarcode+'\nLast: '+previewMap[previewMap.length-1]?.newBarcode+'\nTap APPLY BATCH to confirm.');
 };
-window.applyRenumber=async()=>{
-  if(!previewMap.length) return alert('Tap PREVIEW first');
-  if(!confirm('Renumber '+previewMap.length+' books?\nOld barcode saved in oldBarcode field.\nThis fixes 318 duplicates. Continue?')) return;
-  let total=previewMap.length; let done=0;
-  document.getElementById('msg').textContent='⏳ Renumbering... Do NOT close page...';
-  // Batch in chunks of 50 to avoid timeout, with small delay
-  for(let i=0;i<previewMap.length;i+=50){
-    let chunk=previewMap.slice(i,i+50);
-    await Promise.all(chunk.map(p=>updateDoc(doc(fdb,'books',p.id),{barcode:p.newBarcode,oldBarcode:p.oldBarcode,renumberedAt:new Date().toISOString()})));
-    done+=chunk.length;
-    document.getElementById('progressText').textContent=done+' / '+total;
-    document.getElementById('progressBar').style.width=Math.round(done/total*100)+'%';
-    await new Promise(r=>setTimeout(r,100));
-  }
-  // Update counters to exact new totals
-  let whsCount=previewMap.filter(p=>p.emis==='700310854').length;
-  let gshsCount=previewMap.filter(p=>p.emis==='911360870').length;
-  if(document.getElementById('emisSel').value==='700310854' || document.getElementById('emisSel').value==='ALL'){
-    if(whsCount) await setDoc(doc(fdb,'counters','textbook_700310854'),{emis:'700310854',school:'Wordsworth High School',prefix:'WHS',current:whsCount,lastIssued:'WHS'+String(whsCount).padStart(6,'0'),updatedAt:new Date().toISOString()},{merge:true});
-  }
-  if(document.getElementById('emisSel').value==='911360870' || document.getElementById('emisSel').value==='ALL'){
-    if(gshsCount) await setDoc(doc(fdb,'counters','textbook_911360870'),{emis:'911360870',school:'George Sonto High School',prefix:'GSHS',current:gshsCount,lastIssued:'GSHS'+String(gshsCount).padStart(6,'0'),updatedAt:new Date().toISOString()},{merge:true});
-  }
-  document.getElementById('msg').textContent='✅ DONE! Renumbered '+total+' books. WHS='+whsCount+' GSHS='+gshsCount+'. Unique now = Total. Next WHS = WHS'+String(whsCount+1).padStart(6,'0');
-  alert('✅ DONE! Renumbered '+total+' books. Go to Super Admin — Unique should now be 4326.');
+window.applyBatch=async()=>{
+  if(!previewMap.length) return alert('Tap PREVIEW SELECTED first');
+  if(!confirm('Apply batch to '+previewMap.length+' books? Old barcodes saved.')) return;
+  let total=previewMap.length, done=0;
+  for(let i=0;i<previewMap.length;i+=50){ let chunk=previewMap.slice(i,i+50); await Promise.all(chunk.map(p=>updateDoc(doc(fdb,'books',p.id),{barcode:p.newBarcode,oldBarcode:p.oldBarcode,renumberedAt:new Date().toISOString()}))); done+=chunk.length; document.getElementById('progressText').textContent=done+' / '+total; document.getElementById('progressBar').style.width=Math.round(done/total*100)+'%'; await new Promise(r=>setTimeout(r,100)); }
+  // Update counters to max for each school
+  for(let emis of ['700310854','911360870']){ let group=previewMap.filter(p=>p.emis===emis); if(group.length){ let maxNum=Math.max(...group.map(p=>parseInt(p.newBarcode.replace(/\D/g,'')))); let c=await getDoc(doc(fdb,'counters','textbook_'+emis)); let cur=c.exists()?(c.data().current||0):0; let newCur=Math.max(cur,maxNum); await setDoc(doc(fdb,'counters','textbook_'+emis),{emis,prefix:prefixFor(emis),current:newCur,lastIssued:prefixFor(emis)+String(newCur).padStart(6,'0'),updatedAt:new Date().toISOString()},{merge:true}); } }
+  document.getElementById('msg').textContent='✅ DONE! Batch renumbered '+total+' books. Counters updated.';
+  selected.clear(); previewMap=[]; applyFilters();
 };
-window.exportLabels=()=>{ if(!previewMap.length) return alert('Preview first'); let rows=[['NewBarcode','OldBarcode','Title','Subject','Grade','Status']]; previewMap.forEach(p=>rows.push([p.newBarcode,p.oldBarcode,p.title,p.subject,p.grade,p.status])); let csv=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='labels-'+document.getElementById('emisSel').value+'-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); };
-onSnapshot(collection(fdb,'books'), s=>{ allBooks=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('msg').textContent='Loaded '+allBooks.length+' Firestore books — Tap PREVIEW'; }, e=>{ document.getElementById('msg').textContent='ERROR: '+e.message; });
+window.exportSelected=()=>{ let rows=[['NewBarcode','OldBarcode','Title']]; previewMap.forEach(p=>rows.push([p.newBarcode,p.oldBarcode,p.title])); if(!rows.length) return alert('Preview first'); let csv=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='batch-labels.csv'; a.click(); };
+onSnapshot(collection(fdb,'books'), s=>{ allBooks=s.docs.map(d=>({id:d.id,...d.data()})); renderFilters(); filtered=allBooks; document.getElementById('filtCount').textContent=filtered.length; renderList(); document.getElementById('msg').textContent='Loaded '+allBooks.length+' books — Filter, select, PREVIEW, APPLY'; });
 </script></body></html>
