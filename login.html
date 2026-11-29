@@ -1,29 +1,63 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login — Makhanani LTSM</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
-</head>
-<body class="bg-white p-3"><div class="max-w-md mx-auto">
-<div class="bg-black text-white rounded-2xl p-4"><p class="font-black text-xl">XINTIMANI GROUP • LOGIN • LIVE FIREBASE</p><p class="text-xs text-gray-300">Makhanani LTSM • Joy. Cherished. Mercy.</p></div>
-<div class="border-4 border-purple-400 rounded-2xl p-4 mt-3"><p class="font-black text-2xl">🔐 Login — LIVE</p>
-<input id="email" placeholder="vusi@xintimani.co.za" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-3"><input id="password" type="password" placeholder="Password" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-2">
-<button id="loginBtn" class="bg-black text-white w-full py-3 rounded-xl font-black mt-2">LOGIN →</button><p id="msg" class="text-sm font-bold text-center mt-1"></p>
-<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-xs">Login reads <b>Firestore users / UID</b> for role + emis. If you see "undefined" before, this fixes it — it saves defaults, never undefined.</div></div></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🔐 Login — Makhanani LTSM — Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100"><div class="max-w-md mx-auto p-3 pt-10">
+<div class="bg-black text-white rounded-2xl p-4 text-center"><img src="logo.png" class="w-16 h-16 mx-auto object-contain bg-white rounded-full p-1 border-2 border-yellow-400" onerror="this.style.display='none'"><p class="text-[9px] font-black tracking-widest text-yellow-400 mt-2">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-2xl">🔐 Makhanani LTSM</h1><p class="text-xs text-gray-300">Role-Based Login • Per School (EMIS) • Live Firestore</p><p class="text-[10px] text-green-400 font-bold">✅ CIPC VERIFIED • 20 NOV 2026</p></div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-black">
+<h2 class="font-black text-lg">Login</h2>
+<p class="text-xs text-gray-500">Your role + school decides what you see. Principal of WHS sees ONLY WHS. Teacher sees ONLY their classes.</p>
+<div class="grid gap-2 mt-3">
+<select id="emis" class="border-2 rounded-lg px-3 py-3 font-bold"><option value="700310854">Wordsworth High — EMIS 700310854</option><option value="911360870">George Sonto High — EMIS 911360870</option></select>
+<input id="name" placeholder="Your Full Name — e.g. Mr Molefe" class="border-2 rounded-lg px-3 py-3">
+<input id="pass" type="password" placeholder="Password / PIN — e.g. 1234" class="border-2 rounded-lg px-3 py-3">
+<button onclick="doLogin()" class="bg-black text-white py-3 rounded-xl font-black">LOGIN →</button>
+</div>
+<p id="msg" class="text-sm font-bold mt-2"></p>
+<div class="bg-yellow-50 border rounded-xl p-2 mt-2 text-xs"><b>Demo Accounts (Change PIN in Super Admin):</b><br>👑 Super Admin: Vusi Chauke / 0780233263 • Sees ALL schools<br>🏫 Principal WHS: Pick WHS + Your Name + Your PIN<br>👩🏾‍🏫 Teacher: Pick WHS + Your Name + Your PIN<br>💰 Finance: Pick WHS + Your Name + Your PIN<br>🏛️ HOD: Pick WHS + Your Name + Your PIN<br>📚 Librarian: Pick WHS + Your Name + Your PIN<br>👨‍👩‍👧 Parent: Use <a href="parent.html" class="font-black text-blue-600">parent.html</a> — No login, just Learner ID</div>
+<p class="text-xs text-gray-400 mt-2 text-center">Forgot PIN? WhatsApp Super Admin: <a href="https://wa.me/27780233263" class="font-black text-green-600">078 023 3263</a> • <a href="change-pin.html" class="font-black text-black">🔑 CHANGE PIN</a></p>
+</div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black text-sm">🟢 LIVE — Who Is Online Now?</h2><p class="text-xs text-gray-500">Live from Firestore — Updates instantly, no refresh.</p><div id="liveUsers" class="mt-2 space-y-1 text-sm">Loading live...</div></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs text-gray-300">Reg No: <b class="text-white">2026 / 934898 / 07</b> • 📍 293 Smit Street, Hillbrow, Johannesburg, 2038 • 📞 <a href="tel:+27780233263" class="text-yellow-400 font-bold">078 023 3263</a> • ✉️ info@xintimani.co.za<br>We TRACK textbooks — We do NOT supply textbooks. We do NOT lend money.</p></div>
+</div>
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'; import { getFirestore, doc, getDoc } from 'firebase/firestore';
-const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg); const auth=getAuth(app); const db=getFirestore(app);
-document.getElementById('loginBtn').addEventListener('click', async()=>{
-  let email=document.getElementById('email').value.trim(); let pass=document.getElementById('password').value;
-  if(!email||!pass){ document.getElementById('msg').textContent='❌ Enter email + password'; return; }
-  try{ let cred=await signInWithEmailAndPassword(auth,email,pass); let uid=cred.user.uid; let snap=await getDoc(doc(db,'users',uid));
-    if(!snap.exists()){ document.getElementById('msg').textContent='❌ Auth OK but NO Firestore users/'+uid; return; }
-    let d=snap.data(); let role=String(d.role||'TEACHER').toUpperCase();
-    let session={uid,name:String(d.name||email),email,role,emis:String(d.emis||'700310854'),department:String(d.department||'All'),classes:Array.isArray(d.classes)?d.classes:[]};
-    localStorage.setItem('makhanani_session',JSON.stringify(session)); localStorage.setItem('session',JSON.stringify(session));
-    document.getElementById('msg').textContent='✅ Welcome '+session.name+' ('+role+')';
-    setTimeout(()=>{ if(role==='SUPER_ADMIN') location.href='super-admin.html'; else if(role==='LIBRARIAN') location.href='librarian.html'; else if(role==='HOD') location.href='hod-dashboard.html'; else if(role==='PRINCIPAL') location.href='principal-dashboard.html'; else location.href='teacher-dashboard.html'; },600);
-  }catch(e){ document.getElementById('msg').textContent='❌ '+e.message; }
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, query, where, getDocs, onSnapshot, doc, setDoc } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
+await signInAnonymously(auth).catch(()=>{});
+if(new URLSearchParams(location.search).get('expired')==='1'){ document.getElementById('msg').textContent='⏰ Session expired after 8 hours — Please login again'; }
+onSnapshot(collection(fdb,'online'), s=>{
+  let list=s.docs.map(d=>d.data()).filter(u=>Date.now() - (u.lastSeen||0) < 5*60*1000);
+  document.getElementById('liveUsers').innerHTML = list.length ? list.map(u=>`<div class="border rounded p-2 flex justify-between"><span><b>${u.name}</b> — ${u.role} • ${u.emis==='700310854'?'WHS':'GSHS'} ${u.department?'• '+u.department:''}</span><span class="text-green-600 font-black text-xs">🟢 ONLINE</span></div>`).join('') : '<p class="text-gray-400">No one online right now</p>';
 });
+let sess=null; try{ sess=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
+if(sess && sess.role && sess.emis && (Date.now()-new Date(sess.loginAt).getTime() < 8*60*60*1000)){
+  document.getElementById('msg').textContent='✅ Already logged in as '+sess.name+' ('+sess.role+') — Redirecting...';
+  setTimeout(()=>goTo(sess), 800);
+} else { localStorage.removeItem('makhanani_session'); }
+window.doLogin=async()=>{
+  let emis=document.getElementById('emis').value;
+  let name=document.getElementById('name').value.trim();
+  let pass=document.getElementById('pass').value.trim();
+  if(!name || !pass) return document.getElementById('msg').textContent='❌ Type Name + Password';
+  document.getElementById('msg').textContent='⏳ Checking Firestore...';
+  try{
+    let q1=query(collection(fdb,'users'), where('name','==',name));
+    let snap=await getDocs(q1);
+    let user=null;
+    snap.forEach(d=>{ let u=d.data(); if(String(u.password)===pass) user={id:d.id, ...u}; });
+    if(!user){ document.getElementById('msg').textContent='❌ Wrong Name / Password / School. Check EMIS, Name, PIN. WhatsApp 078 023 3263'; return; }
+    if(user.role!=='SUPER_ADMIN' && String(user.emis)!==String(emis)){
+      document.getElementById('msg').textContent='❌ You are not in this school. You belong to '+(String(user.emis)==='700310854'?'Wordsworth (700310854)':'George Sonto (911360870)')+'. Pick correct school.';
+      return;
+    }
+    let session={id:user.id, name:user.name, role:user.role, emis: user.role==='SUPER_ADMIN'? emis : user.emis, department:user.department||'', childId:user.childId||'', learnerId:user.learnerId||'', classes:user.classes||[], loginAt: new Date().toISOString()};
+    localStorage.setItem('makhanani_session', JSON.stringify(session));
+    await setDoc(doc(fdb,'online', user.id), {...session, lastSeen: Date.now()}, {merge:true});
+    setInterval(async()=>{ try{ await setDoc(doc(fdb,'online', user.id), {lastSeen: Date.now()}, {merge:true}); }catch(e){} }, 60000);
+    document.getElementById('msg').textContent='✅ Welcome '+user.name+' — '+user.role+' — Redirecting...';
+    setTimeout(()=>goTo(session), 600);
+  }catch(e){ document.getElementById('msg').textContent='❌ Firestore error: '+e.message; }
+};
+function goTo(s){
+  let map={SUPER_ADMIN:'super-admin.html', PRINCIPAL:'principal.html', FINANCE:'finance.html', HOD:'hod.html', TEACHER:'teacher.html', LIBRARIAN:'librarian.html', PARENT:'parent.html', LEARNER:'parent.html'};
+  location.href = map[s.role] || 'index.html';
+}
 </script></body></html>
