@@ -1,29 +1,62 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Attendance — Wordsworth High School • MAKHANANI-LTSM</title><script src="https://cdn.tailwindcss.com"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script></head>
-<body class="bg-gray-100 p-4 md:p-8"><div id="nav"></div>
-<h1 class="text-2xl font-black">✅ Attendance</h1><p class="text-sm text-gray-500">Wordsworth High School • MAKHANANI-LTSM • <span class="firebase-badge"><span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs">● Offline</span></span></p>
-<div class="bg-white p-4 rounded-2xl mt-4 flex flex-wrap gap-3"><input id="attDate" type="date" class="border rounded-lg px-3 py-2"><select id="attDept" onchange="render()" class="border rounded-lg px-3 py-2"><option value="">All Departments</option></select><button onclick="markAll('Present')" class="bg-green-100 px-3 py-2 rounded-lg text-sm">All Present</button><button onclick="saveAtt()" class="bg-blue-900 text-white px-6 py-2 rounded-lg text-sm ml-auto">💾 Save → Syncs to Firebase 🔥</button></div>
-<div class="grid grid-cols-3 gap-4 mt-4"><div class="bg-white p-4 rounded-2xl text-center"><p id="cP" class="text-2xl font-black text-green-600">0</p><p class="text-xs">Present</p></div><div class="bg-white p-4 rounded-2xl text-center"><p id="cA" class="text-2xl font-black text-red-600">0</p><p class="text-xs">Absent</p></div><div class="bg-white p-4 rounded-2xl text-center"><p id="cL" class="text-2xl font-black text-amber-600">0</p><p class="text-xs">Late</p></div></div>
-<div class="bg-white rounded-2xl mt-4 overflow-x-auto"><table class="w-full text-sm"><thead class="bg-gray-50"><tr><th class="p-4 text-left">Learner</th><th class="p-4 text-left">Status</th><th class="p-4 text-left">Note</th><th class="p-4 text-left">WhatsApp</th></tr></thead><tbody id="tbody"></tbody></table></div>
-<div id="footer"></div>
-<script src="shared.js"></script><script src="firebase.js"></script>
-<script>
-  if(!checkPageAccess('attendance.html')) throw new Error('Blocked');
-  startFirebaseSync();
-  document.getElementById('nav').innerHTML=renderNav('attendance.html');
-  document.getElementById('footer').innerHTML=renderFooter();
-  document.getElementById('attDate').value=new Date().toISOString().slice(0,10);
-  let temp={};
-  document.getElementById('attDept').innerHTML='<option value="">All</option>'+departments.map(d=>`<option>${d.name}</option>`).join('');
-  function render(){
-    let date=document.getElementById('attDate').value, dept=document.getElementById('attDept').value;
-    if(!temp[date]) temp[date]={}; if(attendance[date]) Object.keys(attendance[date]).forEach(id=>{ if(!temp[date][id]) temp[date][id]={...attendance[date][id]}; });
-    let students=users.filter(u=>u.role==='Student'&&(!dept||u.dept===dept));
-    document.getElementById('tbody').innerHTML=students.map(s=>{ let cur=temp[date][s.id]?.status||'Present'; if(!temp[date][s.id]) temp[date][s.id]={status:'Present',note:''}; return `<tr class="border-t"><td class="p-4"><b>${s.name}</b> <span class="text-xs text-blue-900 font-bold">${s.sid}</span><p class="text-xs text-gray-500">${s.grade} ${s.classLetter} • ${s.phone||'No contact'}</p></td><td class="p-4"><div class="flex gap-1"><button onclick="setSt(${s.id},'Present')" class="px-3 py-1 rounded-full border text-xs ${cur==='Present'?'bg-green-600 text-white':''}">Present</button><button onclick="setSt(${s.id},'Absent')" class="px-3 py-1 rounded-full border text-xs ${cur==='Absent'?'bg-red-600 text-white':''}">Absent</button><button onclick="setSt(${s.id},'Late')" class="px-3 py-1 rounded-full border text-xs ${cur==='Late'?'bg-amber-500 text-white':''}">Late</button></div></td><td class="p-4"><input onchange="temp['${date}']['${s.id}'].note=this.value" value="${temp[date][s.id].note||''}" class="border rounded-lg px-2 py-1 text-xs w-32"></td><td class="p-4"><button onclick="waAbsent(${s.id})" class="bg-green-100 px-2 py-1 rounded-full text-xs">📱 Absent</button></td></tr>`; }).join('');
-    let vals=Object.values(temp[date]||{}); document.getElementById('cP').textContent=vals.filter(v=>v.status==='Present').length; document.getElementById('cA').textContent=vals.filter(v=>v.status==='Absent').length; document.getElementById('cL').textContent=vals.filter(v=>v.status==='Late').length;
-  }
-  function setSt(id,s){ let d=document.getElementById('attDate').value; if(!temp[d][id]) temp[d][id]={status:s,note:''}; else temp[d][id].status=s; render(); }
-  function markAll(s){ let d=document.getElementById('attDate').value; users.filter(u=>u.role==='Student').forEach(st=>{ if(!temp[d][st.id]) temp[d][st.id]={status:s,note:''}; else temp[d][st.id].status=s; }); render(); }
-  function saveAtt(){ let d=document.getElementById('attDate').value; attendance[d]={...temp[d]}; saveAll(); alert('✅ Saved '+d+' — Synced to Firebase 🔥'); render(); }
-  function waAbsent(id){ let c=users.find(u=>u.id===id); if(!c.phone) return alert('No contact for '+c.name); window.open(`https://wa.me/${cleanPhone(c.phone)}?text=${encodeURIComponent('Hi, MAKHANANI-LTSM — Wordsworth High School. '+c.name+' ('+c.sid+') was marked ABSENT today.')}`,'_blank'); }
-  render(); window.onFirebaseUpdate = render;
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>📋 Attendance — Makhanani LTSM — Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 pb-24"><div class="max-w-5xl mx-auto p-3">
+<script>let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){} if(!_s){ location.href='login.html'; } window.MY_EMIS=_s.emis;</script>
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50 print:hidden"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📋 Daily Attendance — Period Register</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><button onclick="window.print()" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">🖨️ PRINT REGISTER</button></div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow print:hidden"><h2 class="font-black">Pick Class + Period + Date</h2><div class="grid md:grid-cols-4 gap-2 mt-2"><select id="aEmis" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="loadClass()"><option value="700310854">WHS</option><option value="911360870">GSHS</option></select><select id="aClass" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="loadClass()"><option value="10A">10A</option><option value="10B">10B</option><option value="9A">9A</option><option value="8A">8A</option></select><select id="aPeriod" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="Period 1">Period 1</option><option value="Period 2">Period 2</option><option value="Period 3">Period 3</option><option value="Period 4">Period 4</option><option value="Period 5">Period 5</option><option value="Period 6">Period 6</option><option value="Period 7">Period 7</option><option value="Period 8">Period 8</option></select><input id="aDate" type="date" class="border-2 rounded-lg px-2 py-2 font-bold"></div><p class="text-xs text-gray-500 mt-1">Teacher marks: ✅ Present • ❌ Absent (auto WhatsApp to parent) • ⚠️ Late • 😡 Misbehaving (auto WhatsApp to parent)</p></div>
+
+<div id="printArea" class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-black">
+<div class="text-center border-b pb-2"><p class="text-[10px] font-black">XINTIMANI GROUP • REG 2026/934898/07 • MAKHANANI LTSM</p><h2 class="font-black text-xl">DAILY ATTENDANCE — PERIOD REGISTER</h2><p class="text-sm">School: <span id="pSchool">—</span> • Class: <span id="pClass">—</span> • <span id="pPeriod">—</span> • Date: <span id="pDate">—</span> • Teacher: <span id="pTeacher">—</span></p></div>
+<div class="grid grid-cols-4 gap-2 mt-3 text-center text-sm"><div class="bg-green-50 border rounded p-2"><b>✅ PRESENT</b><p id="cPresent" class="font-black text-2xl">0</p></div><div class="bg-red-50 border rounded p-2"><b>❌ ABSENT</b><p id="cAbsent" class="font-black text-2xl">0</p></div><div class="bg-yellow-50 border rounded p-2"><b>⚠️ LATE</b><p id="cLate" class="font-black text-2xl">0</p></div><div class="bg-orange-50 border rounded p-2"><b>😡 MISBEHAVING</b><p id="cMis" class="font-black text-2xl">0</p></div></div>
+<table class="w-full text-sm mt-3 border"><thead><tr class="bg-gray-100"><th class="border p-1 text-left">Learner ID</th><th class="border p-1 text-left">Learner Name</th><th class="border p-1">Status</th><th class="border p-1">Note / Behaviour</th><th class="border p-1 print:hidden">Action</th></tr></thead><tbody id="attRows"></tbody></table>
+<div class="mt-3 text-sm grid grid-cols-2 gap-4"><div>Teacher Signature: ______________________</div><div>HOD / Principal Signature: ______________________</div></div>
+</div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow print:hidden"><h2 class="font-black">📤 Save + Auto-Report</h2><div class="flex gap-2 mt-2 flex-wrap"><button onclick="saveAttendance()" class="bg-black text-white px-4 py-2 rounded-lg font-black text-sm flex-1">💾 SAVE REGISTER</button><button onclick="sendAllAbsentWhatsApp()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black text-sm flex-1">💬 WHATSAPP ALL ABSENT PARENTS</button><button onclick="sendAllMisWhatsApp()" class="bg-orange-600 text-white px-4 py-2 rounded-lg font-black text-sm flex-1">💬 WHATSAPP ALL MISBEHAVING PARENTS</button></div><p id="attMsg" class="text-sm font-bold mt-2"></p><p class="text-xs text-gray-500">Auto-report: When you tap ❌ Absent or 😡 Misbehaving, a WhatsApp draft opens for that parent. Tap Send in WhatsApp. For true auto-SMS, connect Twilio / Clickatell later — WhatsApp draft is free and works now.</p></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3 print:hidden"><p class="text-xs">Reg 2026/934898/07 • 078 023 3263 • info@xintimani.co.za • We TRACK textbooks — We do NOT supply textbooks.</p></div>
+</div>
+<style>@media print{ body *{ visibility:hidden; } #printArea, #printArea *{ visibility:visible; } #printArea{ position:absolute; left:0; top:0; width:100%; box-shadow:none; border:none; } }</style>
+<script type="module">
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, addDoc } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app); await signInAnonymously(auth).catch(()=>{});
+let learners=[];
+onSnapshot(collection(fdb,'learners'), s=>{ learners=s.docs.map(d=>({id:d.id,...d.data()})); loadClass(); });
+document.getElementById('who').textContent=(_s.name||'')+' • '+_s.role+' • '+(_s.emis==='700310854'?'WHS':'GSHS');
+document.getElementById('aDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('aEmis').value=_s.emis||'700310854';
+// Build class dropdown from learners
+let att={}; // learnerId -> {status, note}
+window.loadClass=()=>{
+  let emis=document.getElementById('aEmis').value; let cls=document.getElementById('aClass').value;
+  let list=learners.filter(l=>String(l.emis)===emis && String(l.classCode).toUpperCase()===cls);
+  document.getElementById('pSchool').textContent=emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870';
+  document.getElementById('pClass').textContent=cls; document.getElementById('pPeriod').textContent=document.getElementById('aPeriod').value; document.getElementById('pDate').textContent=document.getElementById('aDate').value; document.getElementById('pTeacher').textContent=_s.name||'';
+  // Keep existing marks if same class
+  document.getElementById('attRows').innerHTML=list.length?list.sort((a,b)=>(a.learnerId||'').localeCompare(b.learnerId||'')).map(l=>{
+    let cur=att[l.learnerId]||{status:'PRESENT', note:''};
+    return `<tr><td class="border p-1 font-bold">${l.learnerId}</td><td class="border p-1">${l.name}</td><td class="border p-1 text-center"><select onchange="setStatus('${l.learnerId}', this.value)" class="border rounded px-1 py-1 font-bold"><option value="PRESENT" ${cur.status==='PRESENT'?'selected':''}>✅ PRESENT</option><option value="ABSENT" ${cur.status==='ABSENT'?'selected':''}>❌ ABSENT</option><option value="LATE" ${cur.status==='LATE'?'selected':''}>⚠️ LATE</option><option value="MISBEHAVING" ${cur.status==='MISBEHAVING'?'selected':''}>😡 MISBEHAVING</option></select></td><td class="border p-1"><input placeholder="Note — e.g. Talking, No homework" value="${cur.note}" onchange="setNote('${l.learnerId}', this.value)" class="border rounded px-1 py-1 w-full text-xs"></td><td class="border p-1 text-center print:hidden"><button onclick="alertParent('${l.learnerId}')" class="bg-green-600 text-white px-2 py-1 rounded font-black text-xs">💬 ALERT PARENT</button></td></tr>`;
+  }).join(''):'<tr><td colspan="5" class="p-2 text-center text-gray-400">No learners in this class yet — Add in Super Admin</td></tr>';
+  updateCounts();
+};
+window.setStatus=(id, status)=>{ att[id]=att[id]||{status:'PRESENT', note:''}; att[id].status=status; updateCounts(); if(status==='ABSENT' || status==='MISBEHAVING'){ let l=learners.find(x=>x.learnerId===id); if(l && confirm('Send WhatsApp to parent of '+l.name+' about '+status+'?')) alertParent(id); } };
+window.setNote=(id, note)=>{ att[id]=att[id]||{status:'PRESENT', note:''}; att[id].note=note; };
+function updateCounts(){ let vals=Object.values(att); document.getElementById('cPresent').textContent=vals.filter(v=>v.status==='PRESENT').length; document.getElementById('cAbsent').textContent=vals.filter(v=>v.status==='ABSENT').length; document.getElementById('cLate').textContent=vals.filter(v=>v.status==='LATE').length; document.getElementById('cMis').textContent=vals.filter(v=>v.status==='MISBEHAVING').length; }
+window.alertParent=(id)=>{
+  let l=learners.find(x=>x.learnerId===id); if(!l) return alert('Learner not found');
+  let st=att[id]?.status||'ABSENT'; let note=att[id]?.note||''; let cls=document.getElementById('aClass').value; let per=document.getElementById('aPeriod').value; let date=document.getElementById('aDate').value;
+  let msg = st==='ABSENT' ? `🏫 ATTENDANCE ALERT — ${document.getElementById('pSchool').textContent}\n\nDear Parent/Guardian of ${l.name} (${l.learnerId}), Class ${cls}\n\nYour child was marked ❌ ABSENT on ${date} — ${per}.\n\nPlease confirm if your child is sick / at home, or contact the school.\n\nTeacher: ${_s.name}\nXintimani Group — Reg 2026/934898/07\n📞 078 023 3263` : st==='MISBEHAVING' ? `🏫 BEHAVIOUR ALERT — ${document.getElementById('pSchool').textContent}\n\nDear Parent/Guardian of ${l.name} (${l.learnerId}), Class ${cls}\n\nYour child was reported 😡 MISBEHAVING on ${date} — ${per}.\nNote: ${note || 'Please speak to your child about behaviour.'}\n\nPlease speak to your child. Teacher will follow up.\n\nTeacher: ${_s.name}\nXintimani Group — Reg 2026/934898/07\n📞 078 023 3263` : `🏫 Attendance — ${l.name} (${l.learnerId}) — ${st} on ${date} — ${per}. Note: ${note}`;
+  let phone=(l.parentPhone||'').replace(/\D/g,''); if(phone.startsWith('0')) phone='27'+phone.slice(1);
+  if(!phone){ alert('No parent phone for '+l.name+' — Add parentPhone in Super Admin → Learners'); return; }
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+};
+window.sendAllAbsentWhatsApp=()=>{ let list=Object.keys(att).filter(id=>att[id].status==='ABSENT'); if(!list.length) return alert('No absent learners'); list.forEach((id,i)=>setTimeout(()=>alertParent(id), i*800)); document.getElementById('attMsg').textContent='✅ Opening WhatsApp for '+list.length+' absent parents — Tap Send in each WhatsApp'; };
+window.sendAllMisWhatsApp=()=>{ let list=Object.keys(att).filter(id=>att[id].status==='MISBEHAVING'); if(!list.length) return alert('No misbehaving learners'); list.forEach((id,i)=>setTimeout(()=>alertParent(id), i*800)); document.getElementById('attMsg').textContent='✅ Opening WhatsApp for '+list.length+' misbehaving parents'; };
+window.saveAttendance=async()=>{
+  let emis=document.getElementById('aEmis').value; let cls=document.getElementById('aClass').value; let per=document.getElementById('aPeriod').value; let date=document.getElementById('aDate').value;
+  let records=Object.keys(att).map(id=>{ let l=learners.find(x=>x.learnerId===id); return {learnerId:id, learnerName:l?.name||'', status:att[id].status, note:att[id].note||'', parentPhone:l?.parentPhone||''}; });
+  await addDoc(collection(fdb,'attendance'), {emis, classCode:cls, period:per, date, teacher:_s.name, records, createdAt:new Date().toISOString()});
+  document.getElementById('attMsg').textContent='✅ Register saved to Firestore — attendance collection — '+records.length+' learners';
+};
+document.getElementById('aPeriod').addEventListener('change', loadClass); document.getElementById('aDate').addEventListener('change', loadClass);
 </script></body></html>
