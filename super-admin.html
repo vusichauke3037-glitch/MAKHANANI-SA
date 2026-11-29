@@ -1,153 +1,23 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>👑 Super Admin — Makhanani LTSM</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
-</head>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>👑 Super Admin — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
 <body class="bg-gray-100 pb-24"><div class="max-w-5xl mx-auto p-3">
-
-<!-- HEADER -->
-<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50 shadow">
-<img src="logo.png" class="w-12 h-12 shrink-0 object-contain bg-white rounded-full p-1 border-2 border-yellow-400" onerror="this.style.display='none'">
-<div class="min-w-0 flex-1">
-<p class="text-[9px] font-black tracking-widest text-yellow-400 leading-none">XINTIMANI GROUP • MAKHANANI LTSM</p>
-<h1 class="font-black text-xl leading-tight">👑 Super Admin</h1>
-<p id="who" class="text-[11px] text-gray-300 leading-tight truncate">VUSI CHAUKE • SUPER_ADMIN • Firestore ONLY</p>
-</div>
-<div class="flex flex-col gap-1 shrink-0">
-<a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px] text-center">← HOME</a>
-<a href="librarian.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px] text-center">📚 LIBRARIAN</a>
-<button onclick="logout()" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-[11px]">LOGOUT</button>
-</div>
-</div>
-
-<!-- NAV -->
-<div class="flex gap-2 mt-2 flex-wrap">
-<a href="scanner.html" class="bg-black text-white px-3 py-2 rounded-lg font-black text-xs">📷 SCANNER</a>
-<a href="renumber.html" class="bg-yellow-400 px-3 py-2 rounded-lg font-black text-xs">🔢 RENUMBER</a>
-<a href="print-issue-record.html" target="_blank" class="bg-white px-3 py-2 rounded-lg font-black text-xs border">🖨️ ISSUE RECORD</a>
-<button onclick="diagnose()" class="bg-blue-600 text-white px-3 py-2 rounded-lg font-black text-xs">🔍 DIAGNOSE</button>
-</div>
-
-<!-- AUTH STATUS -->
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50 shadow"><img src="logo.png" class="w-12 h-12 shrink-0 object-contain bg-white rounded-full p-1 border-2 border-yellow-400" onerror="this.style.display='none'"><div class="min-w-0 flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400 leading-none">XINTIMANI GROUP • MAKHANANI LTSM</p><h1 class="font-black text-xl leading-tight">👑 Super Admin</h1><p id="who" class="text-[11px] text-gray-300 leading-tight truncate">VUSI CHAUKE • SUPER_ADMIN • Firestore ONLY</p></div><div class="flex flex-col gap-1 shrink-0"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px] text-center">← HOME</a><a href="librarian.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px] text-center">📚 LIBRARIAN</a><button onclick="logout()" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-[11px]">LOGOUT</button></div></div>
+<div class="flex gap-2 mt-2 flex-wrap"><a href="scanner.html" class="bg-black text-white px-3 py-2 rounded-lg font-black text-xs">📷 SCANNER</a><a href="renumber.html" class="bg-yellow-400 px-3 py-2 rounded-lg font-black text-xs">🔢 RENUMBER</a><a href="print-issue-record.html" target="_blank" class="bg-white px-3 py-2 rounded-lg font-black text-xs border">🖨️ ISSUE RECORD</a><button onclick="diagnose()" class="bg-blue-600 text-white px-3 py-2 rounded-lg font-black text-xs">🔍 DIAGNOSE</button></div>
 <div id="authBox" class="bg-yellow-100 border-2 border-yellow-400 rounded-xl p-2 mt-2 text-xs font-bold text-center">🔐 Connecting to Firestore...</div>
-
-<!-- COUNTS -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">WHS BOOKS (700310854)</p><p id="whsCount" class="font-black text-3xl">—</p><p class="text-[10px] text-gray-400">Firestore</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">GEORGE SONTO (911360870)</p><p id="geoCount" class="font-black text-3xl">—</p><p class="text-[10px] text-gray-400">Firestore</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">TOTAL FIRESTORE BOOKS</p><p id="fsCount" class="font-black text-3xl">—</p><p class="text-[10px] text-gray-400">Should be 4326</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">UNIQUE BY BARCODE</p><p id="uniqueCount" class="font-black text-3xl">—</p><p class="text-[10px] text-gray-400">Deduped</p></div>
-<div class="bg-green-50 border-2 border-green-500 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">✅ AVAILABLE</p><p id="availableCount" class="font-black text-3xl text-green-600">—</p></div>
-<div class="bg-orange-50 border-2 border-orange-500 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">📤 ISSUED</p><p id="issuedCount" class="font-black text-3xl text-orange-600">—</p></div>
-<div class="bg-purple-50 border-2 border-purple-500 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">👧🏾 LEARNERS</p><p id="learnerCount" class="font-black text-3xl text-purple-600">—</p></div>
-<div class="bg-blue-50 border-2 border-blue-500 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">👤 USERS</p><p id="userCount" class="font-black text-3xl text-blue-600">—</p></div>
-</div>
-
-<!-- COUNTERS -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-black">
-<h2 class="font-black text-lg">⚙️ Textbook Counters — Official</h2>
-<p class="text-xs text-gray-500 mt-1">WHS = Wordsworth High School • GSHS = George Sonto High School • WHS + 6 Digits • No Duplicate • No Skipping</p>
-<div class="grid md:grid-cols-2 gap-2 mt-3">
-<div class="border-2 rounded-xl p-3"><b>Wordsworth High School</b><br><span class="text-xs">EMIS 700310854</span><br>Current: <b id="counterWHS">—</b><br>Next: <b class="text-green-600" id="nextWHS">—</b></div>
-<div class="border-2 rounded-xl p-3"><b>George Sonto High School</b><br><span class="text-xs">EMIS 911360870</span><br>Current: <b id="counterGSHS">—</b><br>Next: <b class="text-green-600" id="nextGSHS">—</b></div>
-</div>
-<button onclick="setCounters()" class="bg-black text-white px-4 py-3 rounded-xl font-black mt-3 w-full">✅ SET WHS=4326 • GSHS=0 NOW</button>
-<p id="msg" class="text-sm font-bold mt-2"></p>
-</div>
-
-<!-- DIAGNOSE -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow">
-<h2 class="font-black">🔍 Diagnose Firestore</h2>
-<button onclick="diagnose()" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-black mt-2">🔍 CHECK NOW</button>
-<pre id="diag" class="bg-gray-100 rounded p-2 mt-2 text-xs whitespace-pre-wrap overflow-auto max-h-64">Tap CHECK NOW...</pre>
-</div>
-
-<!-- SUBSCRIPTIONS -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow">
-<h2 class="font-black">💳 Subscriptions</h2>
-<div class="grid md:grid-cols-2 gap-2 mt-2">
-<div class="border rounded-xl p-3"><b>Wordsworth High School</b><br><span class="text-xs">EMIS 700310854</span><br><span class="bg-green-100 px-2 py-1 rounded font-bold text-xs inline-block mt-1">DONATION • PREMIUM • 12 Months • Expires 2027-11-29</span></div>
-<div class="border rounded-xl p-3"><b>George Sonto High School</b><br><span class="text-xs">EMIS 911360870</span><br><span class="bg-green-100 px-2 py-1 rounded font-bold text-xs inline-block mt-1">DONATION • PREMIUM • 12 Months • Expires 2027-11-29</span></div>
-</div>
-</div>
-
-<div class="text-center text-[11px] text-gray-400 mt-3">Joy. Cherished. Mercy. • Vusi Chauke • Xintimani Group • We TRACK textbooks — We do NOT supply textbooks.</div>
-</div>
-
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3"><div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">WHS BOOKS (700310854)</p><p id="whsCount" class="font-black text-3xl">—</p></div><div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">GEORGE SONTO (911360870)</p><p id="geoCount" class="font-black text-3xl">—</p></div><div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">TOTAL FIRESTORE</p><p id="fsCount" class="font-black text-3xl">—</p><p class="text-[10px] text-gray-400">Should be 4326</p></div><div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">UNIQUE BY BARCODE</p><p id="uniqueCount" class="font-black text-3xl">—</p><p class="text-[10px] text-gray-400">After renumber = 4326</p></div><div class="bg-green-50 border-2 border-green-500 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">✅ AVAILABLE</p><p id="availableCount" class="font-black text-3xl text-green-600">—</p></div><div class="bg-orange-50 border-2 border-orange-500 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">📤 ISSUED</p><p id="issuedCount" class="font-black text-3xl text-orange-600">—</p></div><div class="bg-purple-50 border-2 border-purple-500 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">👧🏾 LEARNERS</p><p id="learnerCount" class="font-black text-3xl text-purple-600">—</p></div><div class="bg-blue-50 border-2 border-blue-500 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">👤 USERS</p><p id="userCount" class="font-black text-3xl text-blue-600">—</p></div></div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-black"><h2 class="font-black text-lg">⚙️ Textbook Counters — Official Corrected</h2><p class="text-xs text-gray-500 mt-1">WHS=4324 • GSHS=2 • Total 4326 • After renumber, Unique must = 4326</p><div class="grid md:grid-cols-2 gap-2 mt-3"><div class="border-2 rounded-xl p-3"><b>Wordsworth High School</b><br><span class="text-xs">EMIS 700310854</span><br>Current: <b id="counterWHS">—</b><br>Next: <b class="text-green-600" id="nextWHS">—</b></div><div class="border-2 rounded-xl p-3"><b>George Sonto High School</b><br><span class="text-xs">EMIS 911360870</span><br>Current: <b id="counterGSHS">—</b><br>Next: <b class="text-green-600" id="nextGSHS">—</b></div></div><button onclick="setCounters()" class="bg-black text-white px-4 py-3 rounded-xl font-black mt-3 w-full">✅ SET WHS=4324 • GSHS=2 NOW</button><p id="msg" class="text-sm font-bold mt-2"></p></div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">🔍 Diagnose Firestore</h2><button onclick="diagnose()" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-black mt-2">🔍 CHECK NOW</button><pre id="diag" class="bg-gray-100 rounded p-2 mt-2 text-xs whitespace-pre-wrap overflow-auto max-h-64">Tap CHECK NOW...</pre></div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">💳 Subscriptions</h2><div class="grid md:grid-cols-2 gap-2 mt-2"><div class="border rounded-xl p-3"><b>Wordsworth High School</b><br><span class="text-xs">EMIS 700310854</span><br><span class="bg-green-100 px-2 py-1 rounded font-bold text-xs inline-block mt-1">DONATION • PREMIUM • 12 Months • Expires 2027-11-29</span></div><div class="border rounded-xl p-3"><b>George Sonto High School</b><br><span class="text-xs">EMIS 911360870</span><br><span class="bg-green-100 px-2 py-1 rounded font-bold text-xs inline-block mt-1">DONATION • PREMIUM • 12 Months • Expires 2027-11-29</span></div></div></div>
+<div class="text-center text-[11px] text-gray-400 mt-3">Joy. Cherished. Mercy. • Vusi Chauke • Xintimani Group • We TRACK textbooks — We do NOT supply textbooks.</div></div>
 <script type="module">
-import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot } from 'firebase/firestore';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
-
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot } from 'firebase/firestore'; import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg);
-const fdb=getFirestore(app);
-const auth=getAuth(app);
-
-let session=null; try{ session=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-document.getElementById('who').textContent=(session?.name||'VUSI CHAUKE')+' • '+(session?.role||'SUPER_ADMIN')+' • Firestore ONLY • makhanani-ltsm';
-
-// === FIX FOR "Missing or insufficient permissions" ===
-// Sign in anonymously so Firestore Rules (request.auth != null) pass
-signInAnonymously(auth).then(()=>{ document.getElementById('authBox').textContent='✅ Connected — Auth OK — Loading Firestore...'; document.getElementById('authBox').className='bg-green-100 border-2 border-green-500 rounded-xl p-2 mt-2 text-xs font-bold text-center'; }).catch(e=>{ document.getElementById('authBox').textContent='⚠️ Auth failed: '+e.message+' — Go to Firebase → Authentication → Enable Anonymous, AND Firestore → Rules → Allow read,write if true, then Publish'; document.getElementById('authBox').className='bg-red-100 border-2 border-red-500 rounded-xl p-2 mt-2 text-xs font-bold text-center'; });
-onAuthStateChanged(auth, (user)=>{ if(user) console.log('Anon UID:', user.uid); });
-
-let allBooks=[];
-function update(){
-  let whs=allBooks.filter(b=>String(b.emis)==='700310854');
-  let geo=allBooks.filter(b=>String(b.emis)==='911360870');
-  let whsDisplay = whs.length || (allBooks.length && geo.length===0 ? allBooks.length : whs.length);
-  let uniq=new Set(allBooks.map(b=>String(b.barcode||b.id).toUpperCase()));
-  document.getElementById('whsCount').textContent=whsDisplay;
-  document.getElementById('geoCount').textContent=geo.length;
-  document.getElementById('fsCount').textContent=allBooks.length;
-  document.getElementById('uniqueCount').textContent=uniq.size;
-  document.getElementById('availableCount').textContent=allBooks.filter(b=>String(b.status||'AVAILABLE').toUpperCase()==='AVAILABLE').length;
-  document.getElementById('issuedCount').textContent=allBooks.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').length;
-}
-async function loadCounters(){
-  try{
-    let w=await getDoc(doc(fdb,'counters','textbook_700310854'));
-    let g=await getDoc(doc(fdb,'counters','textbook_911360870'));
-    let wc=w.exists()? (w.data().current||0):0;
-    let gc=g.exists()? (g.data().current||0):0;
-    document.getElementById('counterWHS').textContent=wc;
-    document.getElementById('nextWHS').textContent='WHS'+String(wc+1).padStart(6,'0');
-    document.getElementById('counterGSHS').textContent=gc;
-    document.getElementById('nextGSHS').textContent='GSHS'+String(gc+1).padStart(6,'0');
-  }catch(e){ document.getElementById('counterWHS').textContent='ERROR: '+e.message; }
-}
-onSnapshot(collection(fdb,'books'), s=>{ allBooks=s.docs.map(d=>({id:d.id,...d.data()})); update(); }, (e)=>{ document.getElementById('diag').textContent='ERROR listening to books: '+e.message+'\n→ Fix: Firebase → Firestore → Rules → allow read,write if true → Publish'; });
-onSnapshot(collection(fdb,'learners'), s=>{ document.getElementById('learnerCount').textContent=s.size; }, ()=>{ document.getElementById('learnerCount').textContent='—'; });
-onSnapshot(collection(fdb,'users'), s=>{ document.getElementById('userCount').textContent=s.size; }, ()=>{ document.getElementById('userCount').textContent='—'; });
-loadCounters();
-
-window.diagnose=async()=>{
-  let out=document.getElementById('diag'); out.textContent='Checking Firestore collection "books"...';
-  try{
-    let snap=await getDocs(collection(fdb,'books'));
-    let lines=['Collection: books','Total docs: '+snap.size,'Expected WHS: 4326'];
-    if(snap.size>0){
-      let first=snap.docs[0].data();
-      lines.push('Sample doc ID: '+snap.docs[0].id);
-      lines.push('Sample fields: '+JSON.stringify(first).slice(0,500));
-      lines.push('Docs with emis: '+snap.docs.filter(d=>d.data().emis!==undefined).length+' / '+snap.size);
-      lines.push('WHS (string): '+snap.docs.filter(d=>String(d.data().emis)==='700310854').length);
-      lines.push('WHS (number): '+snap.docs.filter(d=>d.data().emis===700310854).length);
-      lines.push('Unique barcodes: '+new Set(snap.docs.map(d=>String(d.data().barcode||d.id).toUpperCase())).size);
-    }
-    out.textContent=lines.join('\n');
-  }catch(e){ out.textContent='ERROR: '+e.message+'\n\nFIX:\n1. Firebase → Authentication → Sign-in method → Enable Anonymous\n2. Firebase → Firestore → Rules → Paste: allow read, write: if true;\n3. Publish → Refresh this page'; }
-};
-window.setCounters=async()=>{
-  try{
-    await setDoc(doc(fdb,'counters','textbook_700310854'),{emis:'700310854',school:'Wordsworth High School',prefix:'WHS',current:4326,lastIssued:'WHS004326',updatedAt:new Date().toISOString()},{merge:true});
-    await setDoc(doc(fdb,'counters','textbook_911360870'),{emis:'911360870',school:'George Sonto High School',prefix:'GSHS',current:0,lastIssued:'-',updatedAt:new Date().toISOString()},{merge:true});
-    document.getElementById('msg').textContent='✅ Counters set: WHS=4326 → Next WHS004327, GSHS=0 → Next GSHS000001';
-    loadCounters();
-  }catch(e){ document.getElementById('msg').textContent='❌ ERROR: '+e.message+' — Fix Rules first, then retry'; }
-};
+const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
+let session=null; try{ session=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){} document.getElementById('who').textContent=(session?.name||'VUSI CHAUKE')+' • '+(session?.role||'SUPER_ADMIN')+' • Firestore ONLY • makhanani-ltsm';
+signInAnonymously(auth).then(()=>{ document.getElementById('authBox').textContent='✅ Connected — Auth OK — Loading Firestore...'; document.getElementById('authBox').className='bg-green-100 border-2 border-green-500 rounded-xl p-2 mt-2 text-xs font-bold text-center'; }).catch(e=>{ document.getElementById('authBox').textContent='⚠️ Auth failed: '+e.message; document.getElementById('authBox').className='bg-red-100 border-2 border-red-500 rounded-xl p-2 mt-2 text-xs font-bold text-center'; });
+let allBooks=[]; function update(){ let whs=allBooks.filter(b=>String(b.emis)==='700310854'); let geo=allBooks.filter(b=>String(b.emis)==='911360870'); let whsDisplay=whs.length||(allBooks.length&&geo.length===0?allBooks.length:whs.length); let uniq=new Set(allBooks.map(b=>String(b.barcode||b.id).toUpperCase())); document.getElementById('whsCount').textContent=whsDisplay; document.getElementById('geoCount').textContent=geo.length; document.getElementById('fsCount').textContent=allBooks.length; document.getElementById('uniqueCount').textContent=uniq.size; document.getElementById('availableCount').textContent=allBooks.filter(b=>String(b.status||'AVAILABLE').toUpperCase()==='AVAILABLE').length; document.getElementById('issuedCount').textContent=allBooks.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').length; }
+async function loadCounters(){ try{ let w=await getDoc(doc(fdb,'counters','textbook_700310854')); let g=await getDoc(doc(fdb,'counters','textbook_911360870')); let wc=w.exists()?(w.data().current||0):0; let gc=g.exists()?(g.data().current||0):0; document.getElementById('counterWHS').textContent=wc; document.getElementById('nextWHS').textContent='WHS'+String(wc+1).padStart(6,'0'); document.getElementById('counterGSHS').textContent=gc; document.getElementById('nextGSHS').textContent='GSHS'+String(gc+1).padStart(6,'0'); }catch(e){ document.getElementById('counterWHS').textContent='ERROR'; } }
+onSnapshot(collection(fdb,'books'), s=>{ allBooks=s.docs.map(d=>({id:d.id,...d.data()})); update(); }, e=>{ document.getElementById('diag').textContent='ERROR: '+e.message; }); onSnapshot(collection(fdb,'learners'), s=>{ document.getElementById('learnerCount').textContent=s.size; }, ()=>{}); onSnapshot(collection(fdb,'users'), s=>{ document.getElementById('userCount').textContent=s.size; }, ()=>{}); loadCounters();
+window.diagnose=async()=>{ let out=document.getElementById('diag'); out.textContent='Checking...'; try{ let snap=await getDocs(collection(fdb,'books')); let lines=['Total: '+snap.size,'WHS: '+snap.docs.filter(d=>String(d.data().emis)==='700310854').length,'GSHS: '+snap.docs.filter(d=>String(d.data().emis)==='911360870').length,'Unique: '+new Set(snap.docs.map(d=>String(d.data().barcode||d.id).toUpperCase())).size,'Duplicates: '+(snap.size-new Set(snap.docs.map(d=>String(d.data().barcode||d.id).toUpperCase())).size)]; out.textContent=lines.join('\n'); }catch(e){ out.textContent='ERROR: '+e.message; } };
+window.setCounters=async()=>{ try{ await setDoc(doc(fdb,'counters','textbook_700310854'),{emis:'700310854',school:'Wordsworth High School',prefix:'WHS',current:4324,lastIssued:'WHS004324',updatedAt:new Date().toISOString()},{merge:true}); await setDoc(doc(fdb,'counters','textbook_911360870'),{emis:'911360870',school:'George Sonto High School',prefix:'GSHS',current:2,lastIssued:'GSHS000002',updatedAt:new Date().toISOString()},{merge:true}); document.getElementById('msg').textContent='✅ Counters set: WHS=4324 → Next WHS004325, GSHS=2 → Next GSHS000003'; loadCounters(); }catch(e){ document.getElementById('msg').textContent='❌ '+e.message; } };
 window.logout=()=>{ localStorage.removeItem('makhanani_session'); location.href='index.html'; };
-</script>
-</body></html>
+</script></body></html>
