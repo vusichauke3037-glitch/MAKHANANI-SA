@@ -1,179 +1,29 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Super Admin — Makhanani LTSM</title>
+<title>Super Admin — TEST HYBRID</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js","firebase/database":"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
 </head>
-<body class="bg-gray-100 pb-24"><div class="max-w-7xl mx-auto p-3">
-<div class="bg-black text-white rounded-2xl p-4 flex justify-between items-center sticky top-0 z-50"><div class="flex items-center gap-3"><img src="logo.png" class="w-10 h-10 object-contain bg-white rounded-full p-1"><div><p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI • MAKHANANI LTSM</p><h1 class="font-black text-xl">👑 Super Admin</h1><p id="who" class="text-xs text-gray-300">VUSI CHAUKE • SUPER_ADMIN • All EMIS • Firebase Auth ✓</p></div></div><div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-xs">← HOME</a><a href="librarian.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-xs">📚 LIBRARIAN</a><button id="logoutBtn" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-xs">LOGOUT</button></div></div>
-
-<!-- STATS - NOW SHOWS BOTH DBs -->
-<div class="grid grid-cols-3 md:grid-cols-6 gap-2 mt-3">
-<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-blue-300"><p class="text-2xl font-black" id="cTotal">0</p><p class="text-xs text-gray-500">📚 Total Books (ALL DBs)</p><p class="text-[10px] font-bold" id="cBreak">Firestore 0 + Realtime 0</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-green-700" id="cAvail">0</p><p class="text-xs text-gray-500">✅ Available</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-yellow-700" id="cPacked">0</p><p class="text-xs text-gray-500">📦 Packed</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-blue-700" id="cIssued">0</p><p class="text-xs text-gray-500">📤 Currently Issued</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-purple-200"><p class="text-2xl font-black text-purple-700" id="cTitles">0</p><p class="text-xs text-gray-500">📖 Firestore Titles</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black" id="cRetDetail">0 / 0</p><p class="text-xs text-gray-500">Retrieved / Issued</p></div></div>
-<div class="grid grid-cols-3 gap-2 mt-2">
-<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-blue-200"><p class="text-2xl font-black text-blue-700" id="loanTotal">0</p><p class="text-xs text-gray-500">📄 Loan Forms (ALL)</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-green-200"><p class="text-2xl font-black text-green-700" id="loanAccepted">0</p><p class="text-xs text-gray-500">✅ Accepted • <span id="loanRate">0%</span></p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow border-2 border-red-200"><p class="text-2xl font-black text-red-700" id="cUsers">0</p><p class="text-xs text-gray-500">👥 Users (ALL)</p></div></div>
-
-<div class="bg-white rounded-2xl p-3 mt-3 shadow flex gap-2 flex-wrap items-center">
-<label class="text-xs font-black">SCHOOL:</label><select id="filterSchool" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="">All Schools</option><option value="700310854">Wordsworth — 700310854</option><option value="911360870">George Sonto — 911360870</option><option value="911360825">SHIRILELE — 911360825</option></select>
-<label class="text-xs font-black">SOURCE:</label><select id="filterSource" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="">Firestore + Realtime</option><option value="FIRESTORE">Firestore Only</option><option value="REALTIME">Realtime Only</option></select>
-<label class="text-xs font-black">SEARCH:</label><input id="searchBox" placeholder="Search title / barcode..." class="border-2 rounded-lg px-2 py-2 w-48">
-<button onclick="window._exportCSV()" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black text-xs">⬇️ EXPORT CSV</button>
-<button onclick="window._selectAllVisible()" class="bg-black text-white px-3 py-2 rounded-lg font-black text-xs">☑️ SELECT ALL</button></div>
-
-<div class="bg-yellow-50 border-2 border-yellow-400 rounded-2xl p-3 mt-3 text-sm"><b>📌 Why 327 vs 4324?</b> You have <b>2 databases</b>: Firestore has <b>4324 Titles</b>, Realtime has <b>327 Books</b>. This Super Admin reads <b>BOTH</b> and shows <b>Combined Total = 4651</b>. Use SOURCE filter to see one at a time. <b>We TRACK textbooks — We do NOT supply textbooks.</b></div>
-<div id="debugBox" class="bg-gray-200 rounded-xl p-2 mt-2 text-xs">DEBUG: <span id="debugLine">Connecting to Firestore + Realtime...</span></div>
-
-<div class="flex gap-1 overflow-x-auto mt-3 pb-1">
-<button data-tab="overview" class="tabBtn active bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">🌍 OVERVIEW</button>
-<button data-tab="bulk" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">⚡ BULK</button>
-<button data-tab="issue" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">📤 ISSUE DIRECT</button>
-<button data-tab="retrieve" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">🔁 RETRIEVE</button>
-<button data-tab="schools" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">🏫 SCHOOLS + SUBS</button>
-<button data-tab="users" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">👥 USERS</button>
-<button data-tab="records" class="tabBtn bg-gray-200 px-3 py-2 rounded-lg font-bold text-sm">📋 RECORDS</button></div>
-
-<div id="tab-overview" class="tabPage bg-white rounded-2xl p-4 mt-2 shadow">
-<h2 class="font-black text-xl">🌍 Overview — All Schools + Both DBs</h2>
-<div class="grid md:grid-cols-3 gap-3 mt-3" id="schoolCards"></div>
-<h3 class="font-black mt-4">📚 All Books (Combined)</h3><p class="text-xs text-gray-500">Firestore titles show as TITLE • Realtime books show as BOOK • Tick for BULK</p><div id="allBooksList" class="space-y-2 mt-2 text-sm max-h-96 overflow-auto"></div></div>
-
-<div id="tab-bulk" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow">
-<h2 class="font-black text-xl">⚡ BULK — Tick Books in Overview, Then Act Here</h2>
-<p class="text-xs">Ticked: <b id="tickN">0</b> • <span id="tickList" class="text-gray-500"></span></p>
-<div class="grid md:grid-cols-2 gap-2 mt-3">
-<div class="border-2 rounded-xl p-3"><b>📤 BULK ISSUE (Realtime Books Only)</b><p class="text-xs">Firestore Titles have no barcode copy to issue — issue Realtime books.</p><select id="bulkLearner" class="border-2 rounded-lg px-2 py-2 w-full mt-1"><option value="">— Pick Learner —</option></select><button onclick="window._bulkIssue()" class="bg-green-600 text-white w-full py-2 rounded-lg font-black mt-2">📤 BULK ISSUE TICKED</button><p id="bulkIssueMsg" class="text-xs font-bold"></p></div>
-<div class="border-2 rounded-xl p-3"><b>🔁 BULK RETRIEVE / DELETE</b><button onclick="window._bulkRetrieve()" class="bg-orange-600 text-white w-full py-2 rounded-lg font-black mt-2">🔁 BULK RETRIEVE TICKED</button><button onclick="window._bulkDelete()" class="bg-red-600 text-white w-full py-2 rounded-lg font-black mt-2">🗑️ BULK DELETE TICKED</button><button onclick="window._bulkRestore()" class="bg-green-100 text-green-700 w-full py-2 rounded-lg font-black mt-2">♻️ BULK RESTORE TICKED</button><p id="bulkMsg" class="text-xs font-bold"></p></div>
+<body class="bg-gray-100 p-3"><div class="max-w-2xl mx-auto">
+<div class="bg-black text-white rounded-2xl p-4"><h1 class="font-black text-2xl">👑 Super Admin — HYBRID TEST</h1><p id="who" class="text-xs">Testing...</p></div>
+<div class="bg-white rounded-2xl p-4 mt-3 text-center">
+<p class="text-4xl font-black" id="total">...</p><p class="text-sm">Total = Firestore Titles + Realtime Books</p>
+<p class="text-lg font-bold mt-2" id="break">...</p>
+<p class="text-xs text-gray-500 mt-2" id="debug">Connecting...</p>
+<a href="librarian.html" class="bg-yellow-400 px-4 py-2 rounded-lg font-black inline-block mt-3">📚 Back to Librarian</a>
 </div>
-<div class="border-2 rounded-xl p-3 mt-2"><b>➕ CREATE COPIES FROM FIRESTORE TITLES</b><p class="text-xs">Your 4324 Titles have 0 copies. This creates 1 Realtime copy per Title so they can be issued.</p><button onclick="window._migrateTitlesToRealtime()" class="bg-black text-white px-4 py-2 rounded-lg font-black text-sm mt-1">➕ MIGRATE TITLES → REALTIME COPIES (Tap Once)</button><p id="migrateMsg" class="text-xs font-bold"></p></div>
-</div>
-
-<div id="tab-issue" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow"><h2 class="font-black text-xl">📤 Issue DIRECT — Realtime Books</h2><div class="grid md:grid-cols-3 gap-2 mt-3"><select id="issueBook" class="border-2 rounded-lg px-3 py-2"><option value="">— Pick Book —</option></select><input id="issueScan" placeholder="OR Scan Barcode" class="border-2 rounded-lg px-3 py-2"><select id="issueLearner" class="border-2 rounded-lg px-3 py-2"><option value="">— Pick Learner —</option></select></div><button id="issueBtn" class="bg-green-600 text-white w-full py-2 rounded-lg font-black mt-2">📤 ISSUE DIRECT →</button><p id="issueMsg" class="text-sm font-bold mt-1"></p></div>
-<div id="tab-retrieve" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow"><h2 class="font-black text-xl">🔁 Retrieve</h2><select id="retBook" class="border-2 rounded-lg px-3 py-2 w-full mt-2"><option value="">— Pick ISSUED Book —</option></select><button id="retBtn" class="bg-orange-600 text-white w-full py-2 rounded-lg font-black mt-2">🔁 RETRIEVE →</button><p id="retMsg" class="text-sm font-bold"></p><div id="stillOutList" class="space-y-2 mt-3 text-sm"></div></div>
-<div id="tab-schools" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow"><h2 class="font-black text-xl">🏫 Schools + Subscriptions</h2><button onclick="window._seedSchools()" class="bg-black text-white px-4 py-2 rounded-lg font-black text-sm mt-2">🌱 SEED 3 SCHOOLS</button><div id="schoolsList" class="space-y-2 mt-3 text-sm"></div></div>
-<div id="tab-users" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow"><h2 class="font-black text-xl">👥 Users</h2><div id="usersList" class="space-y-2 mt-3 text-sm"></div></div>
-<div id="tab-records" class="tabPage hidden bg-white rounded-2xl p-4 mt-2 shadow"><h2 class="font-black text-xl">📋 Records</h2><div id="recordsList" class="space-y-2 mt-3 text-sm"></div></div>
+<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-sm"><b>If this works, you will see:</b><br>Total = 4651<br>Firestore Titles = 4324<br>Realtime Books = 327<br><br>If you still see 327 only, the file did NOT save.</div>
 </div>
 <script type="module">
 import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
-import { getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { getDatabase, ref, get, push, update, remove, onValue } from 'firebase/database';
-const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", databaseURL: "https://makhanani-ltsm-default-rtdb.firebaseio.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
-const app = initializeApp(firebaseConfig); const auth = getAuth(app); const fdb = getFirestore(app); const rdb = getDatabase(app);
-let session=null; try{ session=JSON.parse(localStorage.getItem('makhanani_session')||localStorage.getItem('session')||'null'); }catch(e){}
-const S=(v,fb='')=> (v===undefined||v===null||v==='undefined')? String(fb) : String(v);
-document.getElementById('who').textContent=(session?.name||'VUSI CHAUKE')+' • '+(session?.role||'SUPER_ADMIN')+' • All EMIS • Firebase Auth ✓';
-document.getElementById('logoutBtn').addEventListener('click', async()=>{ await signOut(auth); localStorage.removeItem('makhanani_session'); localStorage.removeItem('session'); location.href='login.html'; });
-let fsTitles=[], fsBooks=[], rtBooks=[], rtLearners=[], fsLearners=[], rtUsers=[], fsUsers=[], schools=[], subs=[], records=[];
-let tickSel=new Set(); // key = "FS:docId" or "RT:docId"
-function showTab(t){ document.querySelectorAll('.tabPage').forEach(p=>p.classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); document.querySelectorAll('.tabBtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===t)); }
-document.querySelectorAll('.tabBtn').forEach(b=>b.addEventListener('click', ()=>showTab(b.dataset.tab)));
-['filterSchool','filterSource','searchBox'].forEach(id=>document.getElementById(id).addEventListener('input', renderAll));
-function schoolName(e){ if(String(e)==='911360870') return 'George Sonto'; if(String(e)==='911360825') return 'SHIRILELE'; if(String(e)==='700310854') return 'Wordsworth'; return 'EMIS '+e; }
-function allCombined(){
-  let fEmis=document.getElementById('filterSchool').value; let src=document.getElementById('filterSource').value; let q=S(document.getElementById('searchBox').value).toLowerCase();
-  let out=[];
-  if(src!== 'REALTIME'){
-    fsTitles.forEach(t=>{ if(fEmis && String(t.emis)!==String(fEmis) && t.emis) return; if(q && !S(t.title).toLowerCase().includes(q)) return; out.push({key:'FS-T:'+t.id, source:'FIRESTORE TITLE', id:t.id, title:t.title, barcode:S(t.barcode||''), emis:t.emis||'700310854', grade:t.grade||'', dept:t.department||'', status:'TITLE', raw:t}); });
-    fsBooks.forEach(b=>{ if(fEmis && String(b.emis)!==String(fEmis) && b.emis) return; if(q && !(S(b.title).toLowerCase().includes(q)||S(b.barcode).toLowerCase().includes(q))) return; out.push({key:'FS-B:'+b.id, source:'FIRESTORE BOOK', id:b.id, title:b.title, barcode:b.barcode, emis:b.emis||'700310854', grade:b.grade||'', dept:b.department||'', status:String(b.status||'AVAILABLE').toUpperCase(), raw:b}); });
-  }
-  if(src!== 'FIRESTORE'){
-    rtBooks.forEach(b=>{ if(fEmis && String(b.emis)!==String(fEmis) && b.emis) return; if(q && !(S(b.title).toLowerCase().includes(q)||S(b.barcode).toLowerCase().includes(q))) return; out.push({key:'RT:'+b.id, source:'REALTIME BOOK', id:b.id, title:b.title, barcode:b.barcode, emis:b.emis||'700310854', grade:b.grade||'', dept:b.department||'', status:String(b.status||'AVAILABLE').toUpperCase(), raw:b}); });
-  }
-  return out;
-}
-function renderAll(){
-  let combined=allCombined();
-  // Totals: Firestore Titles + Firestore Books + Realtime Books
-  let fsT=fsTitles.length, fsB=fsBooks.length, rtB=rtBooks.length;
-  let total=fsT+fsB+rtB;
-  document.getElementById('cTotal').textContent=total;
-  document.getElementById('cBreak').textContent='Firestore Titles '+fsT+' + Firestore Books '+fsB+' + Realtime '+rtB;
-  document.getElementById('cTitles').textContent=fsT;
-  let allBooks=[...fsBooks.map(b=>({status:String(b.status||'AVAILABLE').toUpperCase()})), ...rtBooks.map(b=>({status:String(b.status||'AVAILABLE').toUpperCase()}))];
-  document.getElementById('cAvail').textContent=allBooks.filter(x=>x.status==='AVAILABLE').length;
-  document.getElementById('cPacked').textContent=allBooks.filter(x=>x.status==='PACKED').length;
-  document.getElementById('cIssued').textContent=allBooks.filter(x=>x.status==='ISSUED').length;
-  let iss=records.filter(r=>r.type==='ISSUE').length, ret=records.filter(r=>r.type==='RETRIEVE').length;
-  document.getElementById('cRetDetail').textContent=ret+' / '+iss;
-  document.getElementById('cUsers').textContent=fsUsers.length+rtUsers.length;
-  document.getElementById('debugLine').textContent='HYBRID LIVE | Firestore Titles='+fsT+' | Firestore Books='+fsB+' | Realtime Books='+rtB+' | Combined='+total+' | Auth: '+(session?.name||'VUSI');
-  document.getElementById('tickN').textContent=tickSel.size;
-  document.getElementById('tickList').textContent=[...tickSel].slice(0,10).join(', ');
-  document.getElementById('allBooksList').innerHTML=combined.length? combined.slice(0,300).map(b=>`<div class="border rounded-xl p-2 flex justify-between gap-2"><label class="flex gap-2"><input type="checkbox" ${tickSel.has(b.key)?'checked':''} onchange="window._toggleTick('${b.key}',this.checked)"> <span><b>${S(b.barcode||'—')}</b> — ${S(b.title)} • <span class="font-bold">${b.source}</span> • Grade ${S(b.grade)} • ${S(b.dept)} • ${schoolName(b.emis)} • <b>${b.status}</b></span></label></div>`).join('') : '<p class="text-gray-500">No books for filter.</p>';
-  let emises=['700310854','911360870','911360825'];
-  document.getElementById('schoolCards').innerHTML=emises.map(e=>{
-    let fT=fsTitles.filter(x=>String(x.emis)===String(e)).length; let fB=fsBooks.filter(x=>String(x.emis)===String(e)).length; let rB=rtBooks.filter(x=>String(x.emis)===String(e) || !x.emis && e==='700310854').length;
-    return `<div class="border-2 rounded-xl p-3"><b>${schoolName(e)}</b><br><span class="text-sm">Firestore Titles ${fT}<br>Firestore Books ${fB}<br>Realtime Books ${rB}<br><b>Total ${fT+fB+rB}</b></span></div>`;
-  }).join('');
-  let allLearners=[...fsLearners, ...rtLearners];
-  let learnSel=document.getElementById('bulkLearner'); let curB=learnSel.value; learnSel.innerHTML='<option value="">— Pick Learner —</option>'+allLearners.map(l=>`<option value="${l.id}">${S(l.learnerId)} — ${S(l.name)} — ${S(l.class)}</option>`).join(''); learnSel.value=curB;
-  let issSel=document.getElementById('issueBook'); let curI=issSel.value; issSel.innerHTML='<option value="">— Pick Book —</option>'+rtBooks.filter(b=>String(b.status||'').toUpperCase()!=='ISSUED').map(b=>`<option value="${b.id}">${S(b.barcode)} — ${S(b.title)} (${S(b.status)})</option>`).join(''); issSel.value=curI;
-  let issL=document.getElementById('issueLearner'); let curL=issL.value; issL.innerHTML='<option value="">— Pick Learner —</option>'+allLearners.map(l=>`<option value="${l.id}">${S(l.learnerId)} — ${S(l.name)} — ${S(l.class)}</option>`).join(''); issL.value=curL;
-  let retSel=document.getElementById('retBook'); let curR=retSel.value; retSel.innerHTML='<option value="">— Pick ISSUED Book —</option>'+rtBooks.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').map(b=>`<option value="${b.id}">${S(b.barcode)} — ${S(b.title)} — To ${S(b.issuedToName)}</option>`).join(''); retSel.value=curR;
-  document.getElementById('stillOutList').innerHTML=rtBooks.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').map(b=>`<div class="border rounded p-2"><b>${S(b.barcode)}</b> — ${S(b.title)} • To ${S(b.issuedToName)}</div>`).join('')||'<p>Nothing still out.</p>';
-  document.getElementById('schoolsList').innerHTML=schools.length? schools.map(s=>`<div class="border rounded p-2"><b>${S(s.name||s.emis)}</b> • EMIS ${S(s.emis)}</div>`).join('') : '<p class="text-gray-500">No schools collection — Click 🌱 SEED</p>';
-  document.getElementById('usersList').innerHTML=(fsUsers.length+rtUsers.length)? [...fsUsers.map(u=>`<div class="border rounded p-2"><b>${S(u.name)}</b> • ${S(u.email)} • ${S(u.role)} • Firestore • EMIS ${S(u.emis)}</div>`), ...rtUsers.map(u=>`<div class="border rounded p-2"><b>${S(u.name)}</b> • ${S(u.email)} • ${S(u.role)} • Realtime • EMIS ${S(u.emis)}</div>`)].join('') : '<p>No users</p>';
-  document.getElementById('recordsList').innerHTML=records.length? records.slice(0,100).map(r=>`<div class="border rounded p-2"><b>${S(r.type)}</b> • ${S(r.barcode)} — ${S(r.title)} • ${S(r.learnerName)} • ${S(r.class)}</div>`).join('') : '<p>No records</p>';
-}
-window._toggleTick=(key,checked)=>{ if(checked) tickSel.add(key); else tickSel.delete(key); renderAll(); };
-window._selectAllVisible=()=>{ allCombined().slice(0,300).forEach(b=>tickSel.add(b.key)); renderAll(); };
-window._exportCSV=()=>{ let rows=[['Source','Barcode','Title','Grade','Dept','Status','EMIS']]; allCombined().forEach(b=>rows.push([b.source,b.barcode,b.title,b.grade,b.dept,b.status,b.emis])); let csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='super-admin-hybrid.csv'; a.click(); };
-window._bulkIssue=async()=>{
-  let ticked=[...tickSel].filter(k=>k.startsWith('RT:')).map(k=>rtBooks.find(b=>'RT:'+b.id===k)).filter(Boolean);
-  if(!ticked.length) return alert('BULK ISSUE works on Realtime books only. Tick Realtime books (not Firestore Titles).');
-  let lid=document.getElementById('bulkLearner').value; if(!lid) return alert('Pick Learner');
-  let allL=[...fsLearners, ...rtLearners]; let l=allL.find(x=>x.id===lid); if(!l) return alert('Learner not found');
-  if(!confirm('BULK ISSUE '+ticked.length+' Realtime books → '+l.name+'?')) return;
-  let ok=0; for(let b of ticked){ if(String(b.status||'').toUpperCase()==='ISSUED') continue; await update(ref(rdb,'books/'+b.id), {status:'issued', issuedTo:l.learnerId, issuedToName:l.name, issuedToClass:l.class, issuedBy:S(session?.name,'')+' (BULK)', issuedAt:new Date().toISOString()}); ok++; }
-  document.getElementById('bulkIssueMsg').textContent='✅ Issued '+ok; alert('✅ Issued '+ok); tickSel.clear();
-};
-window._bulkRetrieve=async()=>{ let ticked=[...tickSel].filter(k=>k.startsWith('RT:')).map(k=>rtBooks.find(b=>'RT:'+b.id===k)).filter(Boolean); if(!ticked.length) return alert('Tick Realtime books'); let ok=0; for(let b of ticked){ if(String(b.status||'').toUpperCase()!=='ISSUED') continue; await update(ref(rdb,'books/'+b.id), {status:'available', issuedTo:'', issuedToName:'', issuedToClass:'', packedForClass:''}); ok++; } alert('✅ Retrieved '+ok); tickSel.clear(); };
-window._bulkDelete=async()=>{ if(!tickSel.size) return alert('Tick books'); if(!confirm('Delete '+tickSel.size+' ticked? Firestore Titles + Realtime Books')) return; for(let k of [...tickSel]){ if(k.startsWith('FS-T:')) await deleteDoc(doc(fdb,'titles',k.replace('FS-T:',''))); if(k.startsWith('FS-B:')) await deleteDoc(doc(fdb,'books',k.replace('FS-B:',''))); if(k.startsWith('RT:')) await remove(ref(rdb,'books/'+k.replace('RT:',''))); } alert('✅ Deleted'); tickSel.clear(); };
-window._bulkRestore=async()=>{ let ticked=[...tickSel].filter(k=>k.startsWith('RT:')).map(k=>rtBooks.find(b=>'RT:'+b.id===k)).filter(Boolean); for(let b of ticked){ await update(ref(rdb,'books/'+b.id), {status:'available', issuedTo:'', issuedToName:'', issuedToClass:'', packedForClass:''}); } alert('✅ Restored '+ticked.length); tickSel.clear(); };
-window._migrateTitlesToRealtime=async()=>{
-  if(!confirm('Create 1 Realtime copy per Firestore Title for '+fsTitles.length+' titles? Tap ONCE. This will make Realtime = 327 + 4324 = 4651.')) return;
-  let used=new Set(rtBooks.map(b=>String(b.barcode||'').toUpperCase())); let n=1; let created=0;
-  for(let t of fsTitles){
-    let exists=rtBooks.find(b=>S(b.title)===S(t.title)); if(exists) continue;
-    while(used.has(('WHS'+String(n).padStart(6,'0')).toUpperCase())) n++;
-    let code='WHS'+String(n).padStart(6,'0'); used.add(code); n++;
-    await push(ref(rdb,'books'), {emis:String(t.emis||'700310854'), title:t.title, author:t.author||'', grade:t.grade||'', department:t.department||'', barcode:code, status:'available', createdAt:new Date().toISOString(), by:S(session?.name,'')});
-    created++; if(created%200===0) document.getElementById('migrateMsg').textContent='Migrating... '+created;
-  }
-  document.getElementById('migrateMsg').textContent='✅ Migrated '+created+' titles → Realtime copies'; alert('✅ Migrated '+created);
-};
-document.getElementById('issueBtn').addEventListener('click', async()=>{
-  let bookId=document.getElementById('issueBook').value; let scan=S(document.getElementById('issueScan').value.trim()); let lid=document.getElementById('issueLearner').value;
-  let b = scan? rtBooks.find(x=>S(x.barcode).toUpperCase()===scan.toUpperCase()) : rtBooks.find(x=>x.id===bookId);
-  if(!b){ document.getElementById('issueMsg').textContent='❌ Pick / Scan Realtime book'; return; }
-  let allL=[...fsLearners, ...rtLearners]; let l=allL.find(x=>x.id===lid); if(!l){ document.getElementById('issueMsg').textContent='❌ Pick learner'; return; }
-  await update(ref(rdb,'books/'+b.id), {status:'issued', issuedTo:l.learnerId, issuedToName:l.name, issuedToClass:l.class, issuedBy:S(session?.name,''), issuedAt:new Date().toISOString()});
-  document.getElementById('issueMsg').textContent='✅ Issued '+S(b.barcode)+' → '+S(l.name);
-});
-document.getElementById('retBtn').addEventListener('click', async()=>{
-  let b=rtBooks.find(x=>x.id===document.getElementById('retBook').value); if(!b) return;
-  await update(ref(rdb,'books/'+b.id), {status:'available', issuedTo:'', issuedToName:'', issuedToClass:'', packedForClass:''});
-  document.getElementById('retMsg').textContent='✅ Retrieved '+S(b.barcode);
-});
-window._seedSchools=async()=>{ let seed=[{emis:'700310854', name:'Wordsworth'},{emis:'911360870', name:'George Sonto'},{emis:'911360825', name:'SHIRILELE'}]; for(let s of seed){ if(!schools.find(x=>String(x.emis)===String(s.emis))) await addDoc(collection(fdb,'schools'), {...s, createdAt:new Date().toISOString()}); } alert('✅ Seeded schools in Firestore'); };
-// Listeners — BOTH DBs
-onSnapshot(collection(fdb,'titles'), (s)=>{ fsTitles=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); });
-onSnapshot(collection(fdb,'books'), (s)=>{ fsBooks=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); });
-onSnapshot(collection(fdb,'learners'), (s)=>{ fsLearners=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); });
-onSnapshot(collection(fdb,'users'), (s)=>{ fsUsers=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); });
-onSnapshot(collection(fdb,'schools'), (s)=>{ schools=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); });
-onValue(ref(rdb,'books'), (snap)=>{ let val=snap.val()||{}; rtBooks=Object.keys(val).map(k=>({id:k, ...val[k]})); renderAll(); });
-onValue(ref(rdb,'learners'), (snap)=>{ let val=snap.val()||{}; rtLearners=Object.keys(val).map(k=>({id:k, ...val[k]})); renderAll(); });
-onValue(ref(rdb,'users'), (snap)=>{ let val=snap.val()||{}; rtUsers=Object.keys(val).map(k=>({id:k, ...val[k]})); renderAll(); });
-onValue(ref(rdb,'records'), (snap)=>{ let val=snap.val()||{}; records=Object.keys(val).map(k=>({id:k, ...val[k]})); renderAll(); });
-onAuthStateChanged(auth, async(u)=>{ if(u && !session){ let snap=await getDoc(doc(fdb,'users',u.uid)); if(snap.exists()){ let d=snap.data(); session={uid:u.uid, name:d.name||u.email, email:u.email, role:String(d.role||'SUPER_ADMIN'), emis:String(d.emis||'ALL'), department:String(d.department||'All'), classes:[]}; localStorage.setItem('makhanani_session', JSON.stringify(session)); localStorage.setItem('session', JSON.stringify(session)); location.reload(); } } });
-renderAll();
+import { getFirestore, collection, onSnapshot } from 'firebase/firestore';
+import { getDatabase, ref, onValue } from 'firebase/database';
+const cfg = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", databaseURL: "https://makhanani-ltsm-default-rtdb.firebaseio.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
+const app = initializeApp(cfg); const fdb = getFirestore(app); const rdb = getDatabase(app);
+let fsT=0, rtB=0;
+function render(){ document.getElementById('total').textContent = fsT + rtB; document.getElementById('break').textContent = 'Firestore Titles '+fsT+' + Realtime Books '+rtB+' = '+(fsT+rtB); document.getElementById('debug').textContent = 'HYBRID LIVE OK | Firestore='+fsT+' | Realtime='+rtB; }
+onSnapshot(collection(fdb,'titles'), s=>{ fsT=s.size; render(); });
+onValue(ref(rdb,'books'), snap=>{ let v=snap.val()||{}; rtB=Object.keys(v).length; render(); });
+document.getElementById('who').textContent = 'VUSI CHAUKE • SUPER_ADMIN • Hybrid Test';
+render();
 </script></body></html>
