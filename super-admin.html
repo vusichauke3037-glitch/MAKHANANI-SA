@@ -1,42 +1,47 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Finder — Where is 4324?</title>
+<title>Finder v2 — Logged In</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js","firebase/database":"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js","firebase/database":"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
 </head>
 <body class="bg-gray-100 p-3"><div class="max-w-2xl mx-auto">
-<div class="bg-black text-white rounded-2xl p-4"><h1 class="font-black text-2xl">🔍 FINDER — Where is 4324?</h1><p class="text-xs">Checking all collections...</p></div>
-<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">Firestore Collections</h2><div id="fsList" class="text-sm mt-2">Checking...</div></div>
-<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">Realtime DB Nodes</h2><div id="rtList" class="text-sm mt-2">Checking...</div></div>
-<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">localStorage (This Browser)</h2><div id="lsList" class="text-sm mt-2"></div></div>
-<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-sm"><b>What to look for:</b> Whichever line says <b>4324</b> — THAT is where Librarian gets it from. Screenshot this page.</div>
+<div class="bg-black text-white rounded-2xl p-4"><h1 class="font-black text-2xl">🔍 FINDER v2 — Logged In</h1><p id="authState" class="text-xs">Checking login...</p></div>
+<div id="loginBox" class="bg-white rounded-2xl p-4 mt-3 hidden"><p class="font-black">Login first — Firestore needs Auth</p><input id="em" placeholder="vusi@xintimani.co.za" class="border-2 rounded-lg px-2 py-2 w-full mt-2"><input id="pw" type="password" placeholder="Password" class="border-2 rounded-lg px-2 py-2 w-full mt-2"><button id="loginBtn" class="bg-black text-white w-full py-2 rounded-lg font-black mt-2">LOGIN</button><p id="loginMsg" class="text-xs font-bold"></p></div>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">Firestore (Needs Login)</h2><div id="fsList" class="text-sm mt-2">Waiting for login...</div></div>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">Realtime — Inside stock / textbooks</h2><div id="rtDetail" class="text-sm mt-2">Checking...</div></div>
 </div>
 <script type="module">
 import { initializeApp } from 'firebase/app';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from 'firebase/auth';
 import { getFirestore, collection, getDocs } from 'firebase/firestore';
-import { getDatabase, ref, get, child } from 'firebase/database';
+import { getDatabase, ref, get } from 'firebase/database';
 const cfg = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", databaseURL: "https://makhanani-ltsm-default-rtdb.firebaseio.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
-const app = initializeApp(cfg); const fdb = getFirestore(app); const rdb = getDatabase(app);
-async function checkFS(name){
-  try{ let s=await getDocs(collection(fdb,name)); return name+' = <b>'+s.size+'</b>'+(s.size===4324?' <span class="bg-green-200 px-2 rounded font-black">← FOUND 4324 HERE!</span>':''); }
-  catch(e){ return name+' = ERROR: '+e.message; }
+const app = initializeApp(cfg); const auth = getAuth(app); const fdb = getFirestore(app); const rdb = getDatabase(app);
+document.getElementById('loginBtn').addEventListener('click', async()=>{
+  try{ await signInWithEmailAndPassword(auth, document.getElementById('em').value.trim(), document.getElementById('pw').value); }
+  catch(e){ document.getElementById('loginMsg').textContent='❌ '+e.message; }
+});
+async function run(){
+  let fsNames=['titles','books','stock','textbooks','learners','users','schools'];
+  let html='';
+  for(let n of fsNames){ try{ let s=await getDocs(collection(fdb,n)); html+='<div>'+n+' = <b>'+s.size+'</b>'+(s.size===4324?' <span class="bg-green-200 px-2 rounded font-black">← 4324 FOUND HERE!</span>':'')+'</div>'; if(s.size>0 && s.size<5){ s.forEach(d=>{ html+='<div class="text-xs text-gray-500 ml-4">'+JSON.stringify(d.data()).slice(0,200)+'</div>'; }); } }catch(e){ html+='<div>'+n+' = ERROR: '+e.message+'</div>'; } }
+  document.getElementById('fsList').innerHTML=html;
+  // Deep dive into stock / textbooks — maybe 1 object holds 4324 inside
+  let detail='';
+  for(let node of ['stock','textbooks']){
+    try{ let s=await get(ref(rdb,node)); let v=s.val(); if(!v){ detail+='<div>'+node+' = empty</div>'; continue; }
+      let keys=Object.keys(v); detail+='<div><b>'+node+'</b> keys='+keys.length+' firstKey='+keys[0]+'</div>';
+      let first=v[keys[0]]; detail+='<div class="text-xs ml-4">First item type: '+(Array.isArray(first)?'ARRAY len='+first.length : typeof first)+'</div>';
+      detail+='<div class="text-xs ml-4 break-words">'+JSON.stringify(v).slice(0,600)+'</div>';
+      // If first is array of 4324?
+      if(Array.isArray(first) && first.length===4324) detail+='<div class="bg-green-200 font-black p-2 rounded">← 4324 FOUND INSIDE '+node+'!</div>';
+      if(typeof first==='object' && first!==null){ let k2=Object.keys(first); detail+='<div class="text-xs ml-4">Inside first: keys='+k2.length+' keys='+k2.slice(0,10).join(', ')+'</div>'; if(k2.length===4324) detail+='<div class="bg-green-200 font-black p-2 rounded">← 4324 FOUND INSIDE '+node+'!</div>'; }
+    }catch(e){ detail+='<div>'+node+' ERROR '+e.message+'</div>'; }
+  }
+  document.getElementById('rtDetail').innerHTML=detail;
 }
-async function checkRT(name){
-  try{ let s=await get(ref(rdb,name)); let v=s.val(); let n=v? Object.keys(v).length : 0; return name+' = <b>'+n+'</b>'+(n===4324?' <span class="bg-green-200 px-2 rounded font-black">← FOUND 4324 HERE!</span>':''); }
-  catch(e){ return name+' = ERROR: '+e.message; }
-}
-(async()=>{
-  let fsNames=['titles','books','Titles','Books','stock','textbooks','ltsm','copies','bookList','titlesList'];
-  let fsHtml='';
-  for(let n of fsNames){ fsHtml+='<div>'+await checkFS(n)+'</div>'; }
-  document.getElementById('fsList').innerHTML=fsHtml;
-  let rtNames=['titles','books','Titles','Books','stock','textbooks','copies','bookList'];
-  let rtHtml='';
-  for(let n of rtNames){ rtHtml+='<div>'+await checkRT(n)+'</div>'; }
-  document.getElementById('rtList').innerHTML=rtHtml;
-  // localStorage
-  let lsHtml='';
-  for(let i=0;i<localStorage.length;i++){ let k=localStorage.key(i); let v=localStorage.getItem(k)||''; let len=v.length; let isArr=''; try{ let j=JSON.parse(v); if(Array.isArray(j)) isArr=' • Array length = <b>'+j.length+'</b>'+(j.length===4324?' <span class="bg-green-200 px-2 rounded font-black">← FOUND 4324 HERE!</span>':''); }catch(e){} lsHtml+='<div>'+k+' • '+len+' chars'+isArr+'</div>'; }
-  document.getElementById('lsList').innerHTML=lsHtml||'No localStorage';
-})();
+onAuthStateChanged(auth, (u)=>{
+  if(!u){ document.getElementById('authState').textContent='❌ NOT LOGGED IN — Login below'; document.getElementById('loginBox').classList.remove('hidden'); return; }
+  document.getElementById('authState').textContent='✅ LOGGED IN AS '+u.email+' — Checking Firestore...'; document.getElementById('loginBox').classList.add('hidden'); run();
+});
 </script></body></html>
