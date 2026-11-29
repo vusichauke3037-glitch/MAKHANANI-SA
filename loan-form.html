@@ -1,25 +1,64 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Loan Form — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script><style>@media print{ .no-print{display:none!important;} }</style></head>
-<body class="bg-gray-100 min-h-screen"><div class="max-w-2xl mx-auto p-4">
-<div class="bg-white rounded-2xl p-4 no-print flex gap-3 items-center"><img src="logo.png" class="h-12 w-12 rounded-xl border-2 border-yellow-400 p-1" alt="Makhanani LTSM Logo"><div><h1 class="font-black text-2xl">📄 Loan Form — For Parent</h1><p class="text-xs text-gray-500">Enter Learner ID → Shows all books OUT to that learner → Print for parent to sign.</p></div></div>
-<div class="bg-white rounded-2xl p-4 no-print mt-4"><input id="learnerId" placeholder="Learner ID e.g. 10A001" class="border-2 rounded-lg px-3 py-2 w-full font-mono font-bold text-center"><select id="schoolSel" class="border-2 rounded-lg px-3 py-2 w-full mt-2 font-bold"><option value="WHS|700310854|Wordsworth High School">Wordsworth High School</option><option value="GSH|911360870|George Sonto High School">George Sonto High School</option></select><button id="loadBtn" type="button" class="bg-black text-white px-4 py-2 rounded-lg font-black w-full mt-2">Load Loan Form</button></div>
-<div class="bg-white rounded-2xl p-6 mt-4" id="formArea"><div class="text-center"><img src="logo.png" class="h-12 w-12 mx-auto rounded-xl border-2 border-yellow-400 p-1" alt="Makhanani LTSM Logo"><h2 class="font-black text-xl">XINTIMANI GROUP • MAKHANANI LTSM</h2><p class="text-xs">293 Smit Street, Hillbrow, Johannesburg, 2038 • WhatsApp 078 023 3263</p><h3 class="font-black text-lg mt-2">📄 BOOK LOAN FORM</h3></div><p class="text-sm mt-3">School: <b id="fSchool">-</b> • Date: <b id="fDate"></b></p><p class="text-sm">Learner: <b id="fLearner">-</b> • ID: <b id="fId">-</b> • Grade / Class: <b id="fGrade">-</b></p><table class="w-full border-collapse border text-sm mt-3"><thead><tr class="bg-gray-100"><th class="border p-2 text-left">#</th><th class="border p-2 text-left">Book Title</th><th class="border p-2 text-left">Book No</th><th class="border p-2 text-left">Date Issued</th><th class="border p-2 text-left">Due Date</th><th class="border p-2 text-left">Condition</th></tr></thead><tbody id="loanBody"><tr><td colspan="6" class="border p-2 text-center text-gray-500">Enter Learner ID above and tap Load.</td></tr></tbody></table><p class="text-xs mt-3">I, the parent / guardian, confirm my child received the books above in good condition. I agree my child will return them on due date or pay for loss / damage.</p><div class="grid grid-cols-2 gap-4 mt-8 text-sm"><div>Parent / Guardian Name: ___________________________<br><br>Signature: ___________________________<br><br>Date: ___________________________</div><div>Learner Signature: ___________________________<br><br>Teacher / Librarian: ___________________________</div></div></div>
-<div class="flex gap-2 mt-4 no-print"><button id="printBtn" type="button" class="bg-black text-white px-4 py-2 rounded-lg font-black">🖨️ Print</button><a href="index.html" class="bg-yellow-500 text-black px-4 py-2 rounded-lg font-bold text-sm">🏠 Home</a></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>📄 Textbook Loan Form — Makhanani LTSM — Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 pb-24"><div class="max-w-2xl mx-auto p-3">
+<div class="bg-black text-white rounded-2xl p-4 text-center print:hidden"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📄 Textbook Loan Form</h1><p class="text-xs text-gray-300">Parent / Guardian Acceptance — Auto-Filled From Firestore</p></div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">🔍 Find Learner — Auto-Fill</h2><div class="flex gap-2 mt-2 print:hidden"><input id="searchId" placeholder="Type Learner ID — e.g. 10A001" class="border-2 rounded-lg px-2 py-2 flex-1"><button onclick="loadLearner()" class="bg-black text-white px-4 py-2 rounded-lg font-black text-sm">LOAD →</button></div><p id="loadMsg" class="text-sm font-bold mt-1 print:hidden"></p></div>
+
+<!-- PRINT AREA -->
+<div id="formArea" class="bg-white rounded-2xl p-5 mt-3 shadow border-2 border-black">
+<div class="text-center border-b pb-2"><p class="text-[10px] font-black tracking-widest">XINTIMANI GROUP HOLDINGS (PTY) LTD • REG 2026/934898/07 • CIPC 20 NOV 2026</p><h2 class="font-black text-xl">MAKHANANI LTSM — TEXTBOOK LOAN FORM</h2><p class="text-xs">Wordsworth High (700310854) • George Sonto High (911360870) • We TRACK textbooks — We do NOT supply textbooks.</p></div>
+<div class="grid grid-cols-2 gap-2 mt-3 text-sm">
+<div><b>School:</b> <span id="fSchool">—</span></div><div><b>Date:</b> <span id="fDate"></span></div>
+<div><b>Learner Name:</b> <input id="fName" class="border-b w-full font-bold" placeholder="Learner Name"></div>
+<div><b>Learner ID:</b> <input id="fLearnerId" class="border-b w-full font-bold" placeholder="e.g. 10A001"></div>
+<div><b>Grade / Class:</b> <input id="fClass" class="border-b w-full font-bold" placeholder="e.g. 10A"></div>
+<div><b>Parent / Guardian:</b> <input id="fParent" class="border-b w-full font-bold" placeholder="Parent Full Name"></div>
+<div><b>Parent Phone:</b> <input id="fPhone" class="border-b w-full font-bold" placeholder="e.g. 078 123 4567"></div>
+<div><b>Parent Email:</b> <input id="fEmail" class="border-b w-full font-bold" placeholder="email@example.com"></div>
 </div>
-<script>
-(function(){
-let cur={prefix:'WHS',emis:'700310854',name:'Wordsworth High School'};
-document.getElementById('schoolSel').addEventListener('change',function(){ let v=this.value.split('|'); cur={prefix:v[0],emis:v[1],name:v[2]}; });
-document.getElementById('loadBtn').addEventListener('click',function(){
-  let id=document.getElementById('learnerId').value.trim().toUpperCase(); if(!id){ alert('Enter Learner ID'); return; }
-  let learners=[]; try{ learners=JSON.parse(localStorage.getItem('EMIS_'+cur.emis+'_makhanani_learners')||'[]'); }catch(e){}
-  let hist=[]; try{ hist=JSON.parse(localStorage.getItem('EMIS_'+cur.emis+'_makhanani_history')||'[]'); }catch(e){}
-  let learner=learners.find(l=>l.id===id); let books=hist.filter(h=>h.learnerId===id && (h.status==='Issued'||!h.returned));
-  document.getElementById('fSchool').textContent=cur.name; document.getElementById('fDate').textContent=new Date().toLocaleDateString('en-ZA',{day:'2-digit',month:'long',year:'numeric'});
-  document.getElementById('fLearner').textContent=learner?learner.name:'NOT FOUND'; document.getElementById('fId').textContent=id; document.getElementById('fGrade').textContent=learner?(learner.grade+' '+learner.class):'-';
-  document.getElementById('loanBody').innerHTML=books.map((b,i)=>'<tr><td class="border p-2">'+(i+1)+'</td><td class="border p-2">'+b.title+'</td><td class="border p-2 font-mono">'+b.bookNo+'</td><td class="border p-2">'+b.issuedDate+'</td><td class="border p-2">'+b.dueDate+'</td><td class="border p-2">Good</td></tr>').join('')||'<tr><td colspan="6" class="border p-2 text-center">No books OUT for this learner.</td></tr>';
-});
-document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
-})();
-</script>
-</body></html>
+<h3 class="font-black mt-4">📚 Textbooks Issued — Auto-Filled</h3>
+<table class="w-full text-sm mt-2 border"><thead><tr class="bg-gray-100"><th class="border p-1 text-left">Textbook Title</th><th class="border p-1">Textbook Number</th><th class="border p-1">Subject</th><th class="border p-1">Status</th></tr></thead><tbody id="bookRows"><tr><td colspan="4" class="p-2 text-center text-gray-400">Load Learner ID above to auto-fill books</td></tr></tbody></table>
+<div class="mt-3 text-xs leading-relaxed border rounded p-2 bg-gray-50"><b>TERMS:</b> 1. Textbooks remain property of the school. 2. Learner must keep cover on, no writing, no tearing. 3. Learner must return all books at end of term / year or on transfer. 4. If Lost: R250 fee. If Damaged: R150 fee (as per Finance). 5. Parent is responsible for lost / damaged books. 6. This form is a TRACKING record — Not a sale. We TRACK textbooks — We do NOT supply textbooks. We do NOT lend money.</div>
+<div class="grid grid-cols-2 gap-4 mt-4 text-sm"><div><p class="font-black">✍️ Parent / Guardian Signature (Type Full Name = Online Signing)</p><input id="sigParent" placeholder="Type Full Name to Sign" class="border-2 rounded-lg px-2 py-3 w-full font-black text-lg mt-1" oninput="document.getElementById('sigPreview').textContent=this.value"><p class="text-xs text-gray-500 mt-1">Signature: <span id="sigPreview" class="font-black italic text-lg"></span></p><p class="text-xs">Date: <span id="sigDate"></span></p></div><div><p class="font-black">✍️ Learner Signature</p><input id="sigLearner" placeholder="Learner Full Name to Sign" class="border-2 rounded-lg px-2 py-3 w-full font-black text-lg mt-1"><p class="text-xs text-gray-500 mt-1">By signing, I accept I received the books above and will return them.</p></div></div>
+<div class="mt-3 text-sm"><label class="flex gap-2 items-start"><input type="checkbox" id="accept" class="mt-1"><span><b>I accept</b> — I have checked the books, titles and numbers above are correct. I agree to return them or pay Lost/Damaged fee.</span></label></div>
+<p class="text-xs mt-2">Form ID: <span id="formId" class="font-black"></span> • Status: <span id="formStatus" class="font-black text-orange-600">DRAFT — Not Signed Yet</span></p>
+</div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow print:hidden"><h2 class="font-black">📤 Send / Save Form</h2><div class="grid grid-cols-2 gap-2 mt-2"><button onclick="saveForm()" class="bg-black text-white py-3 rounded-xl font-black">💾 SAVE SIGNED FORM</button><button onclick="window.print()" class="bg-gray-200 py-3 rounded-xl font-black">🖨️ PRINT FORM</button><button onclick="sendEmail()" class="bg-blue-600 text-white py-3 rounded-xl font-black">✉️ EMAIL TO PARENT</button><button onclick="sendWhatsApp()" class="bg-green-600 text-white py-3 rounded-xl font-black">💬 WHATSAPP TO PARENT</button></div><p id="sendMsg" class="text-sm font-bold mt-2"></p><p class="text-xs text-gray-500 mt-1">Email opens your mail app with full form. WhatsApp opens WhatsApp with full form + link. Print prints ONLY the form.</p></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3 print:hidden"><p class="text-xs">Reg 2026/934898/07 • 293 Smit Street, Hillbrow • 078 023 3263 • info@xintimani.co.za</p></div>
+</div>
+<style>@media print{ body *{ visibility:hidden; } #formArea, #formArea *{ visibility:visible; } #formArea{ position:absolute; left:0; top:0; width:100%; box-shadow:none; border:none; } }</style>
+<script type="module">
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, addDoc, query, where, getDocs } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app); await signInAnonymously(auth).catch(()=>{});
+let allBooks=[], allLearners=[];
+onSnapshot(collection(fdb,'books'), s=>{ allBooks=s.docs.map(d=>({id:d.id,...d.data()})); });
+onSnapshot(collection(fdb,'learners'), s=>{ allLearners=s.docs.map(d=>({id:d.id,...d.data()})); });
+let today=new Date(); document.getElementById('fDate').textContent=today.toLocaleDateString(); document.getElementById('sigDate').textContent=today.toLocaleDateString(); document.getElementById('formId').textContent='LTSM-'+Date.now();
+// Auto-load from URL ?learner=10A001 or ?emis=
+let params=new URLSearchParams(location.search); if(params.get('learner')){ document.getElementById('searchId').value=params.get('learner'); setTimeout(loadLearner, 500); }
+window.loadLearner=async()=>{
+  let id=document.getElementById('searchId').value.trim().toUpperCase(); if(!id) return document.getElementById('loadMsg').textContent='❌ Type Learner ID';
+  let l=allLearners.find(x=>String(x.learnerId).toUpperCase()===id);
+  if(!l){ document.getElementById('loadMsg').textContent='❌ Learner not found: '+id; return; }
+  document.getElementById('loadMsg').textContent='✅ Found: '+l.name+' • Class '+l.classCode;
+  document.getElementById('fName').value=l.name; document.getElementById('fLearnerId').value=l.learnerId; document.getElementById('fClass').value=l.classCode; document.getElementById('fSchool').textContent=String(l.emis)==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870'; document.getElementById('fParent').value=l.parentName||''; document.getElementById('fPhone').value=l.parentPhone||''; document.getElementById('fEmail').value=l.parentEmail||'';
+  let books=allBooks.filter(b=>b.issuedTo===l.learnerId);
+  // Also show AVAILABLE books for this class/grade if none issued yet
+  document.getElementById('bookRows').innerHTML=books.length?books.map(b=>`<tr><td class="border p-1">${b.title}</td><td class="border p-1 text-center font-black">${b.barcode}</td><td class="border p-1 text-center">${b.subject}</td><td class="border p-1 text-center">${b.status}</td></tr>`).join(''):'<tr><td colspan="4" class="p-2 text-center">No books issued yet — Teacher must ISSUE first in teacher.html, then reload this form</td></tr>';
+};
+function buildText(){
+  let rows=[...document.querySelectorAll('#bookRows tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>td.textContent).join(' | ')).join('\n');
+  return `📄 MAKHANANI LTSM — TEXTBOOK LOAN FORM\nReg 2026/934898/07 • Xintimani Group Holdings (Pty) Ltd\n\nSchool: ${document.getElementById('fSchool').textContent}\nDate: ${document.getElementById('fDate').textContent}\nLearner Name: ${document.getElementById('fName').value}\nLearner ID: ${document.getElementById('fLearnerId').value}\nGrade/Class: ${document.getElementById('fClass').value}\nParent: ${document.getElementById('fParent').value}\nPhone: ${document.getElementById('fPhone').value}\nEmail: ${document.getElementById('fEmail').value}\n\nTEXTBOOKS ISSUED:\n${rows}\n\nTERMS: Books remain school property. Return at end of term/year. Lost R250 / Damaged R150. Parent responsible.\n\nParent Signature (Online): ${document.getElementById('sigParent').value} — Date: ${document.getElementById('sigDate').textContent}\nLearner Signature: ${document.getElementById('sigLearner').value}\nAccepted: ${document.getElementById('accept').checked?'YES':'NO'}\nForm ID: ${document.getElementById('formId').textContent}\n\nWe TRACK textbooks — We do NOT supply textbooks. We do NOT lend money.\nContact: 078 023 3263 • info@xintimani.co.za`;
+}
+window.saveForm=async()=>{
+  if(!document.getElementById('sigParent').value || !document.getElementById('accept').checked) return document.getElementById('sendMsg').textContent='❌ Parent must type signature + tick Accept';
+  let data={ formId: document.getElementById('formId').textContent, learnerId: document.getElementById('fLearnerId').value, learnerName: document.getElementById('fName').value, classCode: document.getElementById('fClass').value, parentName: document.getElementById('fParent').value, parentPhone: document.getElementById('fPhone').value, parentEmail: document.getElementById('fEmail').value, books: [...document.querySelectorAll('#bookRows tr')].map(tr=>tr.textContent), sigParent: document.getElementById('sigParent').value, sigLearner: document.getElementById('sigLearner').value, accepted: true, createdAt: new Date().toISOString(), status:'SIGNED' };
+  await addDoc(collection(fdb,'loanForms'), data);
+  document.getElementById('formStatus').textContent='✅ SIGNED & SAVED'; document.getElementById('formStatus').className='font-black text-green-600';
+  document.getElementById('sendMsg').textContent='✅ Form saved to Firestore — loanForms collection';
+};
+window.sendEmail=()=>{ let email=document.getElementById('fEmail').value; if(!email) return document.getElementById('sendMsg').textContent='❌ Type Parent Email first'; window.location.href=`mailto:${email}?subject=${encodeURIComponent('Textbook Loan Form — '+document.getElementById('fName').value+' ('+document.getElementById('fLearnerId').value+')')}&body=${encodeURIComponent(buildText())}`; };
+window.sendWhatsApp=()=>{ let phone=document.getElementById('fPhone').value.replace(/\D/g,''); if(phone.startsWith('0')) phone='27'+phone.slice(1); if(!phone) return document.getElementById('sendMsg').textContent='❌ Type Parent Phone first'; window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildText())}`, '_blank'); };
+</script></body></html>
