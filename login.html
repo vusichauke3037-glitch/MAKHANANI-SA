@@ -1,46 +1,28 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login — Makhanani LTSM • Xintimani</title>
+<title>Login — Makhanani LTSM</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
 </head>
-<body class="bg-white pb-10"><div class="max-w-md mx-auto p-3">
-<div class="bg-black text-white rounded-2xl p-4 flex items-center gap-3"><img src="logo.png" class="w-12 h-12 object-contain bg-white rounded-full p-1"><div><p class="font-black text-xl leading-tight">XINTIMANI<br><span class="text-yellow-400">GROUP •</span> LOGIN • <span class="text-green-400">LIVE FIREBASE</span></p><p id="who" class="text-xs text-gray-300">Makhanani LTSM • Joy. Cherished. Mercy.</p></div></div>
-<div class="border-4 border-purple-400 rounded-2xl p-4 mt-3">
-<p class="font-black text-2xl">🔐 Login — LIVE</p>
-<p class="text-xs text-gray-500">Firebase Auth + Firestore users / UID • Same as LIVE Librarian</p>
-<div class="mt-3 space-y-2">
-<label class="text-xs font-black">EMAIL</label><input id="email" placeholder="vusi@xintimani.co.za" class="border-2 rounded-lg px-3 py-3 w-full font-bold">
-<label class="text-xs font-black">PASSWORD</label><input id="password" type="password" placeholder="Password" class="border-2 rounded-lg px-3 py-3 w-full font-bold">
-<button id="loginBtn" class="bg-black text-white w-full py-3 rounded-xl font-black text-lg">LOGIN →</button>
-<p id="msg" class="text-sm font-bold text-center"></p>
-<p id="debug" class="text-xs text-gray-500 text-center"></p>
-</div>
-<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-xs"><b>Fix for undefined:</b> If you see "undefined" in Librarian, your Firestore <b>users / UID</b> is missing <b>role</b> or <b>department</b>. This login fills defaults: role = TEACHER if missing, department = All if missing, emis = 700310854 if missing.<br><br><b>Demo (create in Firebase Auth + Firestore users):</b><br>👑 vusi@xintimani.co.za / vusi123 → SUPER_ADMIN / ALL<br>📚 madlala@school.co.za / madlala123 → LIBRARIAN / 700310854</div>
-</div>
-<p class="text-center text-[11px] text-gray-400 mt-3">Vusi Chauke • 078 023 3263 • info@xintimani.co.za</p>
-</div>
+<body class="bg-white p-3"><div class="max-w-md mx-auto">
+<div class="bg-black text-white rounded-2xl p-4"><p class="font-black text-xl">XINTIMANI GROUP • LOGIN • LIVE FIREBASE</p><p class="text-xs text-gray-300">Makhanani LTSM • Joy. Cherished. Mercy.</p></div>
+<div class="border-4 border-purple-400 rounded-2xl p-4 mt-3"><p class="font-black text-2xl">🔐 Login — LIVE</p>
+<input id="email" placeholder="vusi@xintimani.co.za" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-3"><input id="password" type="password" placeholder="Password" class="border-2 rounded-lg px-3 py-3 w-full font-bold mt-2">
+<button id="loginBtn" class="bg-black text-white w-full py-3 rounded-xl font-black mt-2">LOGIN →</button><p id="msg" class="text-sm font-bold text-center mt-1"></p>
+<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-xs">Login reads <b>Firestore users / UID</b> for role + emis. If you see "undefined" before, this fixes it — it saves defaults, never undefined.</div></div></div>
 <script type="module">
-import { initializeApp } from 'firebase/app';
-import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
-const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
-const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
+import { initializeApp } from 'firebase/app'; import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'; import { getFirestore, doc, getDoc } from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const auth=getAuth(app); const db=getFirestore(app);
 document.getElementById('loginBtn').addEventListener('click', async()=>{
   let email=document.getElementById('email').value.trim(); let pass=document.getElementById('password').value;
   if(!email||!pass){ document.getElementById('msg').textContent='❌ Enter email + password'; return; }
-  document.getElementById('msg').textContent='Checking Firebase Auth...';
-  try{
-    let cred=await signInWithEmailAndPassword(auth,email,pass); let uid=cred.user.uid;
-    document.getElementById('debug').textContent='Auth OK UID='+uid+' — Reading Firestore users/'+uid;
-    let snap=await getDoc(doc(db,'users',uid));
-    if(!snap.exists()){ document.getElementById('msg').textContent='❌ Auth OK but NO Firestore users/'+uid+' — Create it: name, email, role, emis'; return; }
-    let d=snap.data();
-    // FIX undefined — never save undefined
-    let role=String(d.role||'TEACHER').toUpperCase();
-    let session={uid, name:String(d.name||email), email, role, emis:String(d.emis||'700310854'), department:String(d.department||'All'), classes:Array.isArray(d.classes)?d.classes:[]};
-    localStorage.setItem('makhanani_session', JSON.stringify(session)); localStorage.setItem('session', JSON.stringify(session));
-    document.getElementById('msg').textContent='✅ Welcome '+session.name+' ('+session.role+') — Redirecting...';
+  try{ let cred=await signInWithEmailAndPassword(auth,email,pass); let uid=cred.user.uid; let snap=await getDoc(doc(db,'users',uid));
+    if(!snap.exists()){ document.getElementById('msg').textContent='❌ Auth OK but NO Firestore users/'+uid; return; }
+    let d=snap.data(); let role=String(d.role||'TEACHER').toUpperCase();
+    let session={uid,name:String(d.name||email),email,role,emis:String(d.emis||'700310854'),department:String(d.department||'All'),classes:Array.isArray(d.classes)?d.classes:[]};
+    localStorage.setItem('makhanani_session',JSON.stringify(session)); localStorage.setItem('session',JSON.stringify(session));
+    document.getElementById('msg').textContent='✅ Welcome '+session.name+' ('+role+')';
     setTimeout(()=>{ if(role==='SUPER_ADMIN') location.href='super-admin.html'; else if(role==='LIBRARIAN') location.href='librarian.html'; else if(role==='HOD') location.href='hod-dashboard.html'; else if(role==='PRINCIPAL') location.href='principal-dashboard.html'; else location.href='teacher-dashboard.html'; },600);
   }catch(e){ document.getElementById('msg').textContent='❌ '+e.message; }
 });
