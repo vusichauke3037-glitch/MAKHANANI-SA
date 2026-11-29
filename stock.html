@@ -1,139 +1,42 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Stock + Barcodes — Xintimani</title><script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
-<style>@media print{body *{visibility:hidden} #printArea, #printArea *{visibility:visible} #printArea{position:absolute;top:0;left:0;width:100%}}</style></head>
-<body class="bg-gray-100 p-3">
-<div class="max-w-3xl mx-auto">
-<div class="bg-white rounded-2xl p-4 shadow">
-<h1 class="font-black text-2xl">📚 Stock + Barcodes</h1>
-<p class="text-xs text-gray-500">Edit quantity, view / print barcode per book.</p>
-<div class="flex gap-2 mt-3">
-<input id="email" type="email" placeholder="Email" class="border-2 rounded-lg px-3 py-2 flex-1">
-<input id="password" type="password" placeholder="Password" class="border-2 rounded-lg px-3 py-2 flex-1">
-<button id="loginBtn" class="bg-black text-white px-4 rounded-lg font-black">LOGIN</button>
-</div>
-<p id="loginMsg" class="text-sm font-bold mt-2"></p>
-<div class="flex gap-2 mt-3">
-<select id="schoolSel" class="border-2 rounded-lg px-3 py-2 flex-1"><option value="">— Select School —</option></select>
-<input id="search" placeholder="🔍 Search title / ISBN / barcode..." class="border-2 rounded-lg px-3 py-2 flex-1">
-<button id="loadBtn" class="bg-blue-600 text-white px-4 rounded-lg font-black">LOAD STOCK</button>
-</div>
-<p id="count" class="text-sm font-bold mt-2"></p>
-</div>
-<div id="list" class="space-y-2 mt-3"></div>
-</div>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>📦 Stock — Makhanani LTSM — Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
+<script>let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){} if(!_s){ location.href='login.html'; } window.MY_EMIS=_s.emis; window.MY_ROLE=_s.role;</script>
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📦 Stock — Per Dept / Grade / Subject / Class</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><button onclick="window.print()" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">🖨️ PRINT</button></div>
 
-<!-- Barcode Modal -->
-<div id="modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-<div class="bg-white rounded-2xl p-5 w-full max-w-sm text-center">
-<div id="printArea">
-<p id="mSchool" class="text-xs font-bold text-gray-500"></p>
-<p id="mTitle" class="font-black text-lg leading-tight mt-1"></p>
-<p id="mAuthor" class="text-sm text-gray-600"></p>
-<svg id="barcode" class="mx-auto mt-3 w-full"></svg>
-<p id="mCode" class="font-mono font-black text-lg tracking-widest mt-1"></p>
-<p id="mQty" class="text-xs text-gray-500"></p>
-</div>
-<div class="flex gap-2 mt-4">
-<button onclick="window.print()" class="bg-black text-white flex-1 py-2 rounded-lg font-black">🖨️ PRINT</button>
-<button id="closeModal" class="bg-gray-300 flex-1 py-2 rounded-lg font-black">CLOSE</button>
-</div>
-</div>
-</div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">🔍 Filter Stock</h2><div class="grid md:grid-cols-5 gap-2 mt-2"><select id="fEmis" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="ALL">All Schools</option><option value="700310854">WHS</option><option value="911360870">GSHS</option></select><select id="fDept" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="">All Departments</option></select><select id="fGrade" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="">All Grades</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><select id="fSubject" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="">All Subjects</option></select><select id="fClass" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="">All Classes</option></select></div></div>
 
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3"><div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL STOCK</p><p id="sTotal" class="font-black text-3xl">—</p></div><div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">IN STOCK / RETURNED</p><p id="sAvail" class="font-black text-3xl text-green-600">—</p></div><div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ISSUED / OUT</p><p id="sIssued" class="font-black text-3xl text-orange-600">—</p></div><div class="bg-blue-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">RETRIEVAL %</p><p id="sRet" class="font-black text-3xl text-blue-600">—</p><p class="text-[10px]">Returned / (Returned+Issued+Lost)</p></div></div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">📊 Stock Breakdown — Dept → Grade → Subject → Class</h2><div id="breakdown" class="mt-2 space-y-2 text-sm"></div></div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">📚 Stock List</h2><div id="list" class="mt-2 space-y-1 text-sm max-h-96 overflow-auto"></div></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs">Reg 2026/934898/07 • 293 Smit Street, Hillbrow • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.</p></div>
+</div>
 <script type="module">
-import { initializeApp } from 'firebase/app';
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
-import { getFirestore, collection, doc, getDoc, getDocs, query, where, updateDoc, orderBy } from 'firebase/firestore';
-const firebaseConfig = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
-const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
-let myUser = null, allBooks = [];
-const SCHOOLS = {'911360870':'George Sonto High School','700310854':'Wordsworth High School','911360825':'SHIRILELE HIGH SCHOOL','200101061':'1 STEP AHEAD ACADEMY','200201086':'2MOROS LEADERS PRIMARY','700401012':'3D CHRISTIAN ACADEMY','200300001':'A B SIWENDU SENIOR PRIMARY'};
-
-// Fill school dropdown
-let sel = document.getElementById('schoolSel');
-Object.keys(SCHOOLS).forEach(emis=>{ let o=document.createElement('option'); o.value=emis; o.textContent=SCHOOLS[emis]+' — '+emis; sel.appendChild(o); });
-
-document.getElementById('loginBtn').addEventListener('click', async ()=>{
-  try{
-    let cred = await signInWithEmailAndPassword(auth, document.getElementById('email').value.trim().toLowerCase(), document.getElementById('password').value.trim());
-    let snap = await getDoc(doc(db,'users', cred.user.uid));
-    if(!snap.exists()){ document.getElementById('loginMsg').innerHTML='❌ No profile — use fix-profile.html first'; return; }
-    myUser = snap.data();
-    document.getElementById('loginMsg').innerHTML='✅ Logged in: '+myUser.name+' • '+myUser.role+' • '+myUser.school;
-    if(myUser.emis) sel.value = myUser.emis;
-  }catch(e){ document.getElementById('loginMsg').innerHTML='❌ '+e.message.replace('Firebase: ',''); }
-});
-
-async function loadStock(){
-  let emis = sel.value; if(!emis){ alert('Select school first'); return; }
-  document.getElementById('count').innerHTML='⏳ Loading...';
-  try{
-    // Try emis field first, fallback to school field
-    let snap = await getDocs(query(collection(db,'books'), where('emis','==', emis)));
-    if(snap.empty) snap = await getDocs(query(collection(db,'books'), where('schoolEmis','==', emis)));
-    if(snap.empty) snap = await getDocs(query(collection(db,'books'), where('school','==', SCHOOLS[emis])));
-    allBooks = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }catch(e){ document.getElementById('count').innerHTML='❌ '+e.message; }
-}
-document.getElementById('loadBtn').addEventListener('click', loadStock);
-document.getElementById('search').addEventListener('input', render);
-
-function getQty(b){ return b.quantity ?? b.stock ?? b.copies ?? b.totalCopies ?? 0; }
-function getCode(b){ return String(b.barcode || b.isbn || b.isbn13 || b.code || b.id); }
-
-function render(){
-  let q = document.getElementById('search').value.trim().toLowerCase();
-  let list = allBooks.filter(b=>{
-    if(!q) return true;
-    return String(b.title||'').toLowerCase().includes(q) || String(b.author||'').toLowerCase().includes(q) || getCode(b).toLowerCase().includes(q);
-  });
-  let totalQty = allBooks.reduce((s,b)=>s+Number(getQty(b)||0),0);
-  document.getElementById('count').innerHTML = '📚 Titles: <b>'+allBooks.length+'</b> • Total copies: <b>'+totalQty+'</b> • Showing: '+list.length;
-  document.getElementById('list').innerHTML = list.length ? '' : '<div class="bg-white rounded-xl p-4 text-center text-gray-500">No books found for this school.<br><span class="text-xs">Check: Are books saved with emis = '+sel.value+' ?</span></div>';
-  list.forEach(b=>{
-    let qty = getQty(b);
-    let div = document.createElement('div');
-    div.className='bg-white rounded-xl p-3 flex gap-3 items-center shadow';
-    div.innerHTML = `
-      <div class="flex-1 min-w-0">
-        <p class="font-black leading-tight truncate">${b.title||'NO TITLE'}</p>
-        <p class="text-xs text-gray-500">${b.author||''} • ${b.grade||b.class||''} • ${b.category||''}</p>
-        <p class="text-xs font-mono text-gray-500">Barcode: ${getCode(b)}</p>
-      </div>
-      <div class="flex items-center gap-1 shrink-0">
-        <button class="minus bg-red-100 text-red-700 w-8 h-8 rounded-lg font-black text-lg">−</button>
-        <input class="qtyInput border-2 rounded-lg w-16 text-center font-black py-1" type="number" value="${qty}" min="0">
-        <button class="plus bg-green-100 text-green-700 w-8 h-8 rounded-lg font-black text-lg">+</button>
-      </div>
-      <div class="flex flex-col gap-1 shrink-0">
-        <button class="saveBtn bg-blue-600 text-white px-3 py-1 rounded-lg font-black text-xs">SAVE</button>
-        <button class="barcodeBtn bg-black text-white px-3 py-1 rounded-lg font-black text-xs">📊 BARCODE</button>
-      </div>`;
-    div.querySelector('.minus').onclick = ()=>{ div.querySelector('.qtyInput').value = Math.max(0, Number(div.querySelector('.qtyInput').value||0)-1); };
-    div.querySelector('.plus').onclick = ()=>{ div.querySelector('.qtyInput').value = Number(div.querySelector('.qtyInput').value||0)+1; };
-    div.querySelector('.saveBtn').onclick = async ()=>{
-      let newQty = Number(div.querySelector('.qtyInput').value||0);
-      try{
-        // Save to ALL possible qty fields so other pages see it
-        await updateDoc(doc(db,'books', b.id), {quantity:newQty, stock:newQty, copies:newQty, updatedAt:new Date().toISOString()});
-        b.quantity=newQty; b.stock=newQty; b.copies=newQty;
-        div.querySelector('.saveBtn').textContent='✅ SAVED'; setTimeout(()=>div.querySelector('.saveBtn').textContent='SAVE',1500);
-        render(); // refresh totals
-      }catch(e){ alert('Save failed: '+e.message); }
-    };
-    div.querySelector('.barcodeBtn').onclick = ()=>{
-      document.getElementById('modal').classList.remove('hidden');
-      document.getElementById('mSchool').textContent = SCHOOLS[sel.value] || '';
-      document.getElementById('mTitle').textContent = b.title||'';
-      document.getElementById('mAuthor').textContent = b.author||'';
-      document.getElementById('mCode').textContent = getCode(b);
-      document.getElementById('mQty').textContent = 'Stock: '+getQty(b)+' copies';
-      try{ JsBarcode('#barcode', getCode(b), {format:'CODE128', width:2, height:70, displayValue:false}); }catch(e){ document.getElementById('barcode').outerHTML='<p>Barcode failed: '+e.message+' — code must be letters/numbers only</p>'; }
-    };
-    document.getElementById('list').appendChild(div);
-  });
-}
-document.getElementById('closeModal').addEventListener('click', ()=>document.getElementById('modal').classList.add('hidden'));
-document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal') document.getElementById('modal').classList.add('hidden'); });
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app); await signInAnonymously(auth).catch(()=>{});
+let books=[], learners=[], teachers=[], depts=[];
+onSnapshot(collection(fdb,'books'), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(fdb,'learners'), s=>{ learners=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(fdb,'teachers'), s=>{ teachers=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(fdb,'departments'), s=>{ depts=s.docs.map(d=>({id:d.id,...d.data()})); let el=document.getElementById('fDept'); el.innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option value="${d.name}">${d.name}</option>`).join(''); });
+document.getElementById('who').textContent=(_s.name||'')+' • '+_s.role+' • '+(_s.emis==='700310854'?'WHS':'GSHS')+' • '+(_s.department||'All Depts');
+// Map subject -> dept via teachers
+function deptOf(subject){ let t=teachers.find(x=>x.subject===subject); return t?.department||'Unassigned'; }
+function filtered(){ let fEmis=document.getElementById('fEmis').value; let fDept=document.getElementById('fDept').value; let fGrade=document.getElementById('fGrade').value; let fSub=document.getElementById('fSubject').value; let fClass=document.getElementById('fClass').value; let list=books; if(_s.role!=='SUPER_ADMIN') list=list.filter(b=>String(b.emis)===String(_s.emis)); if(fEmis!=='ALL') list=list.filter(b=>String(b.emis)===fEmis); if(fDept) list=list.filter(b=>deptOf(b.subject)===fDept); if(fGrade) list=list.filter(b=>String(b.grade)===fGrade); if(fSub) list=list.filter(b=>b.subject===fSub); if(fClass) list=list.filter(b=>String(b.issuedToClass||'').toUpperCase()===fClass); return list; }
+window.render=()=>{
+  let list=filtered();
+  // Fill subject/class dropdowns once
+  let subs=[...new Set(books.map(b=>b.subject).filter(Boolean))]; let sel=document.getElementById('fSubject'); if(sel.options.length<=1) sel.innerHTML='<option value="">All Subjects</option>'+subs.map(s=>`<option>${s}</option>`).join('');
+  let cls=[...new Set(learners.map(l=>l.classCode).filter(Boolean))].sort(); let csel=document.getElementById('fClass'); if(csel.options.length<=1) csel.innerHTML='<option value="">All Classes</option>'+cls.map(c=>`<option>${c}</option>`).join('');
+  let avail=list.filter(b=>String(b.status||'AVAILABLE').toUpperCase()==='AVAILABLE').length;
+  let issued=list.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').length;
+  let lost=list.filter(b=>['LOST','DAMAGED'].includes(String(b.status||'').toUpperCase())).length;
+  let ret = (avail+issued+lost)>0 ? Math.round(avail/(avail+issued+lost)*100) : 0;
+  document.getElementById('sTotal').textContent=list.length; document.getElementById('sAvail').textContent=avail; document.getElementById('sIssued').textContent=issued; document.getElementById('sRet').textContent=ret+'%';
+  // Breakdown: Group by Dept > Grade > Subject > Class
+  let groups={}; list.forEach(b=>{ let dept=deptOf(b.subject); let key=dept+' | Gr '+b.grade+' | '+b.subject+' | Class '+(b.issuedToClass||'—'); if(!groups[key]) groups[key]={total:0, avail:0, issued:0, lost:0, dept, grade:b.grade, subject:b.subject}; groups[key].total++; if(String(b.status||'').toUpperCase()==='AVAILABLE') groups[key].avail++; if(String(b.status||'').toUpperCase()==='ISSUED') groups[key].issued++; if(['LOST','DAMAGED'].includes(String(b.status||'').toUpperCase())) groups[key].lost++; });
+  document.getElementById('breakdown').innerHTML=Object.values(groups).sort((a,b)=>a.dept.localeCompare(b.dept)).map(g=>{ let pct=g.total?Math.round(g.avail/g.total*100):0; return `<div class="border rounded p-2"><div class="flex justify-between"><b>${g.dept} • Gr ${g.grade} • ${g.subject}</b><span class="font-black ${pct>=80?'text-green-600':pct>=50?'text-orange-600':'text-red-600'}">Retrieval ${pct}%</span></div><p class="text-xs">Total: ${g.total} • In Stock: ${g.avail} • Issued: ${g.issued} • Lost/Damaged: ${g.lost}</p><div class="bg-gray-200 h-2 rounded mt-1"><div class="bg-green-500 h-2 rounded" style="width:${pct}%"></div></div><a href="loan-form.html?emis=${books[0]?.emis||'700310854'}" class="text-blue-600 font-black text-xs">📄 OPEN LOAN FORM →</a></div>`; }).join('')||'<p class="text-gray-400">No stock for this filter</p>';
+  document.getElementById('list').innerHTML=list.slice(0,200).map(b=>`<div class="border rounded p-2"><b>${b.barcode}</b> — ${b.title} • ${b.subject} • Gr ${b.grade} • Dept: ${deptOf(b.subject)} • ${b.status||'AVAILABLE'} ${b.issuedTo?'• To: '+b.issuedTo+' ('+b.issuedToName+') Class '+b.issuedToClass:''}</div>`).join('')||'<p class="text-gray-400">No books</p>';
+};
 </script></body></html>
