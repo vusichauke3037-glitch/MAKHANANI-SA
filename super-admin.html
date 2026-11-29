@@ -1,29 +1,42 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Super Admin — TEST HYBRID</title>
+<title>Finder — Where is 4324?</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js","firebase/database":"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js","firebase/database":"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
 </head>
 <body class="bg-gray-100 p-3"><div class="max-w-2xl mx-auto">
-<div class="bg-black text-white rounded-2xl p-4"><h1 class="font-black text-2xl">👑 Super Admin — HYBRID TEST</h1><p id="who" class="text-xs">Testing...</p></div>
-<div class="bg-white rounded-2xl p-4 mt-3 text-center">
-<p class="text-4xl font-black" id="total">...</p><p class="text-sm">Total = Firestore Titles + Realtime Books</p>
-<p class="text-lg font-bold mt-2" id="break">...</p>
-<p class="text-xs text-gray-500 mt-2" id="debug">Connecting...</p>
-<a href="librarian.html" class="bg-yellow-400 px-4 py-2 rounded-lg font-black inline-block mt-3">📚 Back to Librarian</a>
-</div>
-<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-sm"><b>If this works, you will see:</b><br>Total = 4651<br>Firestore Titles = 4324<br>Realtime Books = 327<br><br>If you still see 327 only, the file did NOT save.</div>
+<div class="bg-black text-white rounded-2xl p-4"><h1 class="font-black text-2xl">🔍 FINDER — Where is 4324?</h1><p class="text-xs">Checking all collections...</p></div>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">Firestore Collections</h2><div id="fsList" class="text-sm mt-2">Checking...</div></div>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">Realtime DB Nodes</h2><div id="rtList" class="text-sm mt-2">Checking...</div></div>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">localStorage (This Browser)</h2><div id="lsList" class="text-sm mt-2"></div></div>
+<div class="bg-yellow-50 border rounded-xl p-3 mt-3 text-sm"><b>What to look for:</b> Whichever line says <b>4324</b> — THAT is where Librarian gets it from. Screenshot this page.</div>
 </div>
 <script type="module">
 import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, onSnapshot } from 'firebase/firestore';
-import { getDatabase, ref, onValue } from 'firebase/database';
+import { getFirestore, collection, getDocs } from 'firebase/firestore';
+import { getDatabase, ref, get, child } from 'firebase/database';
 const cfg = { apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA", authDomain: "makhanani-ltsm.firebaseapp.com", databaseURL: "https://makhanani-ltsm-default-rtdb.firebaseio.com", projectId: "makhanani-ltsm", storageBucket: "makhanani-ltsm.firebasestorage.app", messagingSenderId: "247180363183", appId: "1:247180363183:web:4e5a399d4e306192e01b5a" };
 const app = initializeApp(cfg); const fdb = getFirestore(app); const rdb = getDatabase(app);
-let fsT=0, rtB=0;
-function render(){ document.getElementById('total').textContent = fsT + rtB; document.getElementById('break').textContent = 'Firestore Titles '+fsT+' + Realtime Books '+rtB+' = '+(fsT+rtB); document.getElementById('debug').textContent = 'HYBRID LIVE OK | Firestore='+fsT+' | Realtime='+rtB; }
-onSnapshot(collection(fdb,'titles'), s=>{ fsT=s.size; render(); });
-onValue(ref(rdb,'books'), snap=>{ let v=snap.val()||{}; rtB=Object.keys(v).length; render(); });
-document.getElementById('who').textContent = 'VUSI CHAUKE • SUPER_ADMIN • Hybrid Test';
-render();
+async function checkFS(name){
+  try{ let s=await getDocs(collection(fdb,name)); return name+' = <b>'+s.size+'</b>'+(s.size===4324?' <span class="bg-green-200 px-2 rounded font-black">← FOUND 4324 HERE!</span>':''); }
+  catch(e){ return name+' = ERROR: '+e.message; }
+}
+async function checkRT(name){
+  try{ let s=await get(ref(rdb,name)); let v=s.val(); let n=v? Object.keys(v).length : 0; return name+' = <b>'+n+'</b>'+(n===4324?' <span class="bg-green-200 px-2 rounded font-black">← FOUND 4324 HERE!</span>':''); }
+  catch(e){ return name+' = ERROR: '+e.message; }
+}
+(async()=>{
+  let fsNames=['titles','books','Titles','Books','stock','textbooks','ltsm','copies','bookList','titlesList'];
+  let fsHtml='';
+  for(let n of fsNames){ fsHtml+='<div>'+await checkFS(n)+'</div>'; }
+  document.getElementById('fsList').innerHTML=fsHtml;
+  let rtNames=['titles','books','Titles','Books','stock','textbooks','copies','bookList'];
+  let rtHtml='';
+  for(let n of rtNames){ rtHtml+='<div>'+await checkRT(n)+'</div>'; }
+  document.getElementById('rtList').innerHTML=rtHtml;
+  // localStorage
+  let lsHtml='';
+  for(let i=0;i<localStorage.length;i++){ let k=localStorage.key(i); let v=localStorage.getItem(k)||''; let len=v.length; let isArr=''; try{ let j=JSON.parse(v); if(Array.isArray(j)) isArr=' • Array length = <b>'+j.length+'</b>'+(j.length===4324?' <span class="bg-green-200 px-2 rounded font-black">← FOUND 4324 HERE!</span>':''); }catch(e){} lsHtml+='<div>'+k+' • '+len+' chars'+isArr+'</div>'; }
+  document.getElementById('lsList').innerHTML=lsHtml||'No localStorage';
+})();
 </script></body></html>
