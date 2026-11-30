@@ -1,87 +1,56 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🔐 Login — Makhanani LTSM — Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🔐 Login - Makhanani LTSM - Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
 <body class="bg-gray-100"><div class="max-w-md mx-auto p-3 pt-10">
-<div class="bg-black text-white rounded-2xl p-4 text-center"><img src="logo.png" class="w-16 h-16 mx-auto object-contain bg-white rounded-full p-1 border-2 border-yellow-400" onerror="this.style.display='none'"><p class="text-[9px] font-black tracking-widest text-yellow-400 mt-2">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-2xl">🔐 Makhanani LTSM</h1><p class="text-xs text-gray-300">Email + Password Login • Per School (EMIS) • Live Firestore</p><p class="text-[10px] text-green-400 font-bold">✅ CIPC VERIFIED • 20 NOV 2026</p></div>
+<div class="bg-black text-white rounded-2xl p-4 text-center"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-2xl">🔐 Makhanani LTSM</h1><p class="text-xs text-gray-300">Email + Password Login • Live Firestore</p><p class="text-[10px] text-green-400 font-bold">✅ CIPC VERIFIED • 20 NOV 2026</p></div>
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-black">
 <h2 class="font-black text-lg">Login With Email</h2>
-<p class="text-xs text-gray-500">Use the email + password Super Admin gave you. Your role + school decides what you see.</p>
 <div class="grid gap-2 mt-3">
-<select id="emis" class="border-2 rounded-lg px-3 py-3 font-bold"><option value="700310854">Wordsworth High — EMIS 700310854</option><option value="911360870">George Sonto High — EMIS 911360870</option></select>
-<input id="email" type="email" placeholder="Email — e.g. superadmin@xintimani.co.za" class="border-2 rounded-lg px-3 py-3" autocomplete="email" value="superadmin@xintimani.co.za">
-<div class="relative"><input id="pass" type="password" placeholder="Password — e.g. Super2026" class="border-2 rounded-lg px-3 py-3 w-full" autocomplete="current-password"><button onclick="togglePass()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️ SHOW</button></div>
-<label class="text-xs flex items-center gap-2"><input type="checkbox" id="remember" checked> Keep me logged in on this phone (8 hours)</label>
-<button onclick="doLogin()" class="bg-black text-white py-3 rounded-xl font-black">LOGIN →</button>
+<select id="emis" class="border-2 rounded-lg px-3 py-3 font-bold"><option value="700310854">Wordsworth High - EMIS 700310854</option><option value="911360870">George Sonto High - EMIS 911360870</option></select>
+<input id="email" type="email" placeholder="Email" value="superadmin@xintimani.co.za" class="border-2 rounded-lg px-3 py-3" autocomplete="email">
+<div class="relative"><input id="pass" type="password" placeholder="Password" class="border-2 rounded-lg px-3 py-3 w-full" autocomplete="current-password"><button onclick="togglePass()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️ SHOW</button></div>
+<button onclick="clearSession()" class="text-xs text-blue-600 font-bold text-left">🔄 Stuck? Tap here to CLEAR old session then login again</button>
+<button onclick="doLogin()" id="loginBtn" class="bg-black text-white py-3 rounded-xl font-black">LOGIN →</button>
 </div>
-<p id="msg" class="text-sm font-bold mt-2"></p>
-<div class="flex gap-2 mt-2"><a href="change-pin.html" class="bg-yellow-400 text-black px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">🔑 CHANGE PASSWORD</a><a href="fix-login.html" class="bg-red-600 text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">🛠️ RESET PASSWORD</a><a href="https://wa.me/27780233263?text=Hi%20I%20forgot%20my%20Makhanani%20password" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">💬 WHATSAPP ADMIN</a></div>
-<div class="bg-yellow-50 border rounded-xl p-2 mt-2 text-xs"><b>Your Super Admin Account:</b><br>👑 Super Admin: <b>superadmin@xintimani.co.za</b> / Your Password<br>🏫 Principal: Your School Email / Your Password<br>👩🏾‍🏫 Teacher: Your School Email / Your Password<br>💰 Finance / 🏛️ HOD / 📚 Librarian: Your Email / Your Password<br>👨‍👩‍👧 Parent: Use <a href="parent.html" class="font-black text-blue-600">parent.html</a> — No login, just Learner ID</div>
-<p class="text-xs text-gray-400 mt-2 text-center">Wrong password? Tap <b>🛠️ RESET PASSWORD</b> → Set new password → Login again.<br>Super Admin: <a href="https://wa.me/27780233263" class="font-black text-green-600">078 023 3263</a></p>
+<p id="msg" class="text-sm font-bold mt-2 whitespace-pre-wrap"></p>
+<div class="flex gap-2 mt-2"><a href="change-pin.html" class="bg-yellow-400 text-black px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">🔑 CHANGE PASSWORD</a><a href="fix-login.html" class="bg-red-600 text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">🛠️ RESET PASSWORD</a></div>
+<div class="bg-yellow-50 border rounded-xl p-2 mt-2 text-xs"><b>Super Admin:</b> superadmin@xintimani.co.za / Super2026<br><b>Parent:</b> Use <a href="parent.html" class="font-black text-blue-600">parent.html</a> - No login, just Learner ID</div>
 </div>
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black text-sm">🟢 LIVE — Who Is Online Now?</h2><p class="text-xs text-gray-500">Live from Firestore — Updates instantly, no refresh.</p><div id="liveUsers" class="mt-2 space-y-1 text-sm">Loading live...</div></div>
-<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs text-gray-300">Reg No: <b class="text-white">2026 / 934898 / 07</b> • 📍 293 Smit Street, Hillbrow, Johannesburg, 2038 • 📞 <a href="tel:+27780233263" class="text-yellow-400 font-bold">078 023 3263</a> • ✉️ info@xintimani.co.za<br>We TRACK textbooks — We do NOT supply textbooks. We do NOT lend money.</p></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs text-gray-300">Reg 2026/934898/07 • 293 Smit Street, Hillbrow, Johannesburg, 2038 • 078 023 3263 • info@xintimani.co.za<br>We TRACK textbooks - We do NOT supply textbooks.</p></div>
 </div>
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, query, where, getDocs, onSnapshot, doc, setDoc } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, query, where, getDocs, doc, setDoc } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
 const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
-await signInAnonymously(auth).catch(()=>{});
-if(new URLSearchParams(location.search).get('expired')==='1'){ document.getElementById('msg').textContent='⏰ Session expired after 8 hours — Please login again'; }
-if(new URLSearchParams(location.search).get('changed')==='1'){ document.getElementById('msg').textContent='✅ Password changed — Login with your NEW password'; }
-if(new URLSearchParams(location.search).get('reset')==='1'){ document.getElementById('msg').textContent='✅ Password reset — Login with your NEW password'; }
+try{ await signInAnonymously(auth); }catch(e){}
+if(new URLSearchParams(location.search).get('changed')==='1') document.getElementById('msg').textContent='✅ Password changed - Login with NEW password';
+if(new URLSearchParams(location.search).get('reset')==='1') document.getElementById('msg').textContent='✅ Password reset - Login with NEW password';
 window.togglePass=()=>{ let p=document.getElementById('pass'); p.type=p.type==='password'?'text':'password'; };
-onSnapshot(collection(fdb,'online'), s=>{
-  let list=s.docs.map(d=>d.data()).filter(u=>Date.now() - (u.lastSeen||0) < 5*60*1000);
-  document.getElementById('liveUsers').innerHTML = list.length ? list.map(u=>`<div class="border rounded p-2 flex justify-between"><span><b>${u.name}</b> — ${u.role} • ${u.emis==='700310854'?'WHS':'GSHS'} ${u.department?'• '+u.department:''}</span><span class="text-green-600 font-black text-xs">🟢 ONLINE</span></div>`).join('') : '<p class="text-gray-400">No one online right now</p>';
-});
-let sess=null; try{ sess=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-if(sess && sess.role && sess.emis && (Date.now()-new Date(sess.loginAt).getTime() < 8*60*60*1000)){
-  document.getElementById('msg').textContent='✅ Already logged in as '+sess.name+' ('+(sess.email||'')+') — Redirecting...';
-  setTimeout(()=>goTo(sess), 800);
-} else { localStorage.removeItem('makhanani_session'); }
+window.clearSession=()=>{ localStorage.removeItem('makhanani_session'); document.getElementById('msg').textContent='✅ Old session cleared - Now type password and tap LOGIN'; };
 window.doLogin=async()=>{
   let emis=document.getElementById('emis').value;
   let email=document.getElementById('email').value.trim().toLowerCase();
   let pass=document.getElementById('pass').value.trim();
-  if(!email || !pass) return document.getElementById('msg').textContent='❌ Type Email + Password';
-  if(!email.includes('@')) return document.getElementById('msg').textContent='❌ Type a valid email — e.g. superadmin@xintimani.co.za';
+  if(!email||!pass) return document.getElementById('msg').textContent='❌ Type Email + Password';
   document.getElementById('msg').textContent='⏳ Checking Firestore...';
+  document.getElementById('loginBtn').textContent='⏳ CHECKING...';
   try{
-    // 1. Check users collection
-    let q1=query(collection(fdb,'users'), where('email','==',email));
-    let snap=await getDocs(q1);
-    let user=null;
-    snap.forEach(d=>{ let u=d.data(); if(String(u.password||'').trim()===pass) user={id:d.id, source:'users', ...u}; });
-    // 2. If email found but password wrong, show reset help
-    if(!user && !snap.empty){
-      document.getElementById('msg').innerHTML='❌ Wrong password for '+email+'.<br>👉 Tap <b>🛠️ RESET PASSWORD</b> below → Set new password → Login again.';
-      return;
-    }
-    // 3. Check teachers collection as fallback (old data)
+    let user=null, foundEmail=false;
+    let snap=await getDocs(query(collection(fdb,'users'), where('email','==',email)));
+    if(!snap.empty) foundEmail=true;
+    snap.forEach(d=>{ let u=d.data(); if(String(u.password||'').trim()===pass) user={id:d.id,...u}; });
     if(!user){
-      let q2=query(collection(fdb,'teachers'), where('email','==',email));
-      let snap2=await getDocs(q2);
-      snap2.forEach(d=>{ let u=d.data(); if(String(u.password||'').trim()===pass) user={id:d.id, source:'teachers', role:u.role||'TEACHER', ...u}; });
-      if(!user && !snap2.empty){
-        document.getElementById('msg').innerHTML='❌ Wrong password for '+email+' (found in teachers).<br>👉 Tap <b>🛠️ RESET PASSWORD</b> below.';
-        return;
-      }
+      let snap2=await getDocs(query(collection(fdb,'teachers'), where('email','==',email)));
+      if(!snap2.empty) foundEmail=true;
+      snap2.forEach(d=>{ let u=d.data(); if(String(u.password||'').trim()===pass) user={id:d.id,role:u.role||'TEACHER',...u}; });
     }
-    if(!user){ document.getElementById('msg').innerHTML='❌ No account with email '+email+'.<br>👉 Tap <b>🛠️ RESET PASSWORD</b> below → It will CREATE it for you.'; return; }
-    if(user.role!=='SUPER_ADMIN' && String(user.emis)!==String(emis)){
-      document.getElementById('msg').textContent='❌ You are not in this school. You belong to '+(String(user.emis)==='700310854'?'Wordsworth (700310854)':'George Sonto (911360870)')+'. Pick correct school.';
-      return;
-    }
-    let session={id:user.id, name:user.name, email:user.email||email, role:user.role, emis: user.role==='SUPER_ADMIN'? emis : user.emis, department:user.department||'', childId:user.childId||'', learnerId:user.learnerId||'', classes:user.classes||[], loginAt: new Date().toISOString()};
+    if(!user && foundEmail){ document.getElementById('msg').textContent='❌ Wrong password for '+email+'\n👉 Tap 🛠️ RESET PASSWORD below'; document.getElementById('loginBtn').textContent='LOGIN →'; return; }
+    if(!user){ document.getElementById('msg').textContent='❌ No account with '+email+'\n👉 Tap 🛠️ RESET PASSWORD - It will CREATE it'; document.getElementById('loginBtn').textContent='LOGIN →'; return; }
+    if(user.role!=='SUPER_ADMIN' && String(user.emis)!==String(emis)){ document.getElementById('msg').textContent='❌ You belong to '+(String(user.emis)==='700310854'?'Wordsworth':'George Sonto')+'. Pick correct school.'; document.getElementById('loginBtn').textContent='LOGIN →'; return; }
+    let session={id:user.id,name:user.name,email:user.email||email,role:user.role,emis:user.role==='SUPER_ADMIN'?emis:user.emis,department:user.department||'',loginAt:new Date().toISOString()};
     localStorage.setItem('makhanani_session', JSON.stringify(session));
-    await setDoc(doc(fdb,'online', user.id), {...session, lastSeen: Date.now()}, {merge:true});
-    setInterval(async()=>{ try{ await setDoc(doc(fdb,'online', user.id), {lastSeen: Date.now()}, {merge:true}); }catch(e){} }, 60000);
-    document.getElementById('msg').textContent='✅ Welcome '+user.name+' — '+user.role+' — Redirecting...';
-    setTimeout(()=>goTo(session), 600);
-  }catch(e){ document.getElementById('msg').textContent='❌ Firestore error: '+e.message; }
+    try{ await setDoc(doc(fdb,'online',user.id), {...session,lastSeen:Date.now()}, {merge:true}); }catch(e){}
+    document.getElementById('msg').textContent='✅ Welcome '+user.name+' - '+user.role+' - Redirecting...';
+    setTimeout(()=>{ let map={SUPER_ADMIN:'super-admin.html',PRINCIPAL:'principal.html',FINANCE:'finance.html',HOD:'hod.html',TEACHER:'teacher.html',LIBRARIAN:'librarian.html',PARENT:'parent.html'}; location.href=map[user.role]||'index.html'; },600);
+  }catch(e){ document.getElementById('msg').textContent='❌ Error: '+e.message; document.getElementById('loginBtn').textContent='LOGIN →'; }
 };
-function goTo(s){
-  let map={SUPER_ADMIN:'super-admin.html', PRINCIPAL:'principal.html', FINANCE:'finance.html', HOD:'hod.html', TEACHER:'teacher.html', LIBRARIAN:'librarian.html', PARENT:'parent.html', LEARNER:'parent.html'};
-  location.href = map[s.role] || 'index.html';
-}
-document.getElementById('pass').addEventListener('keypress', e=>{ if(e.key==='Enter') doLogin(); });
-document.getElementById('email').addEventListener('keypress', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('pass').addEventListener('keypress',e=>{ if(e.key==='Enter') doLogin(); });
 </script></body></html>
