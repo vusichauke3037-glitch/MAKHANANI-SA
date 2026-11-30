@@ -1,93 +1,135 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Makhanani LTSM — Xintimani Group — Track Textbooks — Reg 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏠 Home — Makhanani LTSM — Xintimani 2026/934898/07</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
 <body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
-<!-- TOP BAR -->
-<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50 shadow"><img src="logo.png" class="w-14 h-14 shrink-0 object-contain bg-white rounded-full p-1 border-2 border-yellow-400" onerror="this.style.display='none'"><div class="min-w-0 flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400 leading-none">XINTIMANI GROUP HOLDINGS (PTY) LTD • REG 2026/934898/07</p><h1 class="font-black text-xl leading-tight">Makhanani LTSM</h1><p class="text-[11px] text-gray-300 leading-tight">Track Textbooks • Wordsworth High (700310854) • George Sonto High (911360870)</p><p class="text-[10px] text-green-400 font-bold">✅ CIPC VERIFIED • 20 NOV 2026 • JOY. CHERISHED. MERCY.</p></div><div class="flex flex-col gap-1 shrink-0"><a href="login.html" class="bg-yellow-400 text-black px-3 py-1 rounded-lg font-black text-[11px] text-center">🔐 LOGIN — EMAIL</a><a href="parent.html" class="bg-white text-black px-3 py-1 rounded-lg font-black text-[11px] text-center">👨‍👩‍👧 PARENT</a></div></div>
+<script>
+let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
+let _8H=8*60*60*1000; let _allowed=['LIBRARIAN','SUPER_ADMIN','PRINCIPAL','TEACHER'];
+if(!_s || !_allowed.includes(_s.role) || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
+window.MY_EMIS=_s.emis;
+window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Date(_s.loginAt).getTime()); let hrs=Math.floor(left/3600000), mins=Math.floor((left%3600000)/60000); let bar=document.createElement('div'); bar.innerHTML=`<div style="background:#000;color:#fff;padding:6px 10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;flex-wrap:wrap;gap:4px;"><span>🏠 ${_s.name} • ${_s.role} • ${_s.emis==='700310854'?'WHS':'GSHS'} • ⏰ ${hrs}h ${mins}m left</span><span><a href="change-pin.html" style="background:#FACC15;color:#000;padding:4px 8px;border-radius:8px;margin-right:4px;">🔑 CHANGE PASSWORD</a><button onclick="makLogout()" style="background:#DC2626;color:#fff;padding:4px 8px;border-radius:8px;">LOGOUT</button></span></div>`; document.body.prepend(bar); });
+async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
+setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
+</script>
 
-<!-- LOGIN BANNER -->
-<div class="bg-yellow-400 rounded-2xl p-4 mt-3 shadow border-2 border-black flex flex-wrap items-center gap-3 justify-between"><div><h2 class="font-black text-lg">🔐 Login With Email + Password</h2><p class="text-sm">Teachers, Principals, Finance, HOD, Librarian — Login with the Email + Password Super Admin gave you.</p><p class="text-xs font-bold">Forgot password? WhatsApp Super Admin: 078 023 3263 → He resets to Temp1234 in 1 click</p></div><a href="login.html" class="bg-black text-white px-5 py-3 rounded-xl font-black">LOGIN NOW →</a></div>
+<div class="bg-black text-white rounded-2xl p-4 flex items-center gap-3 sticky top-0 z-50">
+  <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-2xl">🏠 Makhanani LTSM</h1><p class="text-[12px] text-gray-300" id="who">Loading...</p></div>
+  <div class="text-right hidden md:block"><p class="text-[11px] text-gray-300">Next Barcode</p><p id="nextBarcodeTop" class="font-black text-yellow-400">—</p></div>
+</div>
 
-<!-- LIVE COUNTERS -->
+<!-- STATS -->
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">TOTAL BOOKS</p><p id="tBooks" class="font-black text-3xl">—</p><p class="text-xs">WHS <span id="tWHS">—</span> • GSHS <span id="tGSHS">—</span></p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">LEARNERS</p><p id="tLearners" class="font-black text-3xl">—</p><p class="text-xs">WHS + GSHS</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold text-gray-500">TEACHERS</p><p id="tTeachers" class="font-black text-3xl">—</p></div>
-<div class="bg-green-50 rounded-xl p-3 text-center shadow border-2 border-green-500"><p class="text-[11px] font-bold">ON SHELF / RETRIEVAL</p><p id="tRet" class="font-black text-3xl text-green-600">—</p><p class="text-xs">Available / Total</p></div>
-<div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">AVAILABLE</p><p id="tAvail" class="font-black text-3xl text-green-600">—</p></div>
-<div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ISSUED OUT</p><p id="tIssued" class="font-black text-3xl text-orange-600">—</p></div>
-<div class="bg-red-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">LOST / DAMAGED</p><p id="tLost" class="font-black text-3xl text-red-600">—</p></div>
-<div class="bg-purple-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ONLINE NOW</p><p id="tOnline" class="font-black text-3xl text-purple-600">—</p><p class="text-xs">Live</p></div>
+  <div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL BOOKS</p><p id="tBooks" class="font-black text-3xl">—</p></div>
+  <div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ON SHELF</p><p id="tAvail" class="font-black text-3xl text-green-600">—</p></div>
+  <div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">OUT</p><p id="tIssued" class="font-black text-3xl text-orange-600">—</p></div>
+  <div class="bg-red-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">LOST / DAMAGED</p><p id="tLost" class="font-black text-3xl text-red-600">—</p><p id="tFees" class="text-[11px] font-bold text-red-600"></p></div>
 </div>
 
-<!-- PORTALS -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black text-lg">🚪 Portals — Login With Email + Password</h2><p class="text-xs text-gray-500">Tap your portal → Login with Email + Password → You see ONLY your school / dept / classes.</p><div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
-<a href="login.html" class="bg-black text-white rounded-xl p-3 text-center"><p class="text-2xl">👑</p><p class="font-black text-sm">Super Admin</p><p class="text-[10px] text-gray-300">Vusi Only • All Schools</p></a>
-<a href="login.html" class="bg-blue-600 text-white rounded-xl p-3 text-center"><p class="text-2xl">🏫</p><p class="font-black text-sm">Principal</p><p class="text-[10px] text-gray-200">Your School Only</p></a>
-<a href="login.html" class="bg-green-600 text-white rounded-xl p-3 text-center"><p class="text-2xl">👩🏾‍🏫</p><p class="font-black text-sm">Teacher</p><p class="text-[10px] text-gray-200">Issue / Return • My Classes</p></a>
-<a href="login.html" class="bg-purple-600 text-white rounded-xl p-3 text-center"><p class="text-2xl">🏛️</p><p class="font-black text-sm">HOD</p><p class="text-[10px] text-gray-200">Your Dept Only</p></a>
-<a href="login.html" class="bg-orange-600 text-white rounded-xl p-3 text-center"><p class="text-2xl">💰</p><p class="font-black text-sm">Finance</p><p class="text-[10px] text-gray-200">Lost R250 • Damaged R150</p></a>
-<a href="login.html" class="bg-pink-600 text-white rounded-xl p-3 text-center"><p class="text-2xl">📚</p><p class="font-black text-sm">Librarian</p><p class="text-[10px] text-gray-200">Stock • Barcodes</p></a>
-<a href="parent.html" class="bg-yellow-400 text-black rounded-xl p-3 text-center border-2 border-black"><p class="text-2xl">👨‍👩‍👧</p><p class="font-black text-sm">Parent</p><p class="text-[10px]">No Login • Learner ID Only</p></a>
-<a href="careers.html" class="bg-gray-800 text-white rounded-xl p-3 text-center"><p class="text-2xl">💼</p><p class="font-black text-sm">Careers</p><p class="text-[10px] text-gray-300">Jobs • No Fee To Apply</p></a>
-</div></div>
+<!-- QUICK ACTIONS -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
+  <a href="scanner.html" class="bg-green-600 text-white rounded-2xl p-4 text-center shadow"><p class="text-3xl">📷</p><p class="font-black">SCANNER</p><p class="text-[11px]">Issue / Return</p></a>
+  <a href="librarian.html" class="bg-pink-600 text-white rounded-2xl p-4 text-center shadow"><p class="text-3xl">📚</p><p class="font-black">LIBRARIAN</p><p class="text-[11px]">Add / Search Books</p></a>
+  <a href="stock.html" class="bg-blue-600 text-white rounded-2xl p-4 text-center shadow"><p class="text-3xl">📦</p><p class="font-black">STOCK</p><p class="text-[11px]">By Title</p></a>
+  <a href="admin.html" id="adminCard" class="bg-yellow-400 text-black rounded-2xl p-4 text-center shadow hidden"><p class="text-3xl">👑</p><p class="font-black">ADMIN</p><p class="text-[11px]">Users & Counters</p></a>
+  <a href="change-pin.html" class="bg-gray-800 text-white rounded-2xl p-4 text-center shadow"><p class="text-3xl">🔑</p><p class="font-black">PASSWORD</p><p class="text-[11px]">Change Password</p></a>
+</div>
 
-<!-- PARENT QUICK CHECK -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-orange-500"><h2 class="font-black text-lg">👨‍👩‍👧 Parent — Check Your Child In 5 Seconds</h2><p class="text-xs text-gray-500">No login needed. Type Learner ID from school / loan form. Example: 10A001</p><div class="flex gap-2 mt-2"><input id="parentLearner" placeholder="Learner ID — e.g. 10A001" class="border-2 rounded-lg px-3 py-3 flex-1 font-bold uppercase"><button onclick="parentCheck()" class="bg-black text-white px-4 py-3 rounded-lg font-black">CHECK →</button></div><div id="parentResult" class="mt-2 text-sm"></div></div>
-
-<!-- SCHOOLS -->
+<!-- TODAY / FEES -->
 <div class="grid md:grid-cols-2 gap-2 mt-3">
-<div class="bg-white rounded-2xl p-4 shadow border-2 border-blue-600"><h2 class="font-black">🏫 Wordsworth High</h2><p class="text-xs text-gray-500">EMIS: 700310854 • Hillbrow, Johannesburg</p><div class="mt-2 text-sm"><p>Total Books: <b id="whsBooks">—</b> • Learners: <b id="whsLearners">—</b> • Teachers: <b id="whsTeachers">—</b></p><p>Available: <b id="whsAvail" class="text-green-600">—</b> • Issued: <b id="whsIssued" class="text-orange-600">—</b> • Retrieval: <b id="whsRet" class="text-blue-600">—</b></p></div><a href="login.html" class="bg-blue-600 text-white px-3 py-2 rounded-lg font-black text-xs inline-block mt-2">LOGIN — WHS →</a></div>
-<div class="bg-white rounded-2xl p-4 shadow border-2 border-green-600"><h2 class="font-black">🏫 George Sonto High</h2><p class="text-xs text-gray-500">EMIS: 911360870 • Hillbrow, Johannesburg</p><div class="mt-2 text-sm"><p>Total Books: <b id="gshsBooks">—</b> • Learners: <b id="gshsLearners">—</b> • Teachers: <b id="gshsTeachers">—</b></p><p>Available: <b id="gshsAvail" class="text-green-600">—</b> • Issued: <b id="gshsIssued" class="text-orange-600">—</b> • Retrieval: <b id="gshsRet" class="text-blue-600">—</b></p></div><a href="login.html" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black text-xs inline-block mt-2">LOGIN — GSHS →</a></div>
+  <div class="bg-white rounded-2xl p-4 shadow">
+    <h2 class="font-black text-lg">📊 Today — Your School</h2>
+    <p class="text-sm mt-1">Issued Today: <b id="todayIssued">—</b></p>
+    <p class="text-sm">Returned Today: <b id="todayReturned">—</b></p>
+    <p class="text-sm">Lost Today: <b id="todayLost">—</b></p>
+    <p class="text-xs text-gray-500 mt-2">Locked WHS: WHS000001 - WHS004323 (4,323) • Next: <b id="nextBarcode">—</b></p>
+    <div class="h-2 bg-gray-200 rounded-full mt-2 overflow-hidden"><div id="availBar" class="h-full bg-green-600" style="width:0%"></div></div>
+    <p class="text-xs mt-1"><span id="availPct">—</span> on shelf</p>
+  </div>
+  <div class="bg-white rounded-2xl p-4 shadow">
+    <h2 class="font-black text-lg">🔍 Quick Lookup</h2>
+    <div class="flex gap-2 mt-2"><input id="quickCode" placeholder="Type barcode — e.g. WHS001530" class="border-2 rounded-lg px-2 py-2 flex-1 uppercase font-black"><button onclick="quickLookup()" class="bg-black text-white px-4 py-2 rounded-lg font-black">GO</button></div>
+    <div id="quickResult" class="mt-2 text-sm"></div>
+    <p class="text-xs text-gray-500 mt-2">Tip: Use Scanner for camera scan. This is for fast typing.</p>
+  </div>
 </div>
 
-<!-- HOW IT WORKS -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black text-lg">📖 How Makhanani Works — 3 Steps</h2><div class="grid md:grid-cols-3 gap-2 mt-2 text-sm">
-<div class="border rounded-xl p-3"><b>1. 📦 Barcode Every Book</b><p class="text-xs mt-1">Every textbook gets a unique barcode: WHS004325... Librarian scans it in. No book without barcode.</p></div>
-<div class="border rounded-xl p-3"><b>2. 📤 Issue To Learner</b><p class="text-xs mt-1">Teacher scans book + Learner ID. Learner signs Loan Form. Parent gets WhatsApp copy.</p></div>
-<div class="border rounded-xl p-3"><b>3. 📥 Return + Track</b><p class="text-xs mt-1">Learner returns book. Teacher scans RETURN. Principal sees Retrieval % live. Lost = R250, Damaged = R150.</p></div>
-</div><p class="text-xs text-gray-500 mt-2">We TRACK textbooks — We do NOT supply textbooks. We do NOT lend money. We do NOT charge parents for tracking.</p></div>
-
-<!-- FEES -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-red-500"><h2 class="font-black text-lg">💰 Textbook Fees — School Only</h2><div class="grid grid-cols-2 gap-2 mt-2 text-center"><div class="bg-red-50 rounded-xl p-3"><p class="font-black text-2xl text-red-600">R250</p><p class="text-xs font-bold">LOST BOOK</p><p class="text-[10px] text-gray-500">Pay at school Finance Office. Keep receipt.</p></div><div class="bg-orange-50 rounded-xl p-3"><p class="font-black text-2xl text-orange-600">R150</p><p class="text-xs font-bold">DAMAGED BOOK</p><p class="text-[10px] text-gray-500">Pay at school Finance Office. Keep receipt.</p></div></div><p class="text-xs text-red-600 font-bold mt-2">⚠️ Do NOT pay anyone on WhatsApp. Pay ONLY at school. If someone asks you to pay on WhatsApp, it is a scam — Report to 078 023 3263</p></div>
-
-<!-- ONLINE NOW -->
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black text-lg">🟢 Who Is Online Now? — Live</h2><div id="onlineList" class="mt-2 space-y-1 text-sm">Loading...</div></div>
-
-<!-- CONTACT + CAREERS -->
-<div class="grid md:grid-cols-2 gap-2 mt-3">
-<div class="bg-white rounded-2xl p-4 shadow"><h2 class="font-black text-lg">📞 Contact Xintimani</h2><p class="text-sm mt-1">📍 293 Smit Street, Hillbrow, Johannesburg, 2038<br>📞 <a href="tel:+27780233263" class="font-black text-blue-600">078 023 3263</a><br>✉️ <a href="mailto:info@xintimani.co.za" class="font-black text-blue-600">info@xintimani.co.za</a><br>🌐 xintimani.co.za</p><div class="flex gap-2 mt-2"><a href="https://wa.me/27780233263" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">💬 WHATSAPP US</a><a href="tel:+27780233263" class="bg-black text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">📞 CALL US</a></div></div>
-<div class="bg-white rounded-2xl p-4 shadow border-2 border-green-600"><h2 class="font-black text-lg">💼 Work With Us</h2><p class="text-sm mt-1">Field Agents, Data Capturers, Librarian Assistants, WhatsApp Support.<br><b>No fee to apply.</b> We will NEVER ask you to pay for a job.</p><a href="careers.html" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black text-xs inline-block mt-2">VIEW JOBS →</a><p class="text-xs mt-1">Applications so far: <b id="tCareers">—</b></p></div>
+<!-- RECENT ACTIVITY -->
+<div class="bg-white rounded-2xl p-4 mt-3 shadow">
+  <h2 class="font-black text-lg">🕒 Recent Activity — Last 10</h2>
+  <div id="recent" class="mt-2 text-sm space-y-1"></div>
 </div>
 
-<div class="bg-black text-white rounded-2xl p-4 mt-3"><h2 class="font-black">Xintimani Group Holdings (Pty) Ltd</h2><p class="text-xs text-gray-300 mt-1">Reg No: <b class="text-white">2026 / 934898 / 07</b> • CIPC 20 Nov 2026 • 📍 293 Smit Street, Hillbrow, Johannesburg, 2038 • 📞 <a href="tel:+27780233263" class="text-yellow-400 font-bold">078 023 3263</a> • ✉️ info@xintimani.co.za<br>Directors: Vusi Chauke & Hloniphani Success Masia • Joy. Cherished. Mercy.<br>We TRACK textbooks — We do NOT supply textbooks. We do NOT lend money.</p><div class="flex gap-2 mt-2 flex-wrap"><a href="login.html" class="bg-yellow-400 text-black px-3 py-1 rounded-lg font-black text-xs">🔐 LOGIN</a><a href="parent.html" class="bg-white text-black px-3 py-1 rounded-lg font-black text-xs">👨‍👩‍👧 PARENT</a><a href="careers.html" class="bg-green-600 text-white px-3 py-1 rounded-lg font-black text-xs">💼 CAREERS</a></div></div>
-</div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs">Reg 2026/934898/07 • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.<br>Xintimani Group • Makhanani LTSM • Wordsworth High 700310854 • George Sonto High 911360870</p></div></div>
+
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from 'firebase/firestore'; import { getAuth, onAuthStateChanged } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app); await signInAnonymously(auth).catch(()=>{});
-let books=[], learners=[], teachers=[], online=[], careers=[];
-onSnapshot(collection(fdb,'books'), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); refresh(); });
-onSnapshot(collection(fdb,'learners'), s=>{ learners=s.docs.map(d=>({id:d.id,...d.data()})); refresh(); });
-onSnapshot(collection(fdb,'teachers'), s=>{ teachers=s.docs.map(d=>({id:d.id,...d.data()})); refresh(); });
-onSnapshot(collection(fdb,'online'), s=>{ online=s.docs.map(d=>({id:d.id,...d.data()})); refresh(); });
-onSnapshot(collection(fdb,'careers'), s=>{ careers=s.docs.map(d=>({id:d.id,...d.data()})); refresh(); });
-function stats(list){ let avail=list.filter(b=>String(b.status||'').toUpperCase()==='AVAILABLE').length; let issued=list.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').length; let lost=list.filter(b=>['LOST','DAMAGED'].includes(String(b.status||'').toUpperCase())).length; return {total:list.length, avail, issued, lost, ret:list.length?Math.round(avail/list.length*100):0}; }
-function refresh(){
-  let all=stats(books); let whs=stats(books.filter(b=>String(b.emis)==='700310854')); let gshs=stats(books.filter(b=>String(b.emis)==='911360870'));
-  document.getElementById('tBooks').textContent=all.total; document.getElementById('tWHS').textContent=whs.total; document.getElementById('tGSHS').textContent=gshs.total;
-  document.getElementById('tLearners').textContent=learners.length; document.getElementById('tTeachers').textContent=teachers.length;
-  document.getElementById('tAvail').textContent=all.avail; document.getElementById('tIssued').textContent=all.issued; document.getElementById('tLost').textContent=all.lost; document.getElementById('tRet').textContent=all.ret+'%';
-  document.getElementById('tCareers').textContent=careers.length;
-  document.getElementById('whsBooks').textContent=whs.total; document.getElementById('whsLearners').textContent=learners.filter(l=>String(l.emis)==='700310854').length; document.getElementById('whsTeachers').textContent=teachers.filter(t=>String(t.emis)==='700310854').length; document.getElementById('whsAvail').textContent=whs.avail; document.getElementById('whsIssued').textContent=whs.issued; document.getElementById('whsRet').textContent=whs.ret+'%';
-  document.getElementById('gshsBooks').textContent=gshs.total; document.getElementById('gshsLearners').textContent=learners.filter(l=>String(l.emis)==='911360870').length; document.getElementById('gshsTeachers').textContent=teachers.filter(t=>String(t.emis)==='911360870').length; document.getElementById('gshsAvail').textContent=gshs.avail; document.getElementById('gshsIssued').textContent=gshs.issued; document.getElementById('gshsRet').textContent=gshs.ret+'%';
-  let live=online.filter(u=>Date.now()-(u.lastSeen||0)<5*60*1000);
-  document.getElementById('tOnline').textContent=live.length;
-  document.getElementById('onlineList').innerHTML=live.length?live.map(u=>`<div class="border rounded p-2 flex justify-between"><span><b>${u.name}</b> — ${u.role} • ${u.email||''} • ${String(u.emis)==='700310854'?'WHS':'GSHS'}</span><span class="text-green-600 font-black text-xs">🟢 ONLINE</span></div>`).join(''):'<p class="text-gray-400">No one online right now</p>';
+const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
+const _emis = String(window.MY_EMIS);
+const _prefix = _emis==='700310854' ? 'WHS' : 'GSHS';
+const LAST_LOCKED = _prefix==='WHS' ? 4323 : 1;
+function fmt(n){ return _prefix + String(n).padStart(6,'0'); }
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){ location.href='login.html?expired=1'; return; }
+  const token = await user.getIdTokenResult();
+  if(String(token.claims.emis) !== _emis){ location.href='login.html?expired=1'; }
+});
+document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_s.email||'')+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870')+' • ONLY Your School';
+if(_s.role==='SUPER_ADMIN') document.getElementById('adminCard').classList.remove('hidden');
+
+let books=[];
+onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{
+  books=s.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+});
+onSnapshot(doc(fdb,'counters', _emis), s=>{
+  const cur = s.exists() ? s.data().value : LAST_LOCKED;
+  const next = fmt(cur+1);
+  document.getElementById('nextBarcode').textContent = next;
+  document.getElementById('nextBarcodeTop').textContent = next;
+});
+
+function isToday(iso){
+  if(!iso) return false;
+  const d=new Date(iso); const now=new Date();
+  return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
 }
-window.parentCheck=()=>{
-  let id=document.getElementById('parentLearner').value.trim().toUpperCase(); if(!id) return document.getElementById('parentResult').innerHTML='<p class="text-red-600 font-bold">❌ Type Learner ID</p>';
-  let l=learners.find(x=>String(x.learnerId).toUpperCase()===id);
-  if(!l){ document.getElementById('parentResult').innerHTML=`<p class="text-red-600 font-bold">❌ Learner not found: ${id}</p><p class="text-xs">Check spelling or WhatsApp 078 023 3263</p>`; return; }
-  let b=books.filter(x=>x.issuedTo===id);
-  document.getElementById('parentResult').innerHTML=`<div class="bg-green-50 border-2 border-green-500 rounded-xl p-3"><b>✅ ${l.name}</b> • Class ${l.classCode} • ${String(l.emis)==='700310854'?'Wordsworth High':'George Sonto High'}<br>Books Issued: <b>${b.length?b.map(x=>x.barcode+' — '+x.title).join(', '):'None — No books out'}</b><br><a href="parent.html?learner=${id}" class="bg-black text-white px-3 py-1 rounded-lg font-black text-xs inline-block mt-1">VIEW FULL DETAILS →</a></div>`;
+function render(){
+  let avail=books.filter(b=>String(b.status||'').toUpperCase()==='AVAILABLE').length;
+  let issued=books.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').length;
+  let lost=books.filter(b=>['LOST','DAMAGED'].includes(String(b.status||'').toUpperCase())).length;
+  let fees=books.filter(b=>b.feeStatus==='UNPAID').reduce((sum,b)=>sum+(b.feeDue||0),0);
+  document.getElementById('tBooks').textContent=books.length;
+  document.getElementById('tAvail').textContent=avail;
+  document.getElementById('tIssued').textContent=issued;
+  document.getElementById('tLost').textContent=lost;
+  document.getElementById('tFees').textContent = fees ? 'Fees Due: R'+fees : '';
+  let pct = books.length ? Math.round(avail/books.length*100) : 0;
+  document.getElementById('availBar').style.width=pct+'%';
+  document.getElementById('availPct').textContent=pct+'%';
+  document.getElementById('todayIssued').textContent=books.filter(b=>isToday(b.issuedAt)).length;
+  document.getElementById('todayReturned').textContent=books.filter(b=>isToday(b.returnedAt)).length;
+  document.getElementById('todayLost').textContent=books.filter(b=>isToday(b.lostAt)).length;
+  // Recent: sort by latest activity date
+  let sorted=[...books].sort((a,b)=>{
+    let da=new Date(a.returnedAt||a.issuedAt||a.lostAt||a.createdAt||0);
+    let db=new Date(b.returnedAt||b.issuedAt||b.lostAt||b.createdAt||0);
+    return db-da;
+  }).slice(0,10);
+  document.getElementById('recent').innerHTML = sorted.map(b=>{
+    let act = b.returnedAt ? '📥 Returned' : b.issuedAt && String(b.status).toUpperCase()==='ISSUED' ? '📤 Issued' : b.status==='LOST' ? '❌ Lost' : '📦 Added';
+    return `<div class="border rounded p-2 flex justify-between gap-2"><span><b>${b.barcode}</b> — ${b.title||''} • ${act} ${b.issuedToName? '→ '+b.issuedToName+' ('+b.issuedTo+')':''}</span><span class="text-gray-500 text-xs">${(b.issuedAt||b.returnedAt||b.createdAt||'').slice(0,10)}</span></div>`;
+  }).join('') || '<p class="text-gray-400">No activity yet</p>';
+}
+window.quickLookup=async()=>{
+  const code=document.getElementById('quickCode').value.trim().toUpperCase();
+  const el=document.getElementById('quickResult');
+  if(!code){ el.textContent='Type a barcode'; return; }
+  const found=books.find(b=>String(b.barcode).toUpperCase()===code);
+  if(!found){ el.innerHTML=`<b class="text-red-600">Not found in your school.</b><br>Next free is ${fmt((await getDoc(doc(fdb,'counters',_emis))).data()?.value+1 || LAST_LOCKED+1)} — if this is a new book, add it in Librarian.`; return; }
+  el.innerHTML=`<b>${found.barcode}</b> — ${found.title} • Gr ${found.grade} • <b>${found.status}</b><br>${found.issuedTo? 'Out to: '+found.issuedToName+' ('+found.issuedTo+')' : 'On shelf'}<br><a href="scanner.html" class="text-blue-600 font-black underline">Open in Scanner →</a>`;
 };
+window.render=render;
 </script></body></html>
