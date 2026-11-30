@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wordsworth High - Assign Book</title>
+<style>
+  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f1f3f4;color:#202124}
+  header{background:#1a73e8;color:#fff;padding:16px 20px} header h1{margin:0;font-size:22px} header p{margin:4px 0 0;opacity:.9}
+  .wrap{max-width:900px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  .stats{display:flex;gap:12px;flex-wrap:wrap} .stat{flex:1;min-width:140px;background:#e8f0fe;border-radius:10px;padding:12px;text-align:center}
+  .stat b{font-size:22px;display:block} .stat span{font-size:12px;color:#5f6368}
+  label{font-size:13px;font-weight:600;display:block;margin:12px 0 4px}
+  input,select{width:100%;padding:11px;border:1px solid #dadce0;border-radius:8px;font-size:15px}
+  button{width:100%;padding:13px;border:0;border-radius:10px;background:#1a73e8;color:#fff;font-size:16px;font-weight:700;margin-top:14px;cursor:pointer}
+  button.secondary{background:#fff;color:#1a73e8;border:1px solid #1a73e8}
+  table{width:100%;border-collapse:collapse;font-size:14px} th{text-align:left;padding:8px;border-bottom:2px solid #eee} td{padding:8px;border-bottom:1px solid #f1f1f1}
+  .pill{padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700} .free{background:#e6f4ea;color:#137333} .taken{background:#fce8e6;color:#a50e0e}
+  .small{font-size:12px;color:#5f6368} .row{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Wordsworth High — Assign Book</h1>
+  <p>Total: 4,323 books &nbsp;|&nbsp; Range: WHS000001 – WHS004323 &nbsp;|&nbsp; Next Free: <b id="nextFreeTop">WHS004324</b></p>
+</header>
+
+<div class="wrap">
+  <div class="card stats">
+    <div class="stat"><b id="totalBooks">4,323</b><span>TOTAL BOOKS</span></div>
+    <div class="stat"><b id="assignedCount">0</b><span>ASSIGNED</span></div>
+    <div class="stat"><b id="freeCount">4,323</b><span>STILL FREE</span></div>
+    <div class="stat"><b id="nextFree">WHS004324</b><span>NEXT FREE</span></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0">Assign a Book</h2>
+    <p class="small">Type a barcode OR pick a title, then assign it to a learner.</p>
+    <label>Barcode (e.g. WHS001530)</label>
+    <input id="barcode" placeholder="WHS..." autocomplete="off">
+    <div id="bookInfo" class="small" style="margin-top:6px"></div>
+
+    <label>Or pick Title</label>
+    <select id="titleSelect"></select>
+
+    <div class="row">
+      <div><label>Learner Name *</label><input id="learner" placeholder="Full name"></div>
+      <div><label>Grade</label>
+        <select id="grade"><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+      </div>
+    </div>
+    <label>Class / Notes (optional)</label>
+    <input id="notes" placeholder="e.g. 10A, returned etc.">
+    <button onclick="assignBook()">✅ Assign Book</button>
+    <button class="secondary" onclick="findNextFree()">➡️ Use Next Free Barcode</button>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px">Search</h2>
+    <input id="search" placeholder="Search barcode, title, or learner..." oninput="render()">
+    <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Barcode</th><th>Title</th><th>Learner</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="small" id="showing"></p>
+    <button class="secondary" onclick="exportCSV()">⬇️ Download CSV (for Librarian)</button>
+    <button class="secondary" onclick="clearAll()">🗑️ Clear All Assignments</button>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px">Locked Ranges</h2>
+    <p class="small">These are locked. Do not change ranges — only assign inside them.</p>
+    <div id="ranges"></div>
+  </div>
+</div>
+
+<script>
+const RANGES = [
+  ["Earlier Batches (Accounting / EMS / Matric)",1529,1,1529],
+  ["Afrikaans Sonder Grense Gr 8 - Batch 1",271,1530,1800],
+  ["Perfek (8)",245,1801,2045],
+  ["Afrikaans Sonder Grense Gr 8 - Batch 2",263,2046,2308],
+  ["Afrikaans Sonder Grense Gr 9 - Batch 1",170,2309,2478],
+  ["Afrikaans Sonder Grense Werkboek Gr 9",169,2479,2647],
+  ["Afrikaans Sonder Grense Gr 10",169,2648,2816],
+  ["INK (10)",171,2817,2987],
+  ["Vers en Ulam (10)",174,2988,3161],
+  ["Eco Study Guide 12",87,3162,3248],
+  ["Geog Grade 10",38,3249,3286],
+  ["History 10",36,3287,3322],
+  ["Social Science 9",174,3323,3496],
+  ["Geography 10",10,3497,3506],
+  ["Social Science 9 - Extra",13,3507,3519],
+  ["Romeo & Juliet 10 - Batch 1",156,3520,3675],
+  ["Romeo & Juliet 10 - Batch 2",37,3676,3712],
+  ["Anthology & Poetry",180,3713,3892],
+  ["Kuesa Kusa",30,3893,3922],
+  ["Creative Arts Grade 9",193,3923,4115],
+  ["Afrikaans Sonder Grense Gr 9 - Batch 2",6,4116,4121],
+  ["Eco Man Sciences",202,4122,4323],
+];
+function pad(n){return "WHS"+String(n).padStart(6,"0")}
+function titleFor(num){
+  for(const r of RANGES){ if(num>=r[2] && num<=r[3]) return r[0]; }
+  return num>4323 ? "NEW - Next Free" : "Unknown";
+}
+let data = JSON.parse(localStorage.getItem("whs_assign")||"{}"); // {num:{learner,grade,notes,date}}
+function save(){ localStorage.setItem("whs_assign", JSON.stringify(data)); render(); }
+function assignBook(){
+  let raw = document.getElementById("barcode").value.trim().toUpperCase().replace("WHS","");
+  let num = parseInt(raw,10);
+  let learner = document.getElementById("learner").value.trim();
+  if(!num || num<1 || num>999999){ alert("Enter a valid barcode, e.g. WHS001530"); return; }
+  if(!learner){ alert("Enter learner name"); return; }
+  if(data[num]){ if(!confirm(pad(num)+" is already assigned to "+data[num].learner+". Overwrite?")) return; }
+  data[num]={learner, grade:document.getElementById("grade").value, notes:document.getElementById("notes").value.trim(), date:new Date().toLocaleDateString()};
+  document.getElementById("learner").value=""; document.getElementById("notes").value="";
+  save(); alert("Assigned "+pad(num)+" - "+titleFor(num)+" to "+learner);
+}
+function findNextFree(){
+  let n=1; while(data[n]) n++;
+  document.getElementById("barcode").value=pad(n);
+  document.getElementById("barcode").dispatchEvent(new Event("input"));
+}
+function render(){
+  let assigned = Object.keys(data).length;
+  document.getElementById("assignedCount").textContent=assigned;
+  document.getElementById("freeCount").textContent=4323-assigned;
+  let nf=1; while(data[nf]) nf++;
+  document.getElementById("nextFree").textContent=pad(nf);
+  document.getElementById("nextFreeTop").textContent=pad(nf);
+  let q=(document.getElementById("search").value||"").toLowerCase();
+  let html=""; let shown=0;
+  // Show assigned first, then first free examples if searching
+  let keys = Object.keys(data).map(Number).sort((a,b)=>a-b);
+  for(const num of keys){
+    let a=data[num]; let t=titleFor(num);
+    if(q && !(pad(num).toLowerCase().includes(q) || t.toLowerCase().includes(q) || a.learner.toLowerCase().includes(q))) continue;
+    html+=`<tr><td><b>${pad(num)}</b></td><td>${t}</td><td>${a.learner} (${a.grade})<br><span class="small">${a.notes||""} • ${a.date}</span></td><td><span class="pill taken">ASSIGNED</span></td><td><button style="width:auto;padding:6px 10px;margin:0;background:#c5221f" onclick="unassign(${num})">Return</button></td></tr>`;
+    shown++;
+  }
+  if(!q) html+=`<tr><td colspan="5" class="small">Showing assigned books only. Type a barcode/title to search. Use “Next Free” to assign the next available book.</td></tr>`;
+  document.getElementById("rows").innerHTML=html||"<tr><td colspan='5'>No matches</td></tr>";
+  document.getElementById("showing").textContent = shown+" assigned shown";
+}
+function unassign(num){ if(confirm("Return "+pad(num)+"?")){ delete data[num]; save(); } }
+function clearAll(){ if(confirm("Clear ALL assignments?")){ data={}; save(); } }
+function exportCSV(){
+  let csv="Barcode,Title,Learner,Grade,Notes,Date\n";
+  for(const num of Object.keys(data).map(Number).sort((a,b)=>a-b)){
+    let a=data[num]; csv+=`${pad(num)},"${titleFor(num)}","${a.learner}","${a.grade}","${(a.notes||"").replace(/"/g,"")}","${a.date}"\n`;
+  }
+  let blob=new Blob([csv],{type:"text/csv"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="wordsworth-assigned-books.csv"; a.click();
+}
+document.getElementById("barcode").addEventListener("input", e=>{
+  let raw=e.target.value.trim().toUpperCase().replace("WHS",""); let num=parseInt(raw,10);
+  let el=document.getElementById("bookInfo");
+  if(!num){ el.textContent=""; return; }
+  if(data[num]) el.innerHTML=`<b style="color:#a50e0e">⚠️ ${pad(num)} — ALREADY ASSIGNED to ${data[num].learner}</b>`;
+  else el.innerHTML=`<b style="color:#137333">✅ ${pad(num)} — FREE — ${titleFor(num)}</b>`;
+});
+let sel=document.getElementById("titleSelect");
+sel.innerHTML=`<option value="">-- Choose title to see its range --</option>`+RANGES.map(r=>`<option value="${r[2]}">${r[0]} — ${pad(r[2])} to ${pad(r[3])} (${r[1]})</option>`).join("");
+sel.onchange=()=>{ if(sel.value){ document.getElementById("barcode").value=pad(parseInt(sel.value)); document.getElementById("barcode").dispatchEvent(new Event("input")); } };
+document.getElementById("ranges").innerHTML=RANGES.map(r=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f1f1;font-size:14px"><span>${r[0]}</span><b style="font-family:monospace">${pad(r[2])} - ${pad(r[3])}</b></div>`).join("");
+render();
+</script>
+</body>
+</html>
