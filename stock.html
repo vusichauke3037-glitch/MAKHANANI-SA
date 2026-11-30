@@ -1,42 +1,140 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>📦 Stock — Makhanani LTSM — Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📦 Stock — Makhanani LTSM — Xintimani 2026/934898/07</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
 <body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
-<script>let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){} if(!_s){ location.href='login.html'; } window.MY_EMIS=_s.emis; window.MY_ROLE=_s.role;</script>
-<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📦 Stock — Per Dept / Grade / Subject / Class</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><button onclick="window.print()" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">🖨️ PRINT</button></div>
+<script>
+let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
+let _8H=8*60*60*1000; let _allowed=['LIBRARIAN','SUPER_ADMIN','PRINCIPAL','TEACHER'];
+if(!_s || !_allowed.includes(_s.role) || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
+window.MY_EMIS=_s.emis;
+window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Date(_s.loginAt).getTime()); let hrs=Math.floor(left/3600000), mins=Math.floor((left%3600000)/60000); let bar=document.createElement('div'); bar.innerHTML=`<div style="background:#000;color:#fff;padding:6px 10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;flex-wrap:wrap;gap:4px;"><span>📦 ${_s.name} • ${_s.role} • ${_s.emis==='700310854'?'WHS':'GSHS'} • ⏰ ${hrs}h ${mins}m left</span><span><a href="change-pin.html" style="background:#FACC15;color:#000;padding:4px 8px;border-radius:8px;margin-right:4px;">🔑 CHANGE PASSWORD</a><button onclick="makLogout()" style="background:#DC2626;color:#fff;padding:4px 8px;border-radius:8px;">LOGOUT</button></span></div>`; document.body.prepend(bar); });
+async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
+setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
+</script>
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📦 Stock — By Title</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="librarian.html" class="bg-green-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📚 LIBRARIAN</a><a href="scanner.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a></div></div>
 
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">🔍 Filter Stock</h2><div class="grid md:grid-cols-5 gap-2 mt-2"><select id="fEmis" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="ALL">All Schools</option><option value="700310854">WHS</option><option value="911360870">GSHS</option></select><select id="fDept" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="">All Departments</option></select><select id="fGrade" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="">All Grades</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><select id="fSubject" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="">All Subjects</option></select><select id="fClass" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="render()"><option value="">All Classes</option></select></div></div>
-
-<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3"><div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL STOCK</p><p id="sTotal" class="font-black text-3xl">—</p></div><div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">IN STOCK / RETURNED</p><p id="sAvail" class="font-black text-3xl text-green-600">—</p></div><div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ISSUED / OUT</p><p id="sIssued" class="font-black text-3xl text-orange-600">—</p></div><div class="bg-blue-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">RETRIEVAL %</p><p id="sRet" class="font-black text-3xl text-blue-600">—</p><p class="text-[10px]">Returned / (Returned+Issued+Lost)</p></div></div>
-
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">📊 Stock Breakdown — Dept → Grade → Subject → Class</h2><div id="breakdown" class="mt-2 space-y-2 text-sm"></div></div>
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">📚 Stock List</h2><div id="list" class="mt-2 space-y-1 text-sm max-h-96 overflow-auto"></div></div>
-<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs">Reg 2026/934898/07 • 293 Smit Street, Hillbrow • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.</p></div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
+  <div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL TITLES</p><p id="tTitles" class="font-black text-3xl">—</p></div>
+  <div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL BOOKS</p><p id="tBooks" class="font-black text-3xl">—</p></div>
+  <div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ON SHELF</p><p id="tAvail" class="font-black text-3xl text-green-600">—</p></div>
+  <div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">OUT / LOST</p><p id="tOut" class="font-black text-3xl text-orange-600">—</p></div>
 </div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-blue-500">
+  <h2 class="font-black text-lg">📦 Locked Ranges — WHS</h2>
+  <p class="text-xs text-gray-500">These ranges are locked. Do NOT change them. Next free: <b id="nextBarcode">—</b></p>
+  <div id="ranges" class="mt-2 text-sm"></div>
+</div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow">
+  <h2 class="font-black text-lg">🔍 Stock by Title</h2>
+  <div class="flex gap-2 mt-2">
+    <input id="search" placeholder="Search title / subject..." class="border-2 rounded-lg px-2 py-2 flex-1" oninput="window.render()">
+    <select id="filterGrade" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="window.render()"><option value="">All Grades</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+    <button onclick="exportCSV()" class="bg-black text-white px-3 py-2 rounded-lg font-black">⬇️ CSV</button>
+  </div>
+  <div id="stockList" class="mt-2 space-y-2"></div>
+</div>
+
+<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs">Reg 2026/934898/07 • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
+
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from 'firebase/firestore'; import { getAuth, onAuthStateChanged } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app); await signInAnonymously(auth).catch(()=>{});
-let books=[], learners=[], teachers=[], depts=[];
-onSnapshot(collection(fdb,'books'), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
-onSnapshot(collection(fdb,'learners'), s=>{ learners=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
-onSnapshot(collection(fdb,'teachers'), s=>{ teachers=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
-onSnapshot(collection(fdb,'departments'), s=>{ depts=s.docs.map(d=>({id:d.id,...d.data()})); let el=document.getElementById('fDept'); el.innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option value="${d.name}">${d.name}</option>`).join(''); });
-document.getElementById('who').textContent=(_s.name||'')+' • '+_s.role+' • '+(_s.emis==='700310854'?'WHS':'GSHS')+' • '+(_s.department||'All Depts');
-// Map subject -> dept via teachers
-function deptOf(subject){ let t=teachers.find(x=>x.subject===subject); return t?.department||'Unassigned'; }
-function filtered(){ let fEmis=document.getElementById('fEmis').value; let fDept=document.getElementById('fDept').value; let fGrade=document.getElementById('fGrade').value; let fSub=document.getElementById('fSubject').value; let fClass=document.getElementById('fClass').value; let list=books; if(_s.role!=='SUPER_ADMIN') list=list.filter(b=>String(b.emis)===String(_s.emis)); if(fEmis!=='ALL') list=list.filter(b=>String(b.emis)===fEmis); if(fDept) list=list.filter(b=>deptOf(b.subject)===fDept); if(fGrade) list=list.filter(b=>String(b.grade)===fGrade); if(fSub) list=list.filter(b=>b.subject===fSub); if(fClass) list=list.filter(b=>String(b.issuedToClass||'').toUpperCase()===fClass); return list; }
-window.render=()=>{
-  let list=filtered();
-  // Fill subject/class dropdowns once
-  let subs=[...new Set(books.map(b=>b.subject).filter(Boolean))]; let sel=document.getElementById('fSubject'); if(sel.options.length<=1) sel.innerHTML='<option value="">All Subjects</option>'+subs.map(s=>`<option>${s}</option>`).join('');
-  let cls=[...new Set(learners.map(l=>l.classCode).filter(Boolean))].sort(); let csel=document.getElementById('fClass'); if(csel.options.length<=1) csel.innerHTML='<option value="">All Classes</option>'+cls.map(c=>`<option>${c}</option>`).join('');
-  let avail=list.filter(b=>String(b.status||'AVAILABLE').toUpperCase()==='AVAILABLE').length;
-  let issued=list.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').length;
-  let lost=list.filter(b=>['LOST','DAMAGED'].includes(String(b.status||'').toUpperCase())).length;
-  let ret = (avail+issued+lost)>0 ? Math.round(avail/(avail+issued+lost)*100) : 0;
-  document.getElementById('sTotal').textContent=list.length; document.getElementById('sAvail').textContent=avail; document.getElementById('sIssued').textContent=issued; document.getElementById('sRet').textContent=ret+'%';
-  // Breakdown: Group by Dept > Grade > Subject > Class
-  let groups={}; list.forEach(b=>{ let dept=deptOf(b.subject); let key=dept+' | Gr '+b.grade+' | '+b.subject+' | Class '+(b.issuedToClass||'—'); if(!groups[key]) groups[key]={total:0, avail:0, issued:0, lost:0, dept, grade:b.grade, subject:b.subject}; groups[key].total++; if(String(b.status||'').toUpperCase()==='AVAILABLE') groups[key].avail++; if(String(b.status||'').toUpperCase()==='ISSUED') groups[key].issued++; if(['LOST','DAMAGED'].includes(String(b.status||'').toUpperCase())) groups[key].lost++; });
-  document.getElementById('breakdown').innerHTML=Object.values(groups).sort((a,b)=>a.dept.localeCompare(b.dept)).map(g=>{ let pct=g.total?Math.round(g.avail/g.total*100):0; return `<div class="border rounded p-2"><div class="flex justify-between"><b>${g.dept} • Gr ${g.grade} • ${g.subject}</b><span class="font-black ${pct>=80?'text-green-600':pct>=50?'text-orange-600':'text-red-600'}">Retrieval ${pct}%</span></div><p class="text-xs">Total: ${g.total} • In Stock: ${g.avail} • Issued: ${g.issued} • Lost/Damaged: ${g.lost}</p><div class="bg-gray-200 h-2 rounded mt-1"><div class="bg-green-500 h-2 rounded" style="width:${pct}%"></div></div><a href="loan-form.html?emis=${books[0]?.emis||'700310854'}" class="text-blue-600 font-black text-xs">📄 OPEN LOAN FORM →</a></div>`; }).join('')||'<p class="text-gray-400">No stock for this filter</p>';
-  document.getElementById('list').innerHTML=list.slice(0,200).map(b=>`<div class="border rounded p-2"><b>${b.barcode}</b> — ${b.title} • ${b.subject} • Gr ${b.grade} • Dept: ${deptOf(b.subject)} • ${b.status||'AVAILABLE'} ${b.issuedTo?'• To: '+b.issuedTo+' ('+b.issuedToName+') Class '+b.issuedToClass:''}</div>`).join('')||'<p class="text-gray-400">No books</p>';
+const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
+const _emis = String(window.MY_EMIS);
+const _prefix = _emis==='700310854' ? 'WHS' : 'GSHS';
+const LAST_LOCKED = _prefix==='WHS' ? 4323 : 1;
+function fmt(n){ return _prefix + String(n).padStart(6,'0'); }
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){ location.href='login.html?expired=1'; return; }
+  const token = await user.getIdTokenResult();
+  if(String(token.claims.emis) !== _emis){ location.href='login.html?expired=1'; }
+});
+document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870')+' • ONLY Your School';
+
+// Locked ranges - WHS only, GSHS shows its own counter
+const RANGES_WHS=[
+  ["Earlier Batches (Accounting / EMS / Matric)",1529,1,1529],
+  ["Afrikaans Sonder Grense Gr 8 - Batch 1",271,1530,1800],
+  ["Perfek (8)",245,1801,2045],
+  ["Afrikaans Sonder Grense Gr 8 - Batch 2",263,2046,2308],
+  ["Afrikaans Sonder Grense Gr 9 - Batch 1",170,2309,2478],
+  ["Afrikaans Sonder Grense Werkboek Gr 9",169,2479,2647],
+  ["Afrikaans Sonder Grense Gr 10",169,2648,2816],
+  ["INK (10)",171,2817,2987],
+  ["Vers en Ulam (10)",174,2988,3161],
+  ["Eco Study Guide 12",87,3162,3248],
+  ["Geog Grade 10",38,3249,3286],
+  ["History 10",36,3287,3322],
+  ["Social Science 9",174,3323,3496],
+  ["Geography 10",10,3497,3506],
+  ["Social Science 9 - Extra",13,3507,3519],
+  ["Romeo & Juliet 10 - Batch 1",156,3520,3675],
+  ["Romeo & Juliet 10 - Batch 2",37,3676,3712],
+  ["Anthology & Poetry",180,3713,3892],
+  ["Kuesa Kusa",30,3893,3922],
+  ["Creative Arts Grade 9",193,3923,4115],
+  ["Afrikaans Sonder Grense Gr 9 - Batch 2",6,4116,4121],
+  ["Eco Man Sciences",202,4122,4323],
+];
+if(_prefix==='WHS'){
+  document.getElementById('ranges').innerHTML = RANGES_WHS.map(r=>`<div class="flex justify-between border-b py-1"><span>${r[0]}</span><b class="font-mono">${fmt(r[2])} - ${fmt(r[3])} (${r[1]})</b></div>`).join('');
+} else {
+  document.getElementById('ranges').innerHTML = `<p>GSHS starts at GSHS000001. Next free is shown above. No WHS locked ranges apply.</p>`;
+}
+
+let books=[];
+onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); window.render(); });
+onSnapshot(doc(fdb,'counters', _emis), s=>{
+  const cur = s.exists() ? s.data().value : LAST_LOCKED;
+  document.getElementById('nextBarcode').textContent = fmt(cur+1);
+});
+
+window.render=function(){
+  let avail=books.filter(b=>String(b.status||'').toUpperCase()==='AVAILABLE').length;
+  let out=books.length-avail;
+  document.getElementById('tBooks').textContent=books.length;
+  document.getElementById('tAvail').textContent=avail;
+  document.getElementById('tOut').textContent=out;
+  // Group by Title + Grade + Subject
+  let q=(document.getElementById('search').value||'').toLowerCase();
+  let fg=document.getElementById('filterGrade').value;
+  let groups={};
+  for(const b of books){
+    let key=(b.title||'Textbook')+' | Gr '+(b.grade||'')+' | '+(b.subject||'General');
+    if(!groups[key]) groups[key]={title:b.title||'Textbook',grade:b.grade||'',subject:b.subject||'General',total:0,avail:0,issued:0,lost:0,barcodes:[]};
+    groups[key].total++;
+    let st=String(b.status||'AVAILABLE').toUpperCase();
+    if(st==='AVAILABLE') groups[key].avail++;
+    else if(st==='ISSUED') groups[key].issued++;
+    else groups[key].lost++;
+    groups[key].barcodes.push(b.barcode);
+  }
+  let arr=Object.values(groups).sort((a,b)=>a.title.localeCompare(b.title));
+  if(fg) arr=arr.filter(g=>String(g.grade)===fg);
+  if(q) arr=arr.filter(g=>(g.title+' '+g.subject).toLowerCase().includes(q));
+  document.getElementById('tTitles').textContent=arr.length;
+  document.getElementById('stockList').innerHTML = arr.map(g=>{
+    let pct = g.total? Math.round(g.avail/g.total*100):0;
+    return `<div class="border rounded-xl p-3"><div class="flex justify-between gap-2 flex-wrap"><b>${g.title}</b><span class="text-xs font-black">Gr ${g.grade} • ${g.subject}</span></div><div class="flex gap-3 text-sm mt-1 flex-wrap"><span>Total: <b>${g.total}</b></span><span class="text-green-700">On Shelf: <b>${g.avail}</b></span><span class="text-orange-600">Out: <b>${g.issued}</b></span><span class="text-red-600">Lost/Damaged: <b>${g.lost}</b></span><span>On Shelf %: <b>${pct}%</b></span></div><div class="h-2 bg-gray-200 rounded-full mt-2 overflow-hidden"><div class="h-full bg-green-600" style="width:${pct}%"></div></div><p class="text-[11px] text-gray-500 mt-1 font-mono">${g.barcodes.slice(0,5).join(', ')}${g.barcodes.length>5?' • ... +'+(g.barcodes.length-5)+' more':''}</p></div>`;
+  }).join('') || '<p class="text-gray-400">No stock yet. Add books in Librarian page.</p>';
 };
+
+window.exportCSV=function(){
+  let csv="Title,Grade,Subject,Total,On Shelf,Out,Lost/Damaged\n";
+  let groups={};
+  for(const b of books){
+    let key=(b.title||'')+'|'+(b.grade||'')+'|'+(b.subject||'');
+    if(!groups[key]) groups[key]={title:b.title,grade:b.grade,subject:b.subject,total:0,avail:0,issued:0,lost:0};
+    groups[key].total++;
+    let st=String(b.status||'').toUpperCase();
+    if(st==='AVAILABLE') groups[key].avail++; else if(st==='ISSUED') groups[key].issued++; else groups[key].lost++;
+  }
+  for(const g of Object.values(groups)){ csv+=`"${g.title}","${g.grade}","${g.subject}",${g.total},${g.avail},${g.issued},${g.lost}\n`; }
+  let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='makhanani-stock-'+_prefix+'.csv'; a.click();
+};
+window.render();
 </script></body></html>
