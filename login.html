@@ -7,7 +7,7 @@
 <div class="grid gap-2 mt-3">
 <select id="emis" class="border-2 rounded-lg px-3 py-3 font-bold"><option value="700310854">Wordsworth High — EMIS 700310854</option><option value="911360870">George Sonto High — EMIS 911360870</option></select>
 <input id="email" type="email" placeholder="Email — e.g. dube@school.co.za" class="border-2 rounded-lg px-3 py-3" autocomplete="email">
-<div class="relative"><input id="pass" type="password" placeholder="Password — e.g. Dube1234" class="border-2 rounded-lg px-3 py-3 w-full" autocomplete="current-password"><button onclick="togglePass()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️ SHOW</button></div>
+<div class="relative"><input id="pass" type="password" placeholder="Password — e.g. Dube2026" class="border-2 rounded-lg px-3 py-3 w-full" autocomplete="current-password"><button onclick="togglePass()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️ SHOW</button></div>
 <label class="text-xs flex items-center gap-2"><input type="checkbox" id="remember" checked> Keep me logged in on this phone (8 hours)</label>
 <button onclick="doLogin()" class="bg-black text-white py-3 rounded-xl font-black">LOGIN →</button>
 </div>
@@ -33,7 +33,7 @@ onSnapshot(collection(fdb,'online'), s=>{
 });
 let sess=null; try{ sess=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
 if(sess && sess.role && sess.emis && (Date.now()-new Date(sess.loginAt).getTime() < 8*60*60*1000)){
-  document.getElementById('msg').textContent='✅ Already logged in as '+sess.name+' ('+sess.email+') — Redirecting...';
+  document.getElementById('msg').textContent='✅ Already logged in as '+sess.name+' ('+(sess.email||'')+') — Redirecting...';
   setTimeout(()=>goTo(sess), 800);
 } else { localStorage.removeItem('makhanani_session'); }
 window.doLogin=async()=>{
@@ -44,24 +44,15 @@ window.doLogin=async()=>{
   if(!email.includes('@')) return document.getElementById('msg').textContent='❌ Type a valid email — e.g. dube@school.co.za';
   document.getElementById('msg').textContent='⏳ Checking Firestore...';
   try{
-    // Try by email first — New system
     let q1=query(collection(fdb,'users'), where('email','==',email));
     let snap=await getDocs(q1);
     let user=null;
     snap.forEach(d=>{ let u=d.data(); if(String(u.password)===pass) user={id:d.id, ...u}; });
-    // Fallback — Old users with no email yet: try by name if email looks like name
     if(!user && !snap.empty){
-      // Email exists but password wrong
       document.getElementById('msg').textContent='❌ Wrong password for '+email+'. Tap FORGOT / CHANGE PASSWORD or WhatsApp 078 023 3263';
       return;
     }
-    if(!user){
-      // Check if user exists with this email in different case, or old Name login
-      let q2=query(collection(fdb,'users'), where('name','==', email));
-      let snap2=await getDocs(q2);
-      snap2.forEach(d=>{ let u=d.data(); if(String(u.password)===pass) user={id:d.id, ...u}; });
-    }
-    if(!user){ document.getElementById('msg').textContent='❌ No account with email '+email+'. Ask Super Admin to add your email in Super Admin → Users.'; return; }
+    if(!user){ document.getElementById('msg').textContent='❌ No account with email '+email+'. Ask Super Admin to add your email in Super Admin → Users → EDIT EMAIL.'; return; }
     if(user.role!=='SUPER_ADMIN' && String(user.emis)!==String(emis)){
       document.getElementById('msg').textContent='❌ You are not in this school. You belong to '+(String(user.emis)==='700310854'?'Wordsworth (700310854)':'George Sonto (911360870)')+'. Pick correct school.';
       return;
@@ -78,7 +69,6 @@ function goTo(s){
   let map={SUPER_ADMIN:'super-admin.html', PRINCIPAL:'principal.html', FINANCE:'finance.html', HOD:'hod.html', TEACHER:'teacher.html', LIBRARIAN:'librarian.html', PARENT:'parent.html', LEARNER:'parent.html'};
   location.href = map[s.role] || 'index.html';
 }
-// Enter key to login
 document.getElementById('pass').addEventListener('keypress', e=>{ if(e.key==='Enter') doLogin(); });
 document.getElementById('email').addEventListener('keypress', e=>{ if(e.key==='Enter') doLogin(); });
 </script></body></html>
