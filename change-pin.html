@@ -1,65 +1,107 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🔑 Change Password — Makhanani LTSM — Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
-<body class="bg-gray-100 pb-24"><div class="max-w-md mx-auto p-3 pt-8">
-<script>
-let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-let _8H=8*60*60*1000;
-if(!_s || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
-window.MY_SESSION=_s;
-window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Date(_s.loginAt).getTime()); let hrs=Math.floor(left/3600000), mins=Math.floor((left%3600000)/60000); let bar=document.createElement('div'); bar.innerHTML=`<div style="background:#000;color:#fff;padding:6px 10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;"><span>🔑 ${_s.name} • ${_s.role} • ${_s.email||''} • ${_s.emis==='700310854'?'WHS':'GSHS'} • ⏰ ${hrs}h ${mins}m left</span><span><button onclick="makLogout()" style="background:#DC2626;color:#fff;padding:4px 8px;border-radius:8px;">LOGOUT</button></span></div>`; document.body.prepend(bar); });
-async function makLogout(){ localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
-setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
-</script>
-<div class="bg-black text-white rounded-2xl p-4 text-center"><img src="logo.png" class="w-16 h-16 mx-auto object-contain bg-white rounded-full p-1 border-2 border-yellow-400" onerror="this.style.display='none'"><p class="text-[9px] font-black tracking-widest text-yellow-400 mt-2">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-2xl">🔑 Change Password</h1><p class="text-xs text-gray-300">Change your login password — For ALL roles — Works instantly</p><p class="text-[10px] text-green-400 font-bold">✅ CIPC VERIFIED • 20 NOV 2026</p></div>
-
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🔑 Change Password — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100"><div class="max-w-md mx-auto p-3 pt-10">
+<div class="bg-black text-white rounded-2xl p-4 text-center"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-2xl">🔑 Change Password</h1><p class="text-xs text-gray-300">Change your Makhanani password — You will be logged out after</p></div>
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-black">
-<h2 class="font-black text-lg">Change Your Password</h2>
-<p class="text-xs text-gray-500">Logged in as: <b id="who">Loading...</b></p>
+<div id="whoBox" class="bg-yellow-50 border-2 border-yellow-400 rounded-xl p-3 text-sm"><b>Logged in as:</b> <span id="who">Loading...</span><br><span class="text-xs text-gray-500">If this is wrong, logout and login again with correct email.</span></div>
 <div class="grid gap-2 mt-3">
-<div><label class="text-xs font-black">CURRENT PASSWORD</label><div class="relative"><input id="oldPin" type="password" placeholder="Your current password — e.g. Temp1234" class="border-2 rounded-lg px-3 py-3 w-full"><button onclick="toggleOld()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️</button></div></div>
-<div><label class="text-xs font-black">NEW PASSWORD</label><div class="relative"><input id="newPin" type="password" placeholder="New password — min 6 chars — e.g. Dube2026" class="border-2 rounded-lg px-3 py-3 w-full"><button onclick="toggleNew()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️</button></div></div>
-<div><label class="text-xs font-black">CONFIRM NEW PASSWORD</label><input id="confirmPin" type="password" placeholder="Type new password again" class="border-2 rounded-lg px-3 py-3 w-full"></div>
-<button onclick="changePin()" class="bg-black text-white py-3 rounded-xl font-black">🔑 CHANGE PASSWORD →</button>
+<label class="text-xs font-black">CURRENT PASSWORD</label>
+<div class="relative"><input id="oldPass" type="password" placeholder="Type your CURRENT password" class="border-2 rounded-lg px-3 py-3 w-full"><button onclick="toggleOld()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️</button></div>
+<p class="text-xs text-blue-600">Forgot current? Tap <a href="fix-login.html" class="font-black">🛠️ RESET PASSWORD</a> — No current password needed.</p>
+<label class="text-xs font-black">NEW PASSWORD (Min 6 chars)</label>
+<div class="relative"><input id="newPass" type="password" placeholder="New Password — e.g. Super2027" class="border-2 rounded-lg px-3 py-3 w-full"><button onclick="toggleNew()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️</button></div>
+<label class="text-xs font-black">CONFIRM NEW PASSWORD</label>
+<input id="confirmPass" type="password" placeholder="Type new password again" class="border-2 rounded-lg px-3 py-3">
+<button onclick="changePassword()" id="changeBtn" class="bg-black text-white py-3 rounded-xl font-black">🔑 CHANGE PASSWORD →</button>
 </div>
 <p id="msg" class="text-sm font-bold mt-2"></p>
-<div class="bg-yellow-50 border rounded-xl p-2 mt-2 text-xs"><b>Rules:</b><br>• Password must be <b>at least 6 characters</b> (e.g. Dube2026)<br>• New password must be <b>different</b> from old password<br>• After change, you will be <b>logged out</b> → Login again with new password<br>• Forgot old password? WhatsApp Super Admin: <a href="https://wa.me/27780233263" class="font-black text-green-600">078 023 3263</a> — He can reset to Temp1234 in 1 click</div>
+<div id="debug" class="text-xs text-gray-500 mt-1"></div>
+<div class="flex gap-2 mt-3"><a href="login.html" class="bg-gray-200 text-black px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">← BACK TO LOGIN</a><a href="fix-login.html" class="bg-red-600 text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">🛠️ FORGOT? RESET HERE</a></div>
 </div>
-
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black text-sm">🔐 Security Tips</h2><ul class="text-xs mt-1 space-y-1"><li>• Do NOT share your password with learners</li><li>• Do NOT use Temp1234, 123456, password, or your birth year</li><li>• Use Name + Year — e.g. Dube2026, Molefe2026</li><li>• Change password if someone saw it</li><li>• You are logged out after 8 hours automatically</li></ul></div>
-
-<div class="flex gap-2 mt-3"><a href="index.html" class="bg-white text-black px-3 py-2 rounded-lg font-black text-xs flex-1 text-center shadow">← HOME</a><a href="login.html" class="bg-gray-200 px-3 py-2 rounded-lg font-black text-xs flex-1 text-center shadow">🔐 LOGIN</a><a href="https://wa.me/27780233263" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center shadow">💬 WHATSAPP ADMIN</a></div>
-<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs text-gray-300">Reg No: <b class="text-white">2026 / 934898 / 07</b> • 📍 293 Smit Street, Hillbrow, Johannesburg, 2038 • 📞 <a href="tel:+27780233263" class="text-yellow-400 font-bold">078 023 3263</a> • ✉️ info@xintimani.co.za<br>We TRACK textbooks — We do NOT supply textbooks. We do NOT lend money.</p></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs text-gray-300">Reg 2026/934898/07 • 293 Smit Street, Hillbrow • 078 023 3263<br>We TRACK textbooks — We do NOT supply textbooks.</p></div>
 </div>
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, query, where, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, query, where, getDocs, doc, updateDoc, getDoc } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
 const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
 await signInAnonymously(auth).catch(()=>{});
-let s=null; try{ s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-document.getElementById('who').textContent = s ? s.name+' • '+s.role+' • '+(s.email||'')+' • '+(s.emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870') : 'Not logged in';
-window.toggleOld=()=>{ let p=document.getElementById('oldPin'); p.type=p.type==='password'?'text':'password'; };
-window.toggleNew=()=>{ let p=document.getElementById('newPin'); p.type=p.type==='password'?'text':'password'; };
-window.changePin=async()=>{
-  let oldPin=document.getElementById('oldPin').value.trim();
-  let newPin=document.getElementById('newPin').value.trim();
-  let confirmPin=document.getElementById('confirmPin').value.trim();
-  if(!oldPin || !newPin || !confirmPin) return document.getElementById('msg').textContent='❌ Fill all 3 fields';
-  if(newPin.length < 6) return document.getElementById('msg').textContent='❌ New password must be at least 6 characters (e.g. Dube2026)';
-  if(newPin===oldPin) return document.getElementById('msg').textContent='❌ New password must be different from old password';
-  if(newPin!==confirmPin) return document.getElementById('msg').textContent='❌ New password + Confirm do not match';
-  if(['Temp1234','123456','password','1234','0000'].includes(newPin)) if(!confirm('⚠️ Password '+newPin+' is easy to guess.\n\nUse it anyway?')) return;
-  document.getElementById('msg').textContent='⏳ Checking...';
+let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
+if(!_s || !_s.email){
+  document.getElementById('who').innerHTML='<b class="text-red-600">❌ Not logged in</b><br>Go to <a href="login.html" class="font-black text-blue-600">login.html</a> → Login first → Then come back here.';
+  document.getElementById('msg').textContent='❌ You must be logged in to change password. Login first.';
+} else {
+  document.getElementById('who').innerHTML=`<b>${_s.name}</b> • ${_s.role} • ${_s.email} • ${_s.emis==='700310854'?'Wordsworth High':'George Sonto High'} ${ _s.department?'• '+_s.department:''}<br><span class="text-xs">Session ID: ${_s.id||'—'} • Login at: ${new Date(_s.loginAt).toLocaleString()}</span>`;
+  document.getElementById('debug').textContent='Checking Firestore for: '+_s.email+' (ID: '+(_s.id||'—')+')';
+}
+window.toggleOld=()=>{ let p=document.getElementById('oldPass'); p.type=p.type==='password'?'text':'password'; };
+window.toggleNew=()=>{ let p=document.getElementById('newPass'); p.type=p.type==='password'?'text':'password'; };
+window.changePassword=async()=>{
+  let oldP=document.getElementById('oldPass').value.trim();
+  let newP=document.getElementById('newPass').value.trim();
+  let conf=document.getElementById('confirmPass').value.trim();
+  if(!_s || !_s.email) return document.getElementById('msg').textContent='❌ Not logged in — Go to login.html first';
+  if(!oldP) return document.getElementById('msg').textContent='❌ Type your CURRENT password';
+  if(!newP || newP.length<6) return document.getElementById('msg').textContent='❌ New password must be at least 6 characters';
+  if(newP!==conf) return document.getElementById('msg').textContent='❌ New passwords do not match — Type same in both boxes';
+  if(newP===oldP) return document.getElementById('msg').textContent='❌ New password is same as old — Type a different one';
+  document.getElementById('msg').textContent='⏳ Checking current password in Firestore...';
+  document.getElementById('changeBtn').textContent='⏳ CHANGING...';
   try{
-    let q1=query(collection(fdb,'users'), where('email','==', (s.email||'').toLowerCase()));
-    let snap=await getDocs(q1);
-    let user=null;
-    snap.forEach(d=>{ let u=d.data(); if(String(u.password)===oldPin) user={id:d.id, ...u}; });
-    if(!user){ document.getElementById('msg').textContent='❌ Wrong Current Password — Check and try again. Forgot? WhatsApp 078 023 3263 to reset to Temp1234'; return; }
-    await updateDoc(doc(fdb,'users', user.id), { password:newPin, pinChangedAt: new Date().toISOString(), pinChangedBy: s.name });
-    await deleteDoc(doc(fdb,'online', user.id)).catch(()=>{});
-    document.getElementById('msg').textContent='✅ Password changed! Logging you out... Login again with new password.';
-    alert('✅ Password Changed!\n\nYour new password: '+newPin+'\n\nYou will now be logged out. Login again with new password.');
-    localStorage.removeItem('makhanani_session');
-    setTimeout(()=> location.href='login.html?changed=1', 1000);
-  }catch(e){ document.getElementById('msg').textContent='❌ Error: '+e.message; }
+    let found=null, foundIn='', foundId=null;
+    // 1. Try by Session ID first — Most reliable
+    if(_s.id){
+      let dRef=doc(fdb,'users',_s.id);
+      let dSnap=await getDoc(dRef);
+      if(dSnap.exists()){ found=dSnap.data(); foundId=dSnap.id; foundIn='users'; }
+      if(!found){
+        let dRef2=doc(fdb,'teachers',_s.id);
+        let dSnap2=await getDoc(dRef2);
+        if(dSnap2.exists()){ found=dSnap2.data(); foundId=dSnap2.id; foundIn='teachers'; }
+      }
+    }
+    // 2. Try by Email in users
+    if(!found){
+      let q1=query(collection(fdb,'users'), where('email','==',_s.email.trim().toLowerCase()));
+      let snap=await getDocs(q1);
+      snap.forEach(d=>{ found=d.data(); foundId=d.id; foundIn='users'; });
+    }
+    // 3. Try by Email in teachers
+    if(!found){
+      let q2=query(collection(fdb,'teachers'), where('email','==',_s.email.trim().toLowerCase()));
+      let snap2=await getDocs(q2);
+      snap2.forEach(d=>{ found=d.data(); foundId=d.id; foundIn='teachers'; });
+    }
+    // 4. Try by Name as last resort
+    if(!found){
+      let q3=query(collection(fdb,'users'), where('name','==',_s.name));
+      let snap3=await getDocs(q3);
+      snap3.forEach(d=>{ found=d.data(); foundId=d.id; foundIn='users'; });
+    }
+    if(!found){
+      document.getElementById('msg').innerHTML='❌ User not found in Firestore for '+_s.email+'.<br>👉 Use <b>🛠️ FORGOT? RESET HERE</b> below — It will create/reset you.';
+      document.getElementById('changeBtn').textContent='🔑 CHANGE PASSWORD →';
+      return;
+    }
+    document.getElementById('debug').textContent='Found in '+foundIn+' — ID: '+foundId+' — Stored password: '+(found.password?'***'+String(found.password).slice(-2):'❌ NO PASSWORD');
+    if(String(found.password||'').trim()!==oldP){
+      document.getElementById('msg').innerHTML='❌ Current password is WRONG.<br>Stored password ends with: <b>***'+String(found.password||'').slice(-2)+'</b><br>👉 If you forgot it, tap <b>🛠️ FORGOT? RESET HERE</b> — No current password needed.';
+      document.getElementById('changeBtn').textContent='🔑 CHANGE PASSWORD →';
+      return;
+    }
+    // Update in correct collection
+    await updateDoc(doc(fdb, foundIn, foundId), {password:newP, pinChangedAt:new Date().toISOString(), passwordChangedAt:new Date().toISOString(), updatedAt:new Date().toISOString()});
+    // Also update the other collection if user exists there too (keep both in sync)
+    try{
+      let other = foundIn==='users' ? 'teachers' : 'users';
+      let qOther=query(collection(fdb, other), where('email','==',_s.email.trim().toLowerCase()));
+      let snapOther=await getDocs(qOther);
+      snapOther.forEach(async d=>{ await updateDoc(doc(fdb, other, d.id), {password:newP}); });
+    }catch(e){}
+    document.getElementById('msg').innerHTML='✅ Password CHANGED! New password: <b>'+newP+'</b><br>Logging you out in 2 seconds — Login again with NEW password.';
+    document.getElementById('changeBtn').textContent='✅ CHANGED — Logging Out...';
+    setTimeout(()=>{ localStorage.removeItem('makhanani_session'); location.href='login.html?changed=1'; }, 2000);
+  }catch(e){
+    document.getElementById('msg').textContent='❌ Error: '+e.message+' — Check Firestore Rules: users must allow update';
+    document.getElementById('changeBtn').textContent='🔑 CHANGE PASSWORD →';
+  }
 };
 </script></body></html>
