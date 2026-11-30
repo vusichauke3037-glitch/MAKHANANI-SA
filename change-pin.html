@@ -1,107 +1,76 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🔑 Change Password — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
-<body class="bg-gray-100"><div class="max-w-md mx-auto p-3 pt-10">
-<div class="bg-black text-white rounded-2xl p-4 text-center"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-2xl">🔑 Change Password</h1><p class="text-xs text-gray-300">Change your Makhanani password — You will be logged out after</p></div>
-<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-black">
-<div id="whoBox" class="bg-yellow-50 border-2 border-yellow-400 rounded-xl p-3 text-sm"><b>Logged in as:</b> <span id="who">Loading...</span><br><span class="text-xs text-gray-500">If this is wrong, logout and login again with correct email.</span></div>
-<div class="grid gap-2 mt-3">
-<label class="text-xs font-black">CURRENT PASSWORD</label>
-<div class="relative"><input id="oldPass" type="password" placeholder="Type your CURRENT password" class="border-2 rounded-lg px-3 py-3 w-full"><button onclick="toggleOld()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️</button></div>
-<p class="text-xs text-blue-600">Forgot current? Tap <a href="fix-login.html" class="font-black">🛠️ RESET PASSWORD</a> — No current password needed.</p>
-<label class="text-xs font-black">NEW PASSWORD (Min 6 chars)</label>
-<div class="relative"><input id="newPass" type="password" placeholder="New Password — e.g. Super2027" class="border-2 rounded-lg px-3 py-3 w-full"><button onclick="toggleNew()" class="absolute right-2 top-2 bg-gray-200 px-2 py-1 rounded text-xs font-black">👁️</button></div>
-<label class="text-xs font-black">CONFIRM NEW PASSWORD</label>
-<input id="confirmPass" type="password" placeholder="Type new password again" class="border-2 rounded-lg px-3 py-3">
-<button onclick="changePassword()" id="changeBtn" class="bg-black text-white py-3 rounded-xl font-black">🔑 CHANGE PASSWORD →</button>
-</div>
-<p id="msg" class="text-sm font-bold mt-2"></p>
-<div id="debug" class="text-xs text-gray-500 mt-1"></div>
-<div class="flex gap-2 mt-3"><a href="login.html" class="bg-gray-200 text-black px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">← BACK TO LOGIN</a><a href="fix-login.html" class="bg-red-600 text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">🛠️ FORGOT? RESET HERE</a></div>
-</div>
-<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs text-gray-300">Reg 2026/934898/07 • 293 Smit Street, Hillbrow • 078 023 3263<br>We TRACK textbooks — We do NOT supply textbooks.</p></div>
-</div>
-<script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, query, where, getDocs, doc, updateDoc, getDoc } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
-const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
-await signInAnonymously(auth).catch(()=>{});
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔑 Change Password — Makhanani LTSM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"}}</script></head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+<div class="max-w-md w-full">
+<script>
 let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-if(!_s || !_s.email){
-  document.getElementById('who').innerHTML='<b class="text-red-600">❌ Not logged in</b><br>Go to <a href="login.html" class="font-black text-blue-600">login.html</a> → Login first → Then come back here.';
-  document.getElementById('msg').textContent='❌ You must be logged in to change password. Login first.';
-} else {
-  document.getElementById('who').innerHTML=`<b>${_s.name}</b> • ${_s.role} • ${_s.email} • ${_s.emis==='700310854'?'Wordsworth High':'George Sonto High'} ${ _s.department?'• '+_s.department:''}<br><span class="text-xs">Session ID: ${_s.id||'—'} • Login at: ${new Date(_s.loginAt).toLocaleString()}</span>`;
-  document.getElementById('debug').textContent='Checking Firestore for: '+_s.email+' (ID: '+(_s.id||'—')+')';
-}
-window.toggleOld=()=>{ let p=document.getElementById('oldPass'); p.type=p.type==='password'?'text':'password'; };
-window.toggleNew=()=>{ let p=document.getElementById('newPass'); p.type=p.type==='password'?'text':'password'; };
-window.changePassword=async()=>{
-  let oldP=document.getElementById('oldPass').value.trim();
-  let newP=document.getElementById('newPass').value.trim();
-  let conf=document.getElementById('confirmPass').value.trim();
-  if(!_s || !_s.email) return document.getElementById('msg').textContent='❌ Not logged in — Go to login.html first';
-  if(!oldP) return document.getElementById('msg').textContent='❌ Type your CURRENT password';
-  if(!newP || newP.length<6) return document.getElementById('msg').textContent='❌ New password must be at least 6 characters';
-  if(newP!==conf) return document.getElementById('msg').textContent='❌ New passwords do not match — Type same in both boxes';
-  if(newP===oldP) return document.getElementById('msg').textContent='❌ New password is same as old — Type a different one';
-  document.getElementById('msg').textContent='⏳ Checking current password in Firestore...';
-  document.getElementById('changeBtn').textContent='⏳ CHANGING...';
+let _8H=8*60*60*1000;
+if(!_s || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
+</script>
+<div class="bg-white rounded-2xl p-6 shadow">
+  <p class="text-[10px] font-black tracking-widest text-yellow-600">XINTIMANI GROUP • REG 2026/934898/07</p>
+  <h1 class="font-black text-2xl">🔑 Change Password</h1>
+  <p class="text-sm text-gray-500" id="who">Loading...</p>
+  <div class="mt-4 space-y-2">
+    <label class="text-xs font-bold">Current Password</label>
+    <input id="oldPass" type="password" placeholder="Current password" class="border-2 rounded-lg px-3 py-2 w-full">
+    <label class="text-xs font-bold">New Password (6+ chars)</label>
+    <input id="newPass" type="password" placeholder="New password" class="border-2 rounded-lg px-3 py-2 w-full">
+    <label class="text-xs font-bold">Confirm New Password</label>
+    <input id="newPass2" type="password" placeholder="Repeat new password" class="border-2 rounded-lg px-3 py-2 w-full">
+    <button onclick="changePass()" class="bg-black text-white w-full py-2 rounded-lg font-black">✅ CHANGE PASSWORD</button>
+    <button onclick="sendReset()" class="bg-gray-200 text-black w-full py-2 rounded-lg font-black">📧 Email Me a Reset Link Instead</button>
+    <a href="index.html" class="block text-center text-sm font-bold text-blue-600 mt-2">← Back to Home</a>
+  </div>
+  <p id="msg" class="text-sm font-bold mt-2"></p>
+  <p class="text-[11px] text-gray-400 mt-4">After changing, you will be logged out. Login again with your new password.<br>We TRACK textbooks — We do NOT supply textbooks.</p>
+</div></div>
+<script type="module">
+import { initializeApp } from 'firebase/app';
+import { getAuth, onAuthStateChanged, reauthenticateWithCredential, EmailAuthProvider, updatePassword, sendPasswordResetEmail, signOut } from 'firebase/auth';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const auth=getAuth(app);
+document.getElementById('who').textContent = _s.name+' • '+_s.role+' • '+_s.email+' • '+(_s.emis==='700310854'?'WHS':'GSHS');
+let currentUser=null;
+onAuthStateChanged(auth, (u)=>{ if(!u){ location.href='login.html?expired=1'; } else { currentUser=u; } });
+window.changePass = async ()=>{
+  const msg=document.getElementById('msg');
+  const oldPass=document.getElementById('oldPass').value;
+  const np=document.getElementById('newPass').value;
+  const np2=document.getElementById('newPass2').value;
+  if(!oldPass||!np||!np2){ msg.textContent='Fill all 3 fields'; msg.style.color='red'; return; }
+  if(np.length<6){ msg.textContent='New password must be 6+ chars'; msg.style.color='red'; return; }
+  if(np!==np2){ msg.textContent='New passwords do not match'; msg.style.color='red'; return; }
+  if(!currentUser){ msg.textContent='Not logged in — login again'; msg.style.color='red'; return; }
+  msg.textContent='Changing...'; msg.style.color='black';
   try{
-    let found=null, foundIn='', foundId=null;
-    // 1. Try by Session ID first — Most reliable
-    if(_s.id){
-      let dRef=doc(fdb,'users',_s.id);
-      let dSnap=await getDoc(dRef);
-      if(dSnap.exists()){ found=dSnap.data(); foundId=dSnap.id; foundIn='users'; }
-      if(!found){
-        let dRef2=doc(fdb,'teachers',_s.id);
-        let dSnap2=await getDoc(dRef2);
-        if(dSnap2.exists()){ found=dSnap2.data(); foundId=dSnap2.id; foundIn='teachers'; }
-      }
-    }
-    // 2. Try by Email in users
-    if(!found){
-      let q1=query(collection(fdb,'users'), where('email','==',_s.email.trim().toLowerCase()));
-      let snap=await getDocs(q1);
-      snap.forEach(d=>{ found=d.data(); foundId=d.id; foundIn='users'; });
-    }
-    // 3. Try by Email in teachers
-    if(!found){
-      let q2=query(collection(fdb,'teachers'), where('email','==',_s.email.trim().toLowerCase()));
-      let snap2=await getDocs(q2);
-      snap2.forEach(d=>{ found=d.data(); foundId=d.id; foundIn='teachers'; });
-    }
-    // 4. Try by Name as last resort
-    if(!found){
-      let q3=query(collection(fdb,'users'), where('name','==',_s.name));
-      let snap3=await getDocs(q3);
-      snap3.forEach(d=>{ found=d.data(); foundId=d.id; foundIn='users'; });
-    }
-    if(!found){
-      document.getElementById('msg').innerHTML='❌ User not found in Firestore for '+_s.email+'.<br>👉 Use <b>🛠️ FORGOT? RESET HERE</b> below — It will create/reset you.';
-      document.getElementById('changeBtn').textContent='🔑 CHANGE PASSWORD →';
-      return;
-    }
-    document.getElementById('debug').textContent='Found in '+foundIn+' — ID: '+foundId+' — Stored password: '+(found.password?'***'+String(found.password).slice(-2):'❌ NO PASSWORD');
-    if(String(found.password||'').trim()!==oldP){
-      document.getElementById('msg').innerHTML='❌ Current password is WRONG.<br>Stored password ends with: <b>***'+String(found.password||'').slice(-2)+'</b><br>👉 If you forgot it, tap <b>🛠️ FORGOT? RESET HERE</b> — No current password needed.';
-      document.getElementById('changeBtn').textContent='🔑 CHANGE PASSWORD →';
-      return;
-    }
-    // Update in correct collection
-    await updateDoc(doc(fdb, foundIn, foundId), {password:newP, pinChangedAt:new Date().toISOString(), passwordChangedAt:new Date().toISOString(), updatedAt:new Date().toISOString()});
-    // Also update the other collection if user exists there too (keep both in sync)
-    try{
-      let other = foundIn==='users' ? 'teachers' : 'users';
-      let qOther=query(collection(fdb, other), where('email','==',_s.email.trim().toLowerCase()));
-      let snapOther=await getDocs(qOther);
-      snapOther.forEach(async d=>{ await updateDoc(doc(fdb, other, d.id), {password:newP}); });
-    }catch(e){}
-    document.getElementById('msg').innerHTML='✅ Password CHANGED! New password: <b>'+newP+'</b><br>Logging you out in 2 seconds — Login again with NEW password.';
-    document.getElementById('changeBtn').textContent='✅ CHANGED — Logging Out...';
-    setTimeout(()=>{ localStorage.removeItem('makhanani_session'); location.href='login.html?changed=1'; }, 2000);
+    const cred = EmailAuthProvider.credential(currentUser.email, oldPass);
+    await reauthenticateWithCredential(currentUser, cred);
+    await updatePassword(currentUser, np);
+    msg.textContent='✅ Password changed! Logging you out — login with new password.';
+    msg.style.color='green';
+    setTimeout(async ()=>{
+      await signOut(auth);
+      localStorage.removeItem('makhanani_session');
+      location.href='login.html';
+    }, 1500);
   }catch(e){
-    document.getElementById('msg').textContent='❌ Error: '+e.message+' — Check Firestore Rules: users must allow update';
-    document.getElementById('changeBtn').textContent='🔑 CHANGE PASSWORD →';
+    msg.textContent='❌ '+(e.code==='auth/wrong-password' ? 'Current password is wrong' : e.message);
+    msg.style.color='red';
+  }
+};
+window.sendReset = async ()=>{
+  const msg=document.getElementById('msg');
+  try{
+    await sendPasswordResetEmail(auth, _s.email);
+    msg.textContent='✅ Reset email sent to '+_s.email+' — check inbox / spam';
+    msg.style.color='green';
+  }catch(e){
+    msg.textContent='❌ '+e.message;
+    msg.style.color='red';
   }
 };
 </script></body></html>
