@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>🛠️ Fix Login — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-red-50"><div class="max-w-md mx-auto p-3 pt-8">
+<div class="bg-black text-white rounded-2xl p-4 text-center"><h1 class="font-black text-xl">🛠️ Fix Super Admin Login</h1><p class="text-xs text-gray-300">Use ONCE to create / reset your Super Admin. Delete this file after.</p></div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-red-500">
+<p class="text-xs text-gray-500">This checks Firestore <b>users</b> for your email. If not found, it CREATES it. If found, it RESETS password.</p>
+<div class="grid gap-2 mt-3">
+<input id="email" type="email" value="vusi@xintimani.co.za" class="border-2 rounded-lg px-3 py-3">
+<input id="name" value="Vusi Chauke" class="border-2 rounded-lg px-3 py-3">
+<input id="pass" value="Vusi2026" class="border-2 rounded-lg px-3 py-3" placeholder="New Password — min 6 chars">
+<select id="emis" class="border-2 rounded-lg px-3 py-3 font-bold"><option value="700310854">Wordsworth High — 700310854</option><option value="911360870">George Sonto High — 911360870</option></select>
+<button onclick="fixAdmin()" class="bg-red-600 text-white py-3 rounded-xl font-black">🛠️ CREATE / RESET SUPER ADMIN →</button>
+</div>
+<p id="msg" class="text-sm font-bold mt-2"></p>
+<div id="found" class="mt-2 text-xs"></div>
+<div class="flex gap-2 mt-3"><a href="login.html" class="bg-black text-white px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">→ GO TO LOGIN</a><a href="super-admin.html" class="bg-yellow-400 text-black px-3 py-2 rounded-lg font-black text-xs flex-1 text-center">→ SUPER ADMIN</a></div>
+</div>
+<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black text-sm">🔍 What Is In Firestore Now?</h2><button onclick="checkUsers()" class="bg-blue-600 text-white px-3 py-2 rounded-lg font-black text-xs mt-1">CHECK ALL USERS</button><div id="userList" class="mt-2 text-xs space-y-1"></div></div>
+<div class="bg-yellow-100 border-2 border-yellow-500 rounded-2xl p-3 mt-3 text-xs"><b>⚠️ After fixing, DELETE fix-login.html</b> from your hosting. Anyone could use it to reset your password.</div>
+</div>
+<script type="module">
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
+await signInAnonymously(auth).catch(()=>{});
+window.checkUsers=async()=>{
+  document.getElementById('userList').innerHTML='⏳ Checking...';
+  let snap=await getDocs(collection(fdb,'users'));
+  if(snap.empty){ document.getElementById('userList').innerHTML='<p class="text-red-600 font-bold">❌ NO USERS AT ALL in Firestore — You need to CREATE Super Admin below</p>'; return; }
+  let html=''; snap.forEach(d=>{ let u=d.data(); html+=`<div class="border rounded p-2"><b>${u.name||'No Name'}</b> — ${u.role||'No Role'} • EMIS: ${u.emis||'—'}<br>✉️ Email: <b>${u.email||'❌ NO EMAIL'}</b><br>🔑 Password: <b>${u.password||'❌ NO PASSWORD'}</b> • ID: ${d.id}</div>`; });
+  document.getElementById('userList').innerHTML=html;
+};
+window.fixAdmin=async()=>{
+  let email=document.getElementById('email').value.trim().toLowerCase();
+  let name=document.getElementById('name').value.trim();
+  let pass=document.getElementById('pass').value.trim();
+  let emis=document.getElementById('emis').value;
+  if(!email.includes('@')) return document.getElementById('msg').textContent='❌ Type valid email';
+  if(pass.length<6) return document.getElementById('msg').textContent='❌ Password must be at least 6 chars';
+  if(!name) return document.getElementById('msg').textContent='❌ Type name';
+  document.getElementById('msg').textContent='⏳ Checking Firestore...';
+  try{
+    let q1=query(collection(fdb,'users'), where('email','==',email));
+    let snap=await getDocs(q1);
+    if(snap.empty){
+      // Also check by name — old user with no email
+      let q2=query(collection(fdb,'users'), where('name','==',name));
+      let snap2=await getDocs(q2);
+      if(!snap2.empty){
+        let docId=null; snap2.forEach(d=>{ docId=d.id; });
+        await updateDoc(doc(fdb,'users',docId), {email, password:pass, role:'SUPER_ADMIN', emis, name, updatedAt:new Date().toISOString()});
+        document.getElementById('msg').textContent='✅ UPDATED old user by name → Added email + Reset password to '+pass;
+      } else {
+        await addDoc(collection(fdb,'users'), {name, email, role:'SUPER_ADMIN', emis, department:'', classes:[], password:pass, createdAt:new Date().toISOString(), createdBy:'Fix-Login Rescue'});
+        document.getElementById('msg').textContent='✅ CREATED new Super Admin: '+email+' / '+pass;
+      }
+    } else {
+      let docId=null; snap.forEach(d=>{ docId=d.id; });
+      await updateDoc(doc(fdb,'users',docId), {password:pass, role:'SUPER_ADMIN', name, emis, email, updatedAt:new Date().toISOString()});
+      document.getElementById('msg').textContent='✅ RESET password for existing user: '+email+' → New password: '+pass;
+    }
+    document.getElementById('found').innerHTML=`<div class="bg-green-50 border-2 border-green-500 rounded p-2"><b>Now login with:</b><br>Website: <b>xintimani.co.za/login.html</b><br>School: <b>${emis==='700310854'?'Wordsworth High':'George Sonto High'}</b><br>Email: <b>${email}</b><br>Password: <b>${pass}</b><br><br>Tap GO TO LOGIN below → Pick school → Type email + password → LOGIN</div>`;
+    await checkUsers();
+  }catch(e){ document.getElementById('msg').textContent='❌ Error: '+e.message+' — Check Firestore Rules: Allow read/write for users'; }
+};
+// Auto-check on load
+checkUsers();
+</script></body></html>
