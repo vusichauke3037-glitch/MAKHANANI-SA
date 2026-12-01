@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔧 Fix Accounting Grades — Makhanani LTSM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 pb-24"><div class="max-w-4xl mx-auto p-3">
+<script>
+let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
+let _8H=8*60*60*1000;
+let _allowed=['SUPER_ADMIN','LIBRARIAN','PRINCIPAL'];
+if(!_s || !_allowed.includes(_s.role) || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
+async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
+</script>
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-3 sticky top-0 z-50">
+  <a href="https://www.xintimani.co.za" target="_blank"><img src="logo.png" class="w-12 h-12 rounded-xl bg-white object-contain p-1" onerror="this.style.display='none'"></a>
+  <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • <a href="https://www.xintimani.co.za" target="_blank" class="underline">www.xintimani.co.za</a></p><h1 class="font-black text-xl">🔧 Fix Accounting Grades WHS000001 - WHS000213</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div>
+  <div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><button onclick="makLogout()" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-[11px]">LOGOUT</button></div>
+</div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-yellow-400">
+  <h2 class="font-black text-lg">Locked Table — Will Be Applied</h2>
+  <table class="w-full text-sm mt-2 border"><tr class="bg-gray-100 font-black"><td class="border p-2">Range</td><td class="border p-2">Correct Grade + Title</td><td class="border p-2">Copies</td></tr>
+  <tr><td class="border p-2">WHS000001 - WHS000070</td><td class="border p-2">Gr 10 — Accounting Study and Master Learner Book</td><td class="border p-2">70</td></tr>
+  <tr><td class="border p-2">WHS000071</td><td class="border p-2">Gr 10 — Accounting Study and Master Workbook</td><td class="border p-2">1</td></tr>
+  <tr><td class="border p-2">WHS000072 - WHS000131</td><td class="border p-2">Gr 11 — Accounting Study and Master Learner Book</td><td class="border p-2">60</td></tr>
+  <tr><td class="border p-2">WHS000132</td><td class="border p-2">Gr 11 — Accounting Study and Master Workbook</td><td class="border p-2">1</td></tr>
+  <tr><td class="border p-2">WHS000133 - WHS000212</td><td class="border p-2">Gr 12 — Accounting Study and Master Learner Book</td><td class="border p-2">80</td></tr>
+  <tr><td class="border p-2">WHS000213</td><td class="border p-2">Gr 12 — Accounting Study and Master Workbook</td><td class="border p-2">1</td></tr>
+  </table>
+  <p class="text-xs text-gray-500 mt-2">Handbook WHS001134 - WHS001163 is NOT touched. Only WHS 700310854, only 1-213.</p>
+  <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+    <div class="bg-gray-100 rounded p-2"><p class="text-xs font-bold">Found in Firestore</p><p class="font-black text-xl" id="foundCount">—</p></div>
+    <div class="bg-red-100 rounded p-2"><p class="text-xs font-bold">Wrong Grade</p><p class="font-black text-xl text-red-600" id="wrongCount">—</p></div>
+    <div class="bg-green-100 rounded p-2"><p class="text-xs font-bold">Already Correct</p><p class="font-black text-xl text-green-600" id="okCount">—</p></div>
+  </div>
+  <button onclick="scanOnly()" class="bg-blue-600 text-white w-full py-3 rounded-lg font-black mt-3">🔍 1. SCAN — Check How Many Are Wrong (Safe, No Changes)</button>
+  <button onclick="fixAll()" class="bg-green-600 text-white w-full py-3 rounded-lg font-black mt-2">✅ 2. FIX ALL — Correct Grades + Titles in One Click</button>
+  <p id="msg" class="text-sm font-bold mt-2"></p>
+  <div id="preview" class="mt-2 text-xs max-h-[300px] overflow-auto bg-gray-50 rounded p-2"></div>
+</div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center"><img src="logo.png" class="w-14 h-14 mx-auto rounded-xl bg-white object-contain p-1 mb-2" onerror="this.style.display='none'"><p class="text-xs font-black">XINTIMANI GROUP • Reg 2026/934898/07</p><p class="text-xs"><a href="https://www.xintimani.co.za" target="_blank" class="text-yellow-400 underline font-black">www.xintimani.co.za</a></p></div>
+</div>
+<script type="module">
+import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, query, where, getDocs, doc, updateDoc } from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const fdb=getFirestore(app);
+document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_s.emis==='700310854'?'WHS':'GSHS');
+const EMIS='700310854';
+function getCorrect(num){
+  if(num>=1 && num<=70) return {grade:'10', title:'Accounting Study and Master Learner Book', subject:'Accounting'};
+  if(num===71) return {grade:'10', title:'Accounting Study and Master Workbook', subject:'Accounting'};
+  if(num>=72 && num<=131) return {grade:'11', title:'Accounting Study and Master Learner Book', subject:'Accounting'};
+  if(num===132) return {grade:'11', title:'Accounting Study and Master Workbook', subject:'Accounting'};
+  if(num>=133 && num<=212) return {grade:'12', title:'Accounting Study and Master Learner Book', subject:'Accounting'};
+  if(num===213) return {grade:'12', title:'Accounting Study and Master Workbook', subject:'Accounting'};
+  return null;
+}
+function numFromBarcode(b){ return parseInt(String(b).replace('WHS',''),10); }
+let cache=[];
+window.scanOnly = async ()=>{
+  const msg=document.getElementById('msg'); msg.textContent='Scanning...'; msg.style.color='black';
+  try{
+    const snap = await getDocs(query(collection(fdb,'books'), where('emis','==', EMIS)));
+    let all = snap.docs.map(d=>({id:d.id,...d.data()}));
+    cache = all.filter(b=>{ let n=numFromBarcode(b.barcode); return n>=1 && n<=213; }).sort((a,b)=>numFromBarcode(a.barcode)-numFromBarcode(b.barcode));
+    let wrong=[];
+    cache.forEach(b=>{
+      let c=getCorrect(numFromBarcode(b.barcode));
+      if(!c) return;
+      if(String(b.grade)!==c.grade || String(b.title)!==c.title) wrong.push({b,c});
+    });
+    document.getElementById('foundCount').textContent=cache.length+' / 213';
+    document.getElementById('wrongCount').textContent=wrong.length;
+    document.getElementById('okCount').textContent=cache.length-wrong.length;
+    msg.textContent = wrong.length===0 ? '✅ All correct already — nothing to fix!' : `Found ${wrong.length} wrong — click FIX ALL to correct them. Example: WHS000093 is Gr ${cache.find(x=>x.barcode==='WHS000093')?.grade} but should be Gr 11`;
+    msg.style.color = wrong.length===0 ? 'green' : 'red';
+    document.getElementById('preview').innerHTML = wrong.slice(0,50).map(w=>`<div>${w.b.barcode}: NOW Gr ${w.b.grade} / ${w.b.title} → SHOULD BE Gr ${w.c.grade} / ${w.c.title}</div>`).join('') || '<p>All correct</p>';
+    if(wrong.length>50) document.getElementById('preview').innerHTML += `<p>... and ${wrong.length-50} more</p>`;
+  }catch(e){ msg.textContent='❌ '+e.message; msg.style.color='red'; }
+};
+window.fixAll = async ()=>{
+  if(cache.length===0) await scanOnly();
+  if(!confirm('Fix '+cache.length+' Accounting books (1-213) to correct Grade + Title? This cannot be undone, but it only touches 1-213.')) return;
+  const msg=document.getElementById('msg'); msg.textContent='Fixing... please wait, do not close.'; msg.style.color='black';
+  let fixed=0, failed=0;
+  for(let b of cache){
+    let c=getCorrect(numFromBarcode(b.barcode)); if(!c) continue;
+    if(String(b.grade)===c.grade && String(b.title)===c.title) continue;
+    try{ await updateDoc(doc(fdb,'books', b.id), {grade:c.grade, title:c.title, subject:'Accounting', fixedAt:new Date().toISOString(), fixedBy:_s.name}); fixed++; }catch(e){ failed++; }
+  }
+  msg.textContent=`✅ Done! Fixed ${fixed} books. Failed: ${failed}. Now re-scan to confirm 0 wrong.`; msg.style.color='green';
+  await scanOnly();
+};
+</script></body></html>
