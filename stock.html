@@ -5,22 +5,29 @@
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
 <body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
 <script>
+// FIXED FOR LIBRARIAN — NO BOUNCE TO INDEX
 let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-let _8H=8*60*60*1000; let _allowed=['LIBRARIAN','SUPER_ADMIN','PRINCIPAL','TEACHER'];
+let _8H=8*60*60*1000;
+let _allowed=['LIBRARIAN','SUPER_ADMIN','PRINCIPAL','TEACHER'];
 if(!_s || !_allowed.includes(_s.role) || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
 window.MY_EMIS=_s.emis;
-window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Date(_s.loginAt).getTime()); let hrs=Math.floor(left/3600000), mins=Math.floor((left%3600000)/60000); let bar=document.createElement('div'); bar.innerHTML=`<div style="background:#000;color:#fff;padding:6px 10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;flex-wrap:wrap;gap:4px;"><span>📦 ${_s.name} • ${_s.role} • ${_s.emis==='700310854'?'WHS':'GSHS'} • ⏰ ${hrs}h ${mins}m left</span><span><a href="change-pin.html" style="background:#FACC15;color:#000;padding:4px 8px;border-radius:8px;margin-right:4px;">🔑 CHANGE PASSWORD</a><button onclick="makLogout()" style="background:#DC2626;color:#fff;padding:4px 8px;border-radius:8px;">LOGOUT</button></span></div>`; document.body.prepend(bar); });
 async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
 setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
 </script>
 <div class="bg-black text-white rounded-2xl p-3 flex items-center gap-3 sticky top-0 z-50">
   <a href="https://www.xintimani.co.za" target="_blank"><img src="logo.png" class="w-12 h-12 rounded-xl bg-white object-contain p-1" onerror="this.style.display='none'"></a>
   <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • <a href="https://www.xintimani.co.za" target="_blank" class="underline">www.xintimani.co.za</a></p><h1 class="font-black text-xl">📦 Stock — By Title</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div>
-  <div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="librarian.html" class="bg-pink-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📚 LIBRARIAN</a><a href="scanner.html" class="bg-green-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a></div>
+  <div class="flex gap-1 flex-wrap"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="librarian.html" class="bg-pink-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📚 LIBRARIAN</a><a href="scanner.html" class="bg-green-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a><a href="fix-accounting.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">🔧 FIX ACCOUNTING</a></div>
 </div>
 <div class="bg-white rounded-2xl p-4 mt-3 shadow">
-  <div class="flex gap-2 flex-wrap"><input id="search" placeholder="Search Title / Subject / Grade" oninput="render()" class="border-2 rounded-lg px-2 py-2 flex-1"><button onclick="exportCSV()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black">⬇️ EXPORT CSV</button><button onclick="window.print()" class="bg-black text-white px-4 py-2 rounded-lg font-black">🖨️ PRINT</button></div>
-  <p class="text-xs text-gray-500 mt-2">Locked WHS: WHS000001 - WHS004323 (4,323) • This page shows books in Firestore only. If you have old paper stock not yet captured, add it in Librarian.</p>
+  <div class="flex gap-2 flex-wrap"><input id="search" placeholder="Search Title / Subject / Grade — try Accounting" oninput="render()" class="border-2 rounded-lg px-2 py-2 flex-1"><button onclick="exportCSV()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black">⬇️ EXPORT CSV</button><button onclick="window.print()" class="bg-black text-white px-4 py-2 rounded-lg font-black">🖨️ PRINT</button></div>
+  <p class="text-xs text-gray-500 mt-2">Showing ONLY your school. WHS 700310854 / GSHS 911360870. Locked WHS: WHS000001 - WHS004323 (4,323).</p>
+  <div class="grid grid-cols-4 gap-2 mt-3 text-center text-sm">
+    <div class="bg-gray-100 rounded p-2"><p class="font-bold text-xs">TOTAL</p><p class="font-black text-xl" id="totalCount">—</p></div>
+    <div class="bg-green-100 rounded p-2"><p class="font-bold text-xs">ON SHELF</p><p class="font-black text-xl text-green-600" id="availCount">—</p></div>
+    <div class="bg-orange-100 rounded p-2"><p class="font-bold text-xs">OUT</p><p class="font-black text-xl text-orange-600" id="outCount">—</p></div>
+    <div class="bg-red-100 rounded p-2"><p class="font-bold text-xs">LOST / DAMAGED</p><p class="font-black text-xl text-red-600" id="lostCount">—</p></div>
+  </div>
   <div id="stockList" class="mt-3 space-y-2"></div>
 </div>
 <div class="bg-black text-white rounded-2xl p-4 mt-3 text-center"><img src="logo.png" class="w-14 h-14 mx-auto rounded-xl bg-white object-contain p-1 mb-2" onerror="this.style.display='none'"><p class="text-xs font-black">XINTIMANI GROUP • Reg 2026/934898/07</p><p class="text-xs"><a href="https://www.xintimani.co.za" target="_blank" class="text-yellow-400 underline font-black">www.xintimani.co.za</a> • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
@@ -29,14 +36,19 @@ import { initializeApp } from 'firebase/app'; import { getFirestore, collection,
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
 const app=initializeApp(cfg); const fdb=getFirestore(app);
 const _emis = String(window.MY_EMIS);
-document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870');
+document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_s.email||'')+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870');
 let books=[];
 onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
 function render(){
   const q=(document.getElementById('search').value||'').toLowerCase();
+  // Totals
+  document.getElementById('totalCount').textContent=books.length;
+  document.getElementById('availCount').textContent=books.filter(b=>String(b.status).toUpperCase()==='AVAILABLE').length;
+  document.getElementById('outCount').textContent=books.filter(b=>String(b.status).toUpperCase()==='ISSUED').length;
+  document.getElementById('lostCount').textContent=books.filter(b=>['LOST','DAMAGED'].includes(String(b.status).toUpperCase())).length;
   let groups={};
   books.forEach(b=>{ let key=(b.title||'Unknown')+' | '+ (b.subject||'')+' | Gr '+(b.grade||''); if(!groups[key]) groups[key]={title:b.title,subject:b.subject,grade:b.grade,total:0,avail:0,issued:0,lost:0}; groups[key].total++; if(String(b.status).toUpperCase()==='AVAILABLE') groups[key].avail++; if(String(b.status).toUpperCase()==='ISSUED') groups[key].issued++; if(['LOST','DAMAGED'].includes(String(b.status).toUpperCase())) groups[key].lost++; });
-  let rows=Object.values(groups).filter(g=> !q || (g.title+' '+g.subject+' '+g.grade).toLowerCase().includes(q)).sort((a,b)=>a.title.localeCompare(b.title));
+  let rows=Object.values(groups).filter(g=> !q || (g.title+' '+g.subject+' '+g.grade).toLowerCase().includes(q)).sort((a,b)=> (a.grade||'').localeCompare(b.grade||'') || a.title.localeCompare(b.title));
   document.getElementById('stockList').innerHTML=rows.map(g=>`<div class="border rounded p-3 flex justify-between gap-2"><span><b>${g.title}</b> • ${g.subject} • Gr ${g.grade}</span><span class="text-sm text-right">Total: <b>${g.total}</b> • On Shelf: <b class="text-green-600">${g.avail}</b> • Out: <b class="text-orange-600">${g.issued}</b> • Lost: <b class="text-red-600">${g.lost}</b></span></div>`).join('')||'<p class="text-gray-400">No stock yet. Add books in Librarian.</p>';
 }
 window.exportCSV=()=>{
