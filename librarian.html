@@ -26,14 +26,12 @@ const _emis = String(window.MY_EMIS);
 const _prefix = _emis==='700310854' ? 'WHS' : 'GSHS';
 const LAST_LOCKED = _prefix==='WHS' ? 4323 : 1;
 function fmt(n){ return _prefix + String(n).padStart(6,'0'); }
-// OPTION B: must be email-logged-in, claims must match session
 onAuthStateChanged(auth, async (user)=>{
   if(!user){ location.href='login.html?expired=1'; return; }
   const token = await user.getIdTokenResult();
   if(String(token.claims.emis) !== _emis){ location.href='login.html?expired=1'; }
 });
 let books=[], counters={};
-// ONLY this school - Firestore Rules enforce this too
 onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); window.render(); });
 onSnapshot(doc(fdb,'counters', _emis), s=>{
   if(s.exists()) counters[_emis]=s.data().value;
