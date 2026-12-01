@@ -14,20 +14,17 @@ async function makLogout(){ const {getAuth, signOut} = await import('firebase/au
 setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
 </script>
 <div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📦 Stock — By Title</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="librarian.html" class="bg-green-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📚 LIBRARIAN</a><a href="scanner.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a></div></div>
-
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
   <div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL TITLES</p><p id="tTitles" class="font-black text-3xl">—</p></div>
   <div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL BOOKS</p><p id="tBooks" class="font-black text-3xl">—</p></div>
   <div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ON SHELF</p><p id="tAvail" class="font-black text-3xl text-green-600">—</p></div>
   <div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">OUT / LOST</p><p id="tOut" class="font-black text-3xl text-orange-600">—</p></div>
 </div>
-
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-blue-500">
   <h2 class="font-black text-lg">📦 Locked Ranges — WHS</h2>
   <p class="text-xs text-gray-500">These ranges are locked. Do NOT change them. Next free: <b id="nextBarcode">—</b></p>
   <div id="ranges" class="mt-2 text-sm"></div>
 </div>
-
 <div class="bg-white rounded-2xl p-4 mt-3 shadow">
   <h2 class="font-black text-lg">🔍 Stock by Title</h2>
   <div class="flex gap-2 mt-2">
@@ -37,9 +34,7 @@ setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.')
   </div>
   <div id="stockList" class="mt-2 space-y-2"></div>
 </div>
-
 <div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs">Reg 2026/934898/07 • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
-
 <script type="module">
 import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from 'firebase/firestore'; import { getAuth, onAuthStateChanged } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
@@ -54,8 +49,6 @@ onAuthStateChanged(auth, async (user)=>{
   if(String(token.claims.emis) !== _emis){ location.href='login.html?expired=1'; }
 });
 document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870')+' • ONLY Your School';
-
-// Locked ranges - WHS only, GSHS shows its own counter
 const RANGES_WHS=[
   ["Earlier Batches (Accounting / EMS / Matric)",1529,1,1529],
   ["Afrikaans Sonder Grense Gr 8 - Batch 1",271,1530,1800],
@@ -85,21 +78,18 @@ if(_prefix==='WHS'){
 } else {
   document.getElementById('ranges').innerHTML = `<p>GSHS starts at GSHS000001. Next free is shown above. No WHS locked ranges apply.</p>`;
 }
-
 let books=[];
 onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); window.render(); });
 onSnapshot(doc(fdb,'counters', _emis), s=>{
   const cur = s.exists() ? s.data().value : LAST_LOCKED;
   document.getElementById('nextBarcode').textContent = fmt(cur+1);
 });
-
 window.render=function(){
   let avail=books.filter(b=>String(b.status||'').toUpperCase()==='AVAILABLE').length;
   let out=books.length-avail;
   document.getElementById('tBooks').textContent=books.length;
   document.getElementById('tAvail').textContent=avail;
   document.getElementById('tOut').textContent=out;
-  // Group by Title + Grade + Subject
   let q=(document.getElementById('search').value||'').toLowerCase();
   let fg=document.getElementById('filterGrade').value;
   let groups={};
@@ -122,7 +112,6 @@ window.render=function(){
     return `<div class="border rounded-xl p-3"><div class="flex justify-between gap-2 flex-wrap"><b>${g.title}</b><span class="text-xs font-black">Gr ${g.grade} • ${g.subject}</span></div><div class="flex gap-3 text-sm mt-1 flex-wrap"><span>Total: <b>${g.total}</b></span><span class="text-green-700">On Shelf: <b>${g.avail}</b></span><span class="text-orange-600">Out: <b>${g.issued}</b></span><span class="text-red-600">Lost/Damaged: <b>${g.lost}</b></span><span>On Shelf %: <b>${pct}%</b></span></div><div class="h-2 bg-gray-200 rounded-full mt-2 overflow-hidden"><div class="h-full bg-green-600" style="width:${pct}%"></div></div><p class="text-[11px] text-gray-500 mt-1 font-mono">${g.barcodes.slice(0,5).join(', ')}${g.barcodes.length>5?' • ... +'+(g.barcodes.length-5)+' more':''}</p></div>`;
   }).join('') || '<p class="text-gray-400">No stock yet. Add books in Librarian page.</p>';
 };
-
 window.exportCSV=function(){
   let csv="Title,Grade,Subject,Total,On Shelf,Out,Lost/Damaged\n";
   let groups={};
