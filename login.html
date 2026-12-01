@@ -6,7 +6,11 @@
 <body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
 <div class="max-w-md w-full">
 <div class="bg-black text-white rounded-2xl p-6 shadow text-center">
-  <p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p>
+  <a href="https://www.xintimani.co.za" target="_blank">
+    <img src="logo.png" alt="Xintimani Group" class="w-20 h-20 mx-auto rounded-2xl bg-white object-contain p-2" onerror="this.parentElement.innerHTML='<p class=\'text-yellow-400 font-black text-2xl\'>XINTIMANI</p>'">
+  </a>
+  <p class="text-[10px] font-black tracking-widest text-yellow-400 mt-2">XINTIMANI GROUP • REG 2026/934898/07</p>
+  <a href="https://www.xintimani.co.za" target="_blank" class="text-yellow-400 underline font-black text-sm">www.xintimani.co.za</a>
   <h1 class="font-black text-3xl mt-1">📚 Makhanani LTSM</h1>
   <p class="text-xs text-gray-300">We TRACK textbooks — We do NOT supply textbooks.</p>
   <p class="text-xs text-gray-300 mt-1">Wordsworth High 700310854 • George Sonto High 911360870</p>
@@ -14,7 +18,6 @@
 <div class="bg-white rounded-2xl p-6 shadow mt-3">
   <h2 class="font-black text-xl">🔐 Login</h2>
   <p class="text-xs text-gray-500">Use Email + Password given by SUPER_ADMIN. Not PIN anymore.</p>
-
   <div class="mt-4 space-y-2">
     <label class="text-xs font-bold">Email</label>
     <input id="email" type="email" placeholder="e.g. librarian@wordsworth.co.za" class="border-2 rounded-lg px-3 py-2 w-full">
@@ -23,42 +26,24 @@
     <button onclick="login()" class="bg-yellow-400 text-black w-full py-2 rounded-lg font-black">🔐 LOGIN</button>
     <button onclick="resetPass()" class="bg-gray-200 text-black w-full py-2 rounded-lg font-black">📧 Forgot Password? Email Me Reset Link</button>
   </div>
-
   <p id="msg" class="text-sm font-bold mt-3"></p>
   <p id="expiredMsg" class="text-sm font-bold mt-1 text-orange-600"></p>
-
   <div class="bg-gray-50 rounded-xl p-3 mt-4 text-xs">
     <p class="font-black">First time? SUPER_ADMIN must create you first:</p>
     <p>1. Firebase > Authentication > Add User</p>
     <p>2. Admin page > Set EMIS + Role</p>
     <p>3. Then login here</p>
   </div>
-
-  <p class="text-[11px] text-gray-400 mt-4 text-center">Reg 2026/934898/07 • 078 023 3263 • Xintimani Group</p>
+  <p class="text-[11px] text-gray-400 mt-4 text-center"><a href="https://www.xintimani.co.za" target="_blank" class="underline">www.xintimani.co.za</a> • Reg 2026/934898/07 • 078 023 3263 • Xintimani Group</p>
 </div></div>
-
 <script type="module">
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
-
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg);
-const auth=getAuth(app);
-
-// If session expired, show message
+const app=initializeApp(cfg); const auth=getAuth(app);
 const params = new URLSearchParams(location.search);
-if(params.get('expired')==='1'){
-  document.getElementById('expiredMsg').textContent = '⏰ Session expired after 8 hours. Please login again.';
-}
-
-// Auto-redirect if already logged in with valid session
-try{
-  let s=JSON.parse(localStorage.getItem('makhanani_session')||'null');
-  if(s && (Date.now()-new Date(s.loginAt).getTime() < 8*60*60*1000)){
-    location.href='index.html';
-  }
-}catch(e){}
-
+if(params.get('expired')==='1'){ document.getElementById('expiredMsg').textContent = '⏰ Session expired after 8 hours. Please login again.'; }
+try{ let s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); if(s && (Date.now()-new Date(s.loginAt).getTime() < 8*60*60*1000)){ location.href='index.html'; } }catch(e){}
 window.login = async ()=>{
   const msg=document.getElementById('msg');
   const email=document.getElementById('email').value.trim();
@@ -67,27 +52,14 @@ window.login = async ()=>{
   msg.textContent='Logging in...'; msg.style.color='black';
   try{
     const cred = await signInWithEmailAndPassword(auth, email, password);
-    const token = await cred.user.getIdTokenResult(true); // force fresh claims
+    const token = await cred.user.getIdTokenResult(true);
     const claims = token.claims;
     const emis = String(claims.emis || '');
     const role = String(claims.role || '');
-
-    if(!emis || !role){
-      msg.textContent='❌ Account has NO school / role yet. Ask SUPER_ADMIN to set EMIS + Role in Admin page, then logout + login again.';
-      msg.style.color='red';
-      return;
-    }
-    // Friendly name from email
+    if(!emis || !role){ msg.textContent='❌ Account has NO school / role yet. Ask SUPER_ADMIN to set EMIS + Role in Admin page, then logout + login again.'; msg.style.color='red'; return; }
     const name = email.split('@')[0].replace(/[._-]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-
-    const session = {
-      emis, role, email,
-      name: name || email,
-      loginAt: new Date().toISOString()
-    };
-    localStorage.setItem('makhanani_session', JSON.stringify(session));
-    msg.textContent='✅ Welcome '+name+' — '+role+' • '+(emis==='700310854'?'WHS':'GSHS');
-    msg.style.color='green';
+    localStorage.setItem('makhanani_session', JSON.stringify({emis, role, email, name: name || email, loginAt: new Date().toISOString()}));
+    msg.textContent='✅ Welcome '+name+' — '+role+' • '+(emis==='700310854'?'WHS':'GSHS'); msg.style.color='green';
     setTimeout(()=>{ location.href='index.html'; }, 500);
   }catch(e){
     let friendly = e.message;
@@ -96,23 +68,13 @@ window.login = async ()=>{
     if(e.code==='auth/wrong-password') friendly='❌ Wrong password. Use Forgot Password below.';
     if(e.code==='auth/too-many-requests') friendly='❌ Too many tries. Wait 5 mins, then try again. Or delete + re-create user.';
     if(e.code==='auth/network-request-failed') friendly='❌ No internet. Check data / WiFi.';
-    if(e.code==='auth/user-disabled') friendly='❌ This account is disabled. Ask SUPER_ADMIN.';
-    msg.textContent=friendly;
-    msg.style.color='red';
+    msg.textContent=friendly; msg.style.color='red';
   }
 };
-
 window.resetPass = async ()=>{
   const msg=document.getElementById('msg');
   const email=document.getElementById('email').value.trim();
   if(!email){ msg.textContent='❌ Type your email first, then click Forgot Password'; msg.style.color='red'; return; }
-  try{
-    await sendPasswordResetEmail(auth, email);
-    msg.textContent='✅ Reset email sent to '+email+' — check inbox / spam';
-    msg.style.color='green';
-  }catch(e){
-    msg.textContent='❌ '+e.message;
-    msg.style.color='red';
-  }
+  try{ await sendPasswordResetEmail(auth, email); msg.textContent='✅ Reset email sent to '+email+' — check inbox / spam'; msg.style.color='green'; }catch(e){ msg.textContent='❌ '+e.message; msg.style.color='red'; }
 };
 </script></body></html>
