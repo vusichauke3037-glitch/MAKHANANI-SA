@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>📦 Stock — Makhanani LTSM — Xintimani 2026/934898/07</title>
+<title>📦 Stock — Makhanani LTSM</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
 <body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
@@ -13,117 +13,37 @@ window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Da
 async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
 setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
 </script>
-<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📦 Stock — By Title</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="librarian.html" class="bg-green-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📚 LIBRARIAN</a><a href="scanner.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a></div></div>
-<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
-  <div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL TITLES</p><p id="tTitles" class="font-black text-3xl">—</p></div>
-  <div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL BOOKS</p><p id="tBooks" class="font-black text-3xl">—</p></div>
-  <div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ON SHELF</p><p id="tAvail" class="font-black text-3xl text-green-600">—</p></div>
-  <div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">OUT / LOST</p><p id="tOut" class="font-black text-3xl text-orange-600">—</p></div>
-</div>
-<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-blue-500">
-  <h2 class="font-black text-lg">📦 Locked Ranges — WHS</h2>
-  <p class="text-xs text-gray-500">These ranges are locked. Do NOT change them. Next free: <b id="nextBarcode">—</b></p>
-  <div id="ranges" class="mt-2 text-sm"></div>
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-3 sticky top-0 z-50">
+  <a href="https://www.xintimani.co.za" target="_blank"><img src="logo.png" class="w-12 h-12 rounded-xl bg-white object-contain p-1" onerror="this.style.display='none'"></a>
+  <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • <a href="https://www.xintimani.co.za" target="_blank" class="underline">www.xintimani.co.za</a></p><h1 class="font-black text-xl">📦 Stock — By Title</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div>
+  <div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="librarian.html" class="bg-pink-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📚 LIBRARIAN</a><a href="scanner.html" class="bg-green-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a></div>
 </div>
 <div class="bg-white rounded-2xl p-4 mt-3 shadow">
-  <h2 class="font-black text-lg">🔍 Stock by Title</h2>
-  <div class="flex gap-2 mt-2">
-    <input id="search" placeholder="Search title / subject..." class="border-2 rounded-lg px-2 py-2 flex-1" oninput="window.render()">
-    <select id="filterGrade" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="window.render()"><option value="">All Grades</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
-    <button onclick="exportCSV()" class="bg-black text-white px-3 py-2 rounded-lg font-black">⬇️ CSV</button>
-  </div>
-  <div id="stockList" class="mt-2 space-y-2"></div>
+  <div class="flex gap-2 flex-wrap"><input id="search" placeholder="Search Title / Subject / Grade" oninput="render()" class="border-2 rounded-lg px-2 py-2 flex-1"><button onclick="exportCSV()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black">⬇️ EXPORT CSV</button><button onclick="window.print()" class="bg-black text-white px-4 py-2 rounded-lg font-black">🖨️ PRINT</button></div>
+  <p class="text-xs text-gray-500 mt-2">Locked WHS: WHS000001 - WHS004323 (4,323) • This page shows books in Firestore only. If you have old paper stock not yet captured, add it in Librarian.</p>
+  <div id="stockList" class="mt-3 space-y-2"></div>
 </div>
-<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs">Reg 2026/934898/07 • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center"><img src="logo.png" class="w-14 h-14 mx-auto rounded-xl bg-white object-contain p-1 mb-2" onerror="this.style.display='none'"><p class="text-xs font-black">XINTIMANI GROUP • Reg 2026/934898/07</p><p class="text-xs"><a href="https://www.xintimani.co.za" target="_blank" class="text-yellow-400 underline font-black">www.xintimani.co.za</a> • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from 'firebase/firestore'; import { getAuth, onAuthStateChanged } from 'firebase/auth';
-const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where } from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const app=initializeApp(cfg); const fdb=getFirestore(app);
 const _emis = String(window.MY_EMIS);
-const _prefix = _emis==='700310854' ? 'WHS' : 'GSHS';
-const LAST_LOCKED = _prefix==='WHS' ? 4323 : 1;
-function fmt(n){ return _prefix + String(n).padStart(6,'0'); }
-onAuthStateChanged(auth, async (user)=>{
-  if(!user){ location.href='login.html?expired=1'; return; }
-  const token = await user.getIdTokenResult();
-  if(String(token.claims.emis) !== _emis){ location.href='login.html?expired=1'; }
-});
-document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870')+' • ONLY Your School';
-const RANGES_WHS=[
-  ["Earlier Batches (Accounting / EMS / Matric)",1529,1,1529],
-  ["Afrikaans Sonder Grense Gr 8 - Batch 1",271,1530,1800],
-  ["Perfek (8)",245,1801,2045],
-  ["Afrikaans Sonder Grense Gr 8 - Batch 2",263,2046,2308],
-  ["Afrikaans Sonder Grense Gr 9 - Batch 1",170,2309,2478],
-  ["Afrikaans Sonder Grense Werkboek Gr 9",169,2479,2647],
-  ["Afrikaans Sonder Grense Gr 10",169,2648,2816],
-  ["INK (10)",171,2817,2987],
-  ["Vers en Ulam (10)",174,2988,3161],
-  ["Eco Study Guide 12",87,3162,3248],
-  ["Geog Grade 10",38,3249,3286],
-  ["History 10",36,3287,3322],
-  ["Social Science 9",174,3323,3496],
-  ["Geography 10",10,3497,3506],
-  ["Social Science 9 - Extra",13,3507,3519],
-  ["Romeo & Juliet 10 - Batch 1",156,3520,3675],
-  ["Romeo & Juliet 10 - Batch 2",37,3676,3712],
-  ["Anthology & Poetry",180,3713,3892],
-  ["Kuesa Kusa",30,3893,3922],
-  ["Creative Arts Grade 9",193,3923,4115],
-  ["Afrikaans Sonder Grense Gr 9 - Batch 2",6,4116,4121],
-  ["Eco Man Sciences",202,4122,4323],
-];
-if(_prefix==='WHS'){
-  document.getElementById('ranges').innerHTML = RANGES_WHS.map(r=>`<div class="flex justify-between border-b py-1"><span>${r[0]}</span><b class="font-mono">${fmt(r[2])} - ${fmt(r[3])} (${r[1]})</b></div>`).join('');
-} else {
-  document.getElementById('ranges').innerHTML = `<p>GSHS starts at GSHS000001. Next free is shown above. No WHS locked ranges apply.</p>`;
-}
+document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870');
 let books=[];
-onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); window.render(); });
-onSnapshot(doc(fdb,'counters', _emis), s=>{
-  const cur = s.exists() ? s.data().value : LAST_LOCKED;
-  document.getElementById('nextBarcode').textContent = fmt(cur+1);
-});
-window.render=function(){
-  let avail=books.filter(b=>String(b.status||'').toUpperCase()==='AVAILABLE').length;
-  let out=books.length-avail;
-  document.getElementById('tBooks').textContent=books.length;
-  document.getElementById('tAvail').textContent=avail;
-  document.getElementById('tOut').textContent=out;
-  let q=(document.getElementById('search').value||'').toLowerCase();
-  let fg=document.getElementById('filterGrade').value;
+onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+function render(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
   let groups={};
-  for(const b of books){
-    let key=(b.title||'Textbook')+' | Gr '+(b.grade||'')+' | '+(b.subject||'General');
-    if(!groups[key]) groups[key]={title:b.title||'Textbook',grade:b.grade||'',subject:b.subject||'General',total:0,avail:0,issued:0,lost:0,barcodes:[]};
-    groups[key].total++;
-    let st=String(b.status||'AVAILABLE').toUpperCase();
-    if(st==='AVAILABLE') groups[key].avail++;
-    else if(st==='ISSUED') groups[key].issued++;
-    else groups[key].lost++;
-    groups[key].barcodes.push(b.barcode);
-  }
-  let arr=Object.values(groups).sort((a,b)=>a.title.localeCompare(b.title));
-  if(fg) arr=arr.filter(g=>String(g.grade)===fg);
-  if(q) arr=arr.filter(g=>(g.title+' '+g.subject).toLowerCase().includes(q));
-  document.getElementById('tTitles').textContent=arr.length;
-  document.getElementById('stockList').innerHTML = arr.map(g=>{
-    let pct = g.total? Math.round(g.avail/g.total*100):0;
-    return `<div class="border rounded-xl p-3"><div class="flex justify-between gap-2 flex-wrap"><b>${g.title}</b><span class="text-xs font-black">Gr ${g.grade} • ${g.subject}</span></div><div class="flex gap-3 text-sm mt-1 flex-wrap"><span>Total: <b>${g.total}</b></span><span class="text-green-700">On Shelf: <b>${g.avail}</b></span><span class="text-orange-600">Out: <b>${g.issued}</b></span><span class="text-red-600">Lost/Damaged: <b>${g.lost}</b></span><span>On Shelf %: <b>${pct}%</b></span></div><div class="h-2 bg-gray-200 rounded-full mt-2 overflow-hidden"><div class="h-full bg-green-600" style="width:${pct}%"></div></div><p class="text-[11px] text-gray-500 mt-1 font-mono">${g.barcodes.slice(0,5).join(', ')}${g.barcodes.length>5?' • ... +'+(g.barcodes.length-5)+' more':''}</p></div>`;
-  }).join('') || '<p class="text-gray-400">No stock yet. Add books in Librarian page.</p>';
+  books.forEach(b=>{ let key=(b.title||'Unknown')+' | '+ (b.subject||'')+' | Gr '+(b.grade||''); if(!groups[key]) groups[key]={title:b.title,subject:b.subject,grade:b.grade,total:0,avail:0,issued:0,lost:0}; groups[key].total++; if(String(b.status).toUpperCase()==='AVAILABLE') groups[key].avail++; if(String(b.status).toUpperCase()==='ISSUED') groups[key].issued++; if(['LOST','DAMAGED'].includes(String(b.status).toUpperCase())) groups[key].lost++; });
+  let rows=Object.values(groups).filter(g=> !q || (g.title+' '+g.subject+' '+g.grade).toLowerCase().includes(q)).sort((a,b)=>a.title.localeCompare(b.title));
+  document.getElementById('stockList').innerHTML=rows.map(g=>`<div class="border rounded p-3 flex justify-between gap-2"><span><b>${g.title}</b> • ${g.subject} • Gr ${g.grade}</span><span class="text-sm text-right">Total: <b>${g.total}</b> • On Shelf: <b class="text-green-600">${g.avail}</b> • Out: <b class="text-orange-600">${g.issued}</b> • Lost: <b class="text-red-600">${g.lost}</b></span></div>`).join('')||'<p class="text-gray-400">No stock yet. Add books in Librarian.</p>';
+}
+window.exportCSV=()=>{
+  let csv='Title,Subject,Grade,Total,Available,Issued,Lost\n';
+  let groups={}; books.forEach(b=>{ let key=(b.title||'')+'|'+(b.subject||'')+'|'+(b.grade||''); if(!groups[key]) groups[key]={title:b.title,subject:b.subject,grade:b.grade,total:0,avail:0,issued:0,lost:0}; groups[key].total++; if(String(b.status).toUpperCase()==='AVAILABLE') groups[key].avail++; if(String(b.status).toUpperCase()==='ISSUED') groups[key].issued++; if(['LOST','DAMAGED'].includes(String(b.status).toUpperCase())) groups[key].lost++; });
+  Object.values(groups).forEach(g=>{ csv+=`"${g.title}","${g.subject}","${g.grade}",${g.total},${g.avail},${g.issued},${g.lost}\n`; });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='stock_'+_emis+'.csv'; a.click();
 };
-window.exportCSV=function(){
-  let csv="Title,Grade,Subject,Total,On Shelf,Out,Lost/Damaged\n";
-  let groups={};
-  for(const b of books){
-    let key=(b.title||'')+'|'+(b.grade||'')+'|'+(b.subject||'');
-    if(!groups[key]) groups[key]={title:b.title,grade:b.grade,subject:b.subject,total:0,avail:0,issued:0,lost:0};
-    groups[key].total++;
-    let st=String(b.status||'').toUpperCase();
-    if(st==='AVAILABLE') groups[key].avail++; else if(st==='ISSUED') groups[key].issued++; else groups[key].lost++;
-  }
-  for(const g of Object.values(groups)){ csv+=`"${g.title}","${g.grade}","${g.subject}",${g.total},${g.avail},${g.issued},${g.lost}\n`; }
-  let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='makhanani-stock-'+_prefix+'.csv'; a.click();
-};
-window.render();
+window.render=render;
 </script></body></html>
