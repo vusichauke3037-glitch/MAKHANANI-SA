@@ -9,12 +9,10 @@ let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null
 let _8H=8*60*60*1000;
 if(!_s || _s.role!=='SUPER_ADMIN' || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
 window.MY_EMIS=_s.emis;
-async function makLogout(){ localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
+async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
 </script>
-
 <div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • SUPER ADMIN ONLY</p><h1 class="font-black text-xl">👑 Admin — Users & Schools</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><button onclick="makLogout()" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-[11px]">LOGOUT</button></div></div>
 
-<!-- CREATE NEW USER -->
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-yellow-400">
   <h2 class="font-black text-lg">➕ Create New User</h2>
   <p class="text-xs text-gray-500">Creates Firebase Auth user + sets EMIS + Role in one click. User must logout/login again to get new claims.</p>
@@ -37,7 +35,6 @@ async function makLogout(){ localStorage.removeItem('makhanani_session'); locati
   <p id="createMsg" class="text-sm font-bold mt-2"></p>
 </div>
 
-<!-- SET EXISTING USER -->
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-blue-500">
   <h2 class="font-black text-lg">🔑 Set School + Role for Existing User</h2>
   <p class="text-xs text-gray-500">User must already exist in Firebase Auth. Get UID from Firebase Console > Authentication > click user > copy UID.</p>
@@ -59,7 +56,6 @@ async function makLogout(){ localStorage.removeItem('makhanani_session'); locati
   <p class="text-[11px] text-gray-500 mt-1">After setting: tell user to LOGOUT and LOGIN again. Claims only refresh on new login.</p>
 </div>
 
-<!-- COUNTERS FIX -->
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-green-500">
   <h2 class="font-black text-lg">🔢 Fix Counters (One-Time)</h2>
   <p class="text-xs text-gray-500">Creates the correct counters by EMIS for Option B. Do this once.</p>
@@ -72,7 +68,6 @@ async function makLogout(){ localStorage.removeItem('makhanani_session'); locati
   <p class="text-sm">WHS counter: <b id="liveWHS">—</b> • GSHS counter: <b id="liveGSHS">—</b> <button onclick="loadCounters()" class="bg-gray-600 text-white px-2 py-1 rounded font-black text-xs">REFRESH</button></p>
 </div>
 
-<!-- QUICK PRESETS -->
 <div class="bg-black text-white rounded-2xl p-4 mt-3">
   <h2 class="font-black">⚡ Quick Presets</h2>
   <div class="grid md:grid-cols-2 gap-2 mt-2">
@@ -97,7 +92,6 @@ const fdb=getFirestore(app);
 
 document.getElementById('who').textContent = _s.name+' • SUPER_ADMIN • '+_s.email+' • '+(_s.emis==='700310854'?'WHS':'GSHS');
 
-// Must be logged in with real email auth
 onAuthStateChanged(auth, async (user)=>{
   if(!user){ location.href='login.html?expired=1'; return; }
   const token = await user.getIdTokenResult();
