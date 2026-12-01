@@ -6,17 +6,17 @@
 <body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
 <script>
 let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-let _8H=8*60*60*1000; let _allowed=['LIBRARIAN','SUPER_ADMIN','PRINCIPAL','TEACHER'];
+let _8H=8*60*60*1000;
+let _allowed=['LIBRARIAN','SUPER_ADMIN','PRINCIPAL','TEACHER'];
 if(!_s || !_allowed.includes(_s.role) || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
 window.MY_EMIS=_s.emis;
-window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Date(_s.loginAt).getTime()); let hrs=Math.floor(left/3600000), mins=Math.floor((left%3600000)/60000); let bar=document.createElement('div'); bar.innerHTML=`<div style="background:#000;color:#fff;padding:6px 10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;flex-wrap:wrap;gap:4px;"><span>📚 ${_s.name} • ${_s.role} • ${_s.emis==='700310854'?'WHS':'GSHS'} • ⏰ ${hrs}h ${mins}m left</span><span><a href="change-pin.html" style="background:#FACC15;color:#000;padding:4px 8px;border-radius:8px;margin-right:4px;">🔑 CHANGE PASSWORD</a><button onclick="makLogout()" style="background:#DC2626;color:#fff;padding:4px 8px;border-radius:8px;">LOGOUT</button></span></div>`; document.body.prepend(bar); });
 async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
 setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
 </script>
 <div class="bg-black text-white rounded-2xl p-3 flex items-center gap-3 sticky top-0 z-50">
   <a href="https://www.xintimani.co.za" target="_blank"><img src="logo.png" class="w-12 h-12 rounded-xl bg-white object-contain p-1" onerror="this.style.display='none'"></a>
   <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • <a href="https://www.xintimani.co.za" target="_blank" class="underline">www.xintimani.co.za</a></p><h1 class="font-black text-xl">📚 Librarian — Add / Search Books</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div>
-  <div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="scanner.html" class="bg-green-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a><a href="stock.html" class="bg-blue-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📦 STOCK</a></div>
+  <div class="flex gap-1 flex-wrap"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="scanner.html" class="bg-green-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a><a href="stock.html" class="bg-blue-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📦 STOCK</a><a href="fix-accounting.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">🔧 FIX ACCOUNTING</a></div>
 </div>
 <div class="grid md:grid-cols-2 gap-2 mt-3">
   <div class="bg-white rounded-2xl p-4 shadow">
@@ -43,7 +43,7 @@ setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.')
 </div>
 <div class="bg-black text-white rounded-2xl p-4 mt-3 text-center"><img src="logo.png" class="w-14 h-14 mx-auto rounded-xl bg-white object-contain p-1 mb-2" onerror="this.style.display='none'"><p class="text-xs font-black">XINTIMANI GROUP • Reg 2026/934898/07</p><p class="text-xs"><a href="https://www.xintimani.co.za" target="_blank" class="text-yellow-400 underline font-black">www.xintimani.co.za</a> • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where, doc, getDoc, setDoc, updateDoc, runTransaction } from 'firebase/firestore'; import { getAuth } from 'firebase/auth';
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where, doc, setDoc, updateDoc, runTransaction } from 'firebase/firestore';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
 const app=initializeApp(cfg); const fdb=getFirestore(app);
 const _emis = String(window.MY_EMIS);
