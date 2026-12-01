@@ -1,76 +1,99 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>📚 Librarian — Makhanani LTSM — Xintimani 2026/934898/07</title>
+<title>📚 Librarian — Makhanani LTSM</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
 <body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
 <script>
 let _s=null; try{ _s=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){}
-let _8H=8*60*60*1000; let _allowed=['LIBRARIAN','SUPER_ADMIN','PRINCIPAL'];
+let _8H=8*60*60*1000; let _allowed=['LIBRARIAN','SUPER_ADMIN','PRINCIPAL','TEACHER'];
 if(!_s || !_allowed.includes(_s.role) || (Date.now()-new Date(_s.loginAt).getTime()>_8H)){ localStorage.removeItem('makhanani_session'); location.href='login.html?expired=1'; }
-window.MY_EMIS=_s.emis; window.MY_EMAIL=_s.email;
-window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Date(_s.loginAt).getTime()); let hrs=Math.floor(left/3600000), mins=Math.floor((left%3600000)/60000); let bar=document.createElement('div'); bar.innerHTML=`<div style="background:#000;color:#fff;padding:6px 10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;flex-wrap:wrap;gap:4px;"><span>📚 ${_s.name} • ${_s.role} • ${_s.email||''} • ${_s.emis==='700310854'?'WHS':'GSHS'} • ⏰ ${hrs}h ${mins}m left</span><span><a href="change-pin.html" style="background:#FACC15;color:#000;padding:4px 8px;border-radius:8px;margin-right:4px;">🔑 CHANGE PASSWORD</a><button onclick="makLogout()" style="background:#DC2626;color:#fff;padding:4px 8px;border-radius:8px;">LOGOUT</button></span></div>`; document.body.prepend(bar); });
+window.MY_EMIS=_s.emis;
+window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Date(_s.loginAt).getTime()); let hrs=Math.floor(left/3600000), mins=Math.floor((left%3600000)/60000); let bar=document.createElement('div'); bar.innerHTML=`<div style="background:#000;color:#fff;padding:6px 10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;flex-wrap:wrap;gap:4px;"><span>📚 ${_s.name} • ${_s.role} • ${_s.emis==='700310854'?'WHS':'GSHS'} • ⏰ ${hrs}h ${mins}m left</span><span><a href="change-pin.html" style="background:#FACC15;color:#000;padding:4px 8px;border-radius:8px;margin-right:4px;">🔑 CHANGE PASSWORD</a><button onclick="makLogout()" style="background:#DC2626;color:#fff;padding:4px 8px;border-radius:8px;">LOGOUT</button></span></div>`; document.body.prepend(bar); });
 async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
 setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
 </script>
-<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📚 Librarian Portal</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="stock.html" class="bg-blue-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📦 STOCK</a><a href="scanner.html" class="bg-green-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a></div></div>
-<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3"><div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL BOOKS</p><p id="tBooks" class="font-black text-3xl">—</p></div><div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ON SHELF</p><p id="tAvail" class="font-black text-3xl text-green-600">—</p></div><div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">OUT</p><p id="tIssued" class="font-black text-3xl text-orange-600">—</p></div><div class="bg-red-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">LOST / DAMAGED</p><p id="tLost" class="font-black text-3xl text-red-600">—</p></div></div>
-<div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-pink-500"><h2 class="font-black text-lg">📦 Add Book — Auto Barcode</h2><div class="grid md:grid-cols-4 gap-2 mt-2"><input id="bTitle" placeholder="Title — e.g. Maths Gr 10" class="border-2 rounded-lg px-2 py-2"><input id="bSubject" placeholder="Subject — e.g. Mathematics" class="border-2 rounded-lg px-2 py-2"><select id="bGrade" class="border-2 rounded-lg px-2 py-2 font-bold"><option>8</option><option>9</option><option selected>10</option><option>11</option><option>12</option></select><button onclick="addBook()" class="bg-pink-600 text-white px-4 py-2 rounded-lg font-black">➕ ADD BOOK</button></div><p id="addMsg" class="text-sm font-bold mt-2"></p><p class="text-xs text-gray-500">Next barcode: <span id="nextBarcode" class="font-black">—</span> • Locked WHS: WHS000001 - WHS004323 (4,323 books)</p></div>
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black text-lg">🔍 Search / Scan Book</h2><div class="flex gap-2 mt-2"><input id="search" placeholder="Scan or type barcode / title..." class="border-2 rounded-lg px-2 py-2 flex-1 uppercase" oninput="window.render()"><select id="filter" class="border-2 rounded-lg px-2 py-2 font-bold" onchange="window.render()"><option value="ALL">All</option><option value="AVAILABLE">On Shelf</option><option value="ISSUED">Out</option><option value="LOST">Lost</option><option value="DAMAGED">Damaged</option></select></div><div id="bookList" class="mt-2 space-y-1 text-sm max-h-96 overflow-auto"></div></div>
-<div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs">Reg 2026/934898/07 • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-3 sticky top-0 z-50">
+  <a href="https://www.xintimani.co.za" target="_blank"><img src="logo.png" class="w-12 h-12 rounded-xl bg-white object-contain p-1" onerror="this.style.display='none'"></a>
+  <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • <a href="https://www.xintimani.co.za" target="_blank" class="underline">www.xintimani.co.za</a></p><h1 class="font-black text-xl">📚 Librarian — Add / Search Books</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div>
+  <div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="scanner.html" class="bg-green-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a><a href="stock.html" class="bg-blue-400 text-black px-2 py-1 rounded-lg font-black text-[11px]">📦 STOCK</a></div>
+</div>
+<div class="grid md:grid-cols-2 gap-2 mt-3">
+  <div class="bg-white rounded-2xl p-4 shadow">
+    <h2 class="font-black text-lg">➕ Add New Book</h2>
+    <p class="text-xs text-gray-500">Next barcode: <b id="nextBarcode">—</b> • Auto-assigned, cannot be edited.</p>
+    <div class="space-y-2 mt-2">
+      <input id="title" placeholder="Title — e.g. Platinum English" class="border-2 rounded-lg px-2 py-2 w-full">
+      <div class="grid grid-cols-2 gap-2">
+        <input id="subject" placeholder="Subject — English" class="border-2 rounded-lg px-2 py-2 w-full">
+        <input id="grade" placeholder="Grade — 10" class="border-2 rounded-lg px-2 py-2 w-full">
+      </div>
+      <input id="author" placeholder="Author / Publisher (optional)" class="border-2 rounded-lg px-2 py-2 w-full">
+      <input id="qty" type="number" value="1" min="1" max="100" placeholder="Qty" class="border-2 rounded-lg px-2 py-2 w-full">
+    </div>
+    <button onclick="addBooks()" class="bg-pink-600 text-white w-full py-2 rounded-lg font-black mt-2">➕ ADD BOOK(S)</button>
+    <p id="addMsg" class="text-sm font-bold mt-2"></p>
+  </div>
+  <div class="bg-white rounded-2xl p-4 shadow">
+    <h2 class="font-black text-lg">🔍 Search Books</h2>
+    <div class="flex gap-2 mt-2"><input id="search" placeholder="Barcode / Title / Learner" oninput="render()" class="border-2 rounded-lg px-2 py-2 flex-1"><select id="filterStatus" onchange="render()" class="border-2 rounded-lg px-2 py-2"><option value="">ALL</option><option value="AVAILABLE">AVAILABLE</option><option value="ISSUED">ISSUED</option><option value="LOST">LOST</option><option value="DAMAGED">DAMAGED</option></select></div>
+    <p class="text-xs text-gray-500 mt-1">Showing <b id="count">0</b> books in your school only.</p>
+    <div id="list" class="mt-2 space-y-2 max-h-[500px] overflow-auto"></div>
+  </div>
+</div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center"><img src="logo.png" class="w-14 h-14 mx-auto rounded-xl bg-white object-contain p-1 mb-2" onerror="this.style.display='none'"><p class="text-xs font-black">XINTIMANI GROUP • Reg 2026/934898/07</p><p class="text-xs"><a href="https://www.xintimani.co.za" target="_blank" class="text-yellow-400 underline font-black">www.xintimani.co.za</a> • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
 <script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore'; import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where, doc, getDoc, setDoc, updateDoc, runTransaction } from 'firebase/firestore'; import { getAuth } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app);
+const app=initializeApp(cfg); const fdb=getFirestore(app);
 const _emis = String(window.MY_EMIS);
 const _prefix = _emis==='700310854' ? 'WHS' : 'GSHS';
 const LAST_LOCKED = _prefix==='WHS' ? 4323 : 1;
 function fmt(n){ return _prefix + String(n).padStart(6,'0'); }
-onAuthStateChanged(auth, async (user)=>{
-  if(!user){ location.href='login.html?expired=1'; return; }
-  const token = await user.getIdTokenResult();
-  if(String(token.claims.emis) !== _emis){ location.href='login.html?expired=1'; }
-});
-let books=[], counters={};
-onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); window.render(); });
-onSnapshot(doc(fdb,'counters', _emis), s=>{
-  if(s.exists()) counters[_emis]=s.data().value;
-  const cur = counters[_emis] ?? LAST_LOCKED;
-  document.getElementById('nextBarcode').textContent = fmt(cur+1);
-});
-document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_s.email||'')+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870')+' • ONLY Your School';
-window.addBook=async()=>{
-  let title=document.getElementById('bTitle').value.trim()||'Textbook';
-  let subject=document.getElementById('bSubject').value.trim()||'General';
-  let grade=document.getElementById('bGrade').value;
-  let ref=doc(fdb,'counters', _emis);
-  let snap=await getDoc(ref);
-  let cur=snap.exists()?snap.data().value:LAST_LOCKED;
-  let next=cur+1;
-  await setDoc(ref, {value:next});
-  let barcode=fmt(next);
-  await addDoc(collection(fdb,'books'), {emis:_emis, barcode, title, subject, grade, status:'AVAILABLE', createdAt:new Date().toISOString(), createdBy:_s.name});
-  document.getElementById('addMsg').textContent='✅ Book added: '+barcode+' — '+title;
-  document.getElementById('bTitle').value=''; document.getElementById('bSubject').value='';
+document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870');
+let books=[];
+onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(doc(fdb,'counters', _emis), s=>{ const cur = s.exists() ? s.data().value : LAST_LOCKED; document.getElementById('nextBarcode').textContent = fmt(cur+1); });
+window.addBooks = async ()=>{
+  const title=document.getElementById('title').value.trim();
+  const subject=document.getElementById('subject').value.trim();
+  const grade=document.getElementById('grade').value.trim();
+  const author=document.getElementById('author').value.trim();
+  const qty=parseInt(document.getElementById('qty').value)||1;
+  const msg=document.getElementById('addMsg');
+  if(!title||!subject||!grade){ msg.textContent='❌ Fill Title + Subject + Grade'; msg.style.color='red'; return; }
+  msg.textContent='Adding...'; msg.style.color='black';
+  try{
+    let created=[];
+    for(let i=0;i<qty;i++){
+      let barcode='';
+      await runTransaction(fdb, async (tx)=>{
+        const cref=doc(fdb,'counters', _emis);
+        const csnap=await tx.get(cref);
+        let cur = csnap.exists() ? csnap.data().value : LAST_LOCKED;
+        let next = cur+1;
+        barcode = fmt(next);
+        tx.set(cref, {value: next});
+      });
+      const id = _emis+'_'+barcode;
+      await setDoc(doc(fdb,'books', id), {emis:_emis, barcode, title, subject, grade, author, status:'AVAILABLE', createdAt:new Date().toISOString(), createdBy:_s.name});
+      created.push(barcode);
+    }
+    msg.textContent='✅ Added: '+created.join(', '); msg.style.color='green';
+    document.getElementById('title').value=''; document.getElementById('subject').value=''; document.getElementById('grade').value='';
+  }catch(e){ msg.textContent='❌ '+e.message; msg.style.color='red'; }
 };
-window.deleteBook=async(id, code)=>{ if(!confirm('Delete book '+code+'?')) return; await deleteDoc(doc(fdb,'books', id)); };
-window.markLost=async(id, code)=>{ if(!confirm('Mark '+code+' as LOST (R250 fee)?')) return; await updateDoc(doc(fdb,'books', id), {status:'LOST', feeDue:250, feeStatus:'UNPAID'}); };
-window.markDamaged=async(id, code)=>{ if(!confirm('Mark '+code+' as DAMAGED?')) return; await updateDoc(doc(fdb,'books', id), {status:'DAMAGED'}); };
-window.render=function(){
-  let list=books;
-  let avail=list.filter(b=>String(b.status||'').toUpperCase()==='AVAILABLE').length;
-  let issued=list.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').length;
-  let lost=list.filter(b=>['LOST','DAMAGED'].includes(String(b.status||'').toUpperCase())).length;
-  document.getElementById('tBooks').textContent=list.length;
-  document.getElementById('tAvail').textContent=avail;
-  document.getElementById('tIssued').textContent=issued;
-  document.getElementById('tLost').textContent=lost;
-  let q=(document.getElementById('search')?.value||'').toLowerCase();
-  let f=document.getElementById('filter')?.value||'ALL';
-  let filtered=list;
-  if(f!=='ALL') filtered=filtered.filter(b=>String(b.status||'').toUpperCase()===f);
-  if(q) filtered=filtered.filter(b=>String(b.barcode||'').toLowerCase().includes(q)||String(b.title||'').toLowerCase().includes(q)||String(b.issuedTo||'').toLowerCase().includes(q));
-  document.getElementById('bookList').innerHTML=filtered.slice(0,200).map(b=>`<div class="border rounded p-2 flex justify-between gap-2"><span><b>${b.barcode}</b> — ${b.title} • ${b.subject} • Gr ${b.grade} • <b>${b.status||'AVAILABLE'}</b> ${b.issuedTo?'• To: '+b.issuedTo+' ('+b.issuedToName+')':''}</span><span class="flex gap-1"><button onclick="markDamaged('${b.id}','${b.barcode}')" class="bg-orange-500 text-white px-2 py-1 rounded font-black text-xs">DAMAGED</button><button onclick="markLost('${b.id}','${b.barcode}')" class="bg-red-600 text-white px-2 py-1 rounded font-black text-xs">LOST</button><button onclick="deleteBook('${b.id}','${b.barcode}')" class="bg-gray-600 text-white px-2 py-1 rounded font-black text-xs">🗑️</button></span></div>`).join('')||'<p class="text-gray-400">No books</p>';
+window.render = ()=>{
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const f=document.getElementById('filterStatus').value;
+  let filtered=books.filter(b=>{
+    if(f && String(b.status).toUpperCase()!==f) return false;
+    if(!q) return true;
+    return (b.barcode+' '+b.title+' '+b.subject+' '+b.grade+' '+(b.issuedToName||'')+' '+(b.issuedTo||'')).toLowerCase().includes(q);
+  }).sort((a,b)=>a.barcode.localeCompare(b.barcode));
+  document.getElementById('count').textContent=filtered.length;
+  document.getElementById('list').innerHTML=filtered.slice(0,100).map(b=>`<div class="border rounded p-2 flex justify-between gap-2"><span><b>${b.barcode}</b> — ${b.title} • ${b.subject} • Gr ${b.grade}<br><span class="text-xs">${b.status} ${b.issuedToName? '→ '+b.issuedToName+' ('+b.issuedTo+')':''} ${b.feeDue? '• Fee R'+b.feeDue+' '+b.feeStatus:''}</span></span><span class="flex flex-col gap-1">${b.status==='LOST'||b.status==='DAMAGED'?'':`<button onclick="markLost('${b.id}','${b.barcode}')" class="bg-red-600 text-white px-2 py-1 rounded font-black text-xs">LOST</button>`}<button onclick="markDamaged('${b.id}','${b.barcode}')" class="bg-orange-500 text-white px-2 py-1 rounded font-black text-xs">DAMAGED</button></span></div>`).join('')||'<p class="text-gray-400">No books found</p>';
 };
-window.render();
+window.markLost = async (id, code)=>{ if(!confirm('Mark '+code+' as LOST (R250)?')) return; await updateDoc(doc(fdb,'books',id), {status:'LOST', lostAt:new Date().toISOString(), feeDue:250, feeStatus:'UNPAID'}); };
+window.markDamaged = async (id, code)=>{ if(!confirm('Mark '+code+' as DAMAGED?')) return; await updateDoc(doc(fdb,'books',id), {status:'DAMAGED', lostAt:new Date().toISOString()}); };
 </script></body></html>
