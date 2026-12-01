@@ -13,21 +13,16 @@ window.addEventListener('DOMContentLoaded',()=>{ let left=_8H-(Date.now()-new Da
 async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
 setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.'); makLogout(); }, _8H-(Date.now()-new Date(_s.loginAt).getTime()));
 </script>
-
 <div class="bg-black text-white rounded-2xl p-4 flex items-center gap-3 sticky top-0 z-50">
   <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-2xl">🏠 Makhanani LTSM</h1><p class="text-[12px] text-gray-300" id="who">Loading...</p></div>
   <div class="text-right hidden md:block"><p class="text-[11px] text-gray-300">Next Barcode</p><p id="nextBarcodeTop" class="font-black text-yellow-400">—</p></div>
 </div>
-
-<!-- STATS -->
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
   <div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">TOTAL BOOKS</p><p id="tBooks" class="font-black text-3xl">—</p></div>
   <div class="bg-green-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">ON SHELF</p><p id="tAvail" class="font-black text-3xl text-green-600">—</p></div>
   <div class="bg-orange-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">OUT</p><p id="tIssued" class="font-black text-3xl text-orange-600">—</p></div>
   <div class="bg-red-50 rounded-xl p-3 text-center shadow"><p class="text-[11px] font-bold">LOST / DAMAGED</p><p id="tLost" class="font-black text-3xl text-red-600">—</p><p id="tFees" class="text-[11px] font-bold text-red-600"></p></div>
 </div>
-
-<!-- QUICK ACTIONS -->
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
   <a href="scanner.html" class="bg-green-600 text-white rounded-2xl p-4 text-center shadow"><p class="text-3xl">📷</p><p class="font-black">SCANNER</p><p class="text-[11px]">Issue / Return</p></a>
   <a href="librarian.html" class="bg-pink-600 text-white rounded-2xl p-4 text-center shadow"><p class="text-3xl">📚</p><p class="font-black">LIBRARIAN</p><p class="text-[11px]">Add / Search Books</p></a>
@@ -35,8 +30,6 @@ setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.')
   <a href="admin.html" id="adminCard" class="bg-yellow-400 text-black rounded-2xl p-4 text-center shadow hidden"><p class="text-3xl">👑</p><p class="font-black">ADMIN</p><p class="text-[11px]">Users & Counters</p></a>
   <a href="change-pin.html" class="bg-gray-800 text-white rounded-2xl p-4 text-center shadow"><p class="text-3xl">🔑</p><p class="font-black">PASSWORD</p><p class="text-[11px]">Change Password</p></a>
 </div>
-
-<!-- TODAY / FEES -->
 <div class="grid md:grid-cols-2 gap-2 mt-3">
   <div class="bg-white rounded-2xl p-4 shadow">
     <h2 class="font-black text-lg">📊 Today — Your School</h2>
@@ -54,15 +47,11 @@ setTimeout(()=>{ alert('⏰ Session expired after 8 hours. Please login again.')
     <p class="text-xs text-gray-500 mt-2">Tip: Use Scanner for camera scan. This is for fast typing.</p>
   </div>
 </div>
-
-<!-- RECENT ACTIVITY -->
 <div class="bg-white rounded-2xl p-4 mt-3 shadow">
   <h2 class="font-black text-lg">🕒 Recent Activity — Last 10</h2>
   <div id="recent" class="mt-2 text-sm space-y-1"></div>
 </div>
-
 <div class="bg-black text-white rounded-2xl p-4 mt-3"><p class="text-xs">Reg 2026/934898/07 • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.<br>Xintimani Group • Makhanani LTSM • Wordsworth High 700310854 • George Sonto High 911360870</p></div></div>
-
 <script type="module">
 import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from 'firebase/firestore'; import { getAuth, onAuthStateChanged } from 'firebase/auth';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
@@ -78,24 +67,15 @@ onAuthStateChanged(auth, async (user)=>{
 });
 document.getElementById('who').textContent=_s.name+' • '+_s.role+' • '+(_s.email||'')+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870')+' • ONLY Your School';
 if(_s.role==='SUPER_ADMIN') document.getElementById('adminCard').classList.remove('hidden');
-
 let books=[];
-onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{
-  books=s.docs.map(d=>({id:d.id,...d.data()}));
-  render();
-});
+onSnapshot(query(collection(fdb,'books'), where('emis','==', _emis)), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
 onSnapshot(doc(fdb,'counters', _emis), s=>{
   const cur = s.exists() ? s.data().value : LAST_LOCKED;
   const next = fmt(cur+1);
   document.getElementById('nextBarcode').textContent = next;
   document.getElementById('nextBarcodeTop').textContent = next;
 });
-
-function isToday(iso){
-  if(!iso) return false;
-  const d=new Date(iso); const now=new Date();
-  return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
-}
+function isToday(iso){ if(!iso) return false; const d=new Date(iso); const now=new Date(); return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate(); }
 function render(){
   let avail=books.filter(b=>String(b.status||'').toUpperCase()==='AVAILABLE').length;
   let issued=books.filter(b=>String(b.status||'').toUpperCase()==='ISSUED').length;
@@ -112,7 +92,6 @@ function render(){
   document.getElementById('todayIssued').textContent=books.filter(b=>isToday(b.issuedAt)).length;
   document.getElementById('todayReturned').textContent=books.filter(b=>isToday(b.returnedAt)).length;
   document.getElementById('todayLost').textContent=books.filter(b=>isToday(b.lostAt)).length;
-  // Recent: sort by latest activity date
   let sorted=[...books].sort((a,b)=>{
     let da=new Date(a.returnedAt||a.issuedAt||a.lostAt||a.createdAt||0);
     let db=new Date(b.returnedAt||b.issuedAt||b.lostAt||b.createdAt||0);
