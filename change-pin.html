@@ -58,7 +58,7 @@ window.changePass = async ()=>{
       location.href='login.html';
     }, 1500);
   }catch(e){
-    msg.textContent='❌ '+(e.code==='auth/wrong-password' ? 'Current password is wrong' : e.message);
+    msg.textContent='❌ '+(e.code==='auth/wrong-password' || e.code==='auth/invalid-credential' ? 'Current password is wrong' : e.message);
     msg.style.color='red';
   }
 };
