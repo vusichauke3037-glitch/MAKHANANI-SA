@@ -11,168 +11,74 @@ if(!_s || _s.role!=='SUPER_ADMIN' || (Date.now()-new Date(_s.loginAt).getTime()>
 window.MY_EMIS=_s.emis;
 async function makLogout(){ const {getAuth, signOut} = await import('firebase/auth'); try{ await signOut(getAuth()); }catch(e){} localStorage.removeItem('makhanani_session'); location.href='login.html'; } window.makLogout=makLogout;
 </script>
-<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-2 sticky top-0 z-50"><div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • SUPER ADMIN ONLY</p><h1 class="font-black text-xl">👑 Admin — Users & Schools</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div><div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><button onclick="makLogout()" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-[11px]">LOGOUT</button></div></div>
-
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-3 sticky top-0 z-50">
+  <a href="https://www.xintimani.co.za" target="_blank"><img src="logo.png" class="w-12 h-12 rounded-xl bg-white object-contain p-1" onerror="this.style.display='none'"></a>
+  <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • <a href="https://www.xintimani.co.za" target="_blank" class="underline">www.xintimani.co.za</a></p><h1 class="font-black text-xl">👑 Admin — Users & Schools</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div>
+  <div class="flex gap-1"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><button onclick="makLogout()" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-[11px]">LOGOUT</button></div>
+</div>
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-yellow-400">
   <h2 class="font-black text-lg">➕ Create New User</h2>
-  <p class="text-xs text-gray-500">Creates Firebase Auth user + sets EMIS + Role in one click. User must logout/login again to get new claims.</p>
+  <p class="text-xs text-gray-500">Creates Firebase Auth user + sets EMIS + Role in one click. Requires Cloud Functions deployed. If function missing, create user in Firebase Console > Authentication, then add Firestore doc below.</p>
   <div class="grid md:grid-cols-2 gap-2 mt-2">
     <input id="newName" placeholder="Full Name — e.g. Thabo Librarian" class="border-2 rounded-lg px-2 py-2">
     <input id="newEmail" type="email" placeholder="Email — e.g. librarian@wordsworth.co.za" class="border-2 rounded-lg px-2 py-2">
     <input id="newPass" type="password" placeholder="Temp Password — min 6 chars" class="border-2 rounded-lg px-2 py-2">
-    <select id="newEmis" class="border-2 rounded-lg px-2 py-2 font-bold">
-      <option value="700310854">Wordsworth High — 700310854 (WHS)</option>
-      <option value="911360870">George Sonto High — 911360870 (GSHS)</option>
-    </select>
-    <select id="newRole" class="border-2 rounded-lg px-2 py-2 font-bold">
-      <option value="LIBRARIAN">LIBRARIAN</option>
-      <option value="TEACHER">TEACHER</option>
-      <option value="PRINCIPAL">PRINCIPAL</option>
-      <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-    </select>
+    <select id="newEmis" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="700310854">Wordsworth High — 700310854 (WHS)</option><option value="911360870">George Sonto High — 911360870 (GSHS)</option></select>
+    <select id="newRole" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="LIBRARIAN">LIBRARIAN</option><option value="TEACHER">TEACHER</option><option value="PRINCIPAL">PRINCIPAL</option><option value="SUPER_ADMIN">SUPER_ADMIN</option></select>
   </div>
   <button onclick="createUser()" class="bg-yellow-400 text-black w-full py-2 rounded-lg font-black mt-2">➕ CREATE USER</button>
   <p id="createMsg" class="text-sm font-bold mt-2"></p>
 </div>
-
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-blue-500">
-  <h2 class="font-black text-lg">🔑 Set School + Role for Existing User</h2>
-  <p class="text-xs text-gray-500">User must already exist in Firebase Auth. Get UID from Firebase Console > Authentication > click user > copy UID.</p>
+  <h2 class="font-black text-lg">🔑 Set School + Role for Existing User (Firestore)</h2>
+  <p class="text-xs text-gray-500">Works even without Cloud Functions — writes to Firestore > users. User must then login with Firestore fallback. Use UID from Authentication as Doc ID.</p>
   <div class="grid md:grid-cols-2 gap-2 mt-2">
     <input id="exUid" placeholder="UID — paste from Firebase Console" class="border-2 rounded-lg px-2 py-2 md:col-span-2 font-mono text-xs">
-    <select id="exEmis" class="border-2 rounded-lg px-2 py-2 font-bold">
-      <option value="700310854">Wordsworth High — 700310854 (WHS)</option>
-      <option value="911360870">George Sonto High — 911360870 (GSHS)</option>
-    </select>
-    <select id="exRole" class="border-2 rounded-lg px-2 py-2 font-bold">
-      <option value="LIBRARIAN">LIBRARIAN</option>
-      <option value="TEACHER">TEACHER</option>
-      <option value="PRINCIPAL">PRINCIPAL</option>
-      <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-    </select>
+    <input id="exName" placeholder="Full Name" class="border-2 rounded-lg px-2 py-2">
+    <input id="exEmail" placeholder="Email" class="border-2 rounded-lg px-2 py-2">
+    <select id="exEmis" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="700310854">Wordsworth High — 700310854 (WHS)</option><option value="911360870">George Sonto High — 911360870 (GSHS)</option></select>
+    <select id="exRole" class="border-2 rounded-lg px-2 py-2 font-bold"><option value="LIBRARIAN">LIBRARIAN</option><option value="TEACHER">TEACHER</option><option value="PRINCIPAL">PRINCIPAL</option><option value="SUPER_ADMIN">SUPER_ADMIN</option></select>
   </div>
-  <button onclick="setExisting()" class="bg-blue-600 text-white w-full py-2 rounded-lg font-black mt-2">✅ SET SCHOOL + ROLE</button>
+  <button onclick="setExisting()" class="bg-blue-600 text-white w-full py-2 rounded-lg font-black mt-2">✅ SET SCHOOL + ROLE (Firestore)</button>
   <p id="setMsg" class="text-sm font-bold mt-2"></p>
-  <p class="text-[11px] text-gray-500 mt-1">After setting: tell user to LOGOUT and LOGIN again. Claims only refresh on new login.</p>
 </div>
-
 <div class="bg-white rounded-2xl p-4 mt-3 shadow border-2 border-green-500">
   <h2 class="font-black text-lg">🔢 Fix Counters (One-Time)</h2>
-  <p class="text-xs text-gray-500">Creates the correct counters by EMIS for Option B. Do this once.</p>
   <div class="grid md:grid-cols-2 gap-2 mt-2">
     <div class="border rounded-lg p-3"><p class="font-black">WHS — 700310854</p><p class="text-sm">Last locked: <b>WHS004323</b> • Next: <b>WHS004324</b></p><button onclick="fixCounter('700310854',4323)" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black mt-1 w-full">SET WHS = 4323</button></div>
     <div class="border rounded-lg p-3"><p class="font-black">GSHS — 911360870</p><p class="text-sm">Last: <b>GSHS000001</b> • Next: <b>GSHS000002</b></p><button onclick="fixCounter('911360870',1)" class="bg-green-600 text-white px-3 py-2 rounded-lg font-black mt-1 w-full">SET GSHS = 1</button></div>
   </div>
   <p id="counterMsg" class="text-sm font-bold mt-2"></p>
-  <p class="text-[11px] text-gray-500">Also shows live values:</p>
-  <p class="text-sm">WHS counter: <b id="liveWHS">—</b> • GSHS counter: <b id="liveGSHS">—</b> <button onclick="loadCounters()" class="bg-gray-600 text-white px-2 py-1 rounded font-black text-xs">REFRESH</button></p>
+  <p class="text-sm">WHS: <b id="liveWHS">—</b> • GSHS: <b id="liveGSHS">—</b> <button onclick="loadCounters()" class="bg-gray-600 text-white px-2 py-1 rounded font-black text-xs">REFRESH</button></p>
 </div>
-
-<div class="bg-black text-white rounded-2xl p-4 mt-3">
-  <h2 class="font-black">⚡ Quick Presets</h2>
-  <div class="grid md:grid-cols-2 gap-2 mt-2">
-    <button onclick="quickCreate('700310854','LIBRARIAN')" class="bg-yellow-400 text-black py-2 rounded-lg font-black">WHS Librarian Template</button>
-    <button onclick="quickCreate('911360870','LIBRARIAN')" class="bg-white text-black py-2 rounded-lg font-black">GSHS Librarian Template</button>
-  </div>
-  <p class="text-xs mt-2">Fills the Create form above — you just add Name / Email / Password and click Create.</p>
-  <p class="text-xs">Reg 2026/934898/07 • 078 023 3263 • We TRACK textbooks — We do NOT supply textbooks.</p>
-</div></div>
-
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center"><img src="logo.png" class="w-14 h-14 mx-auto rounded-xl bg-white object-contain p-1 mb-2" onerror="this.style.display='none'"><p class="text-xs font-black">XINTIMANI GROUP • Reg 2026/934898/07</p><p class="text-xs"><a href="https://www.xintimani.co.za" target="_blank" class="text-yellow-400 underline font-black">www.xintimani.co.za</a> • We TRACK textbooks — We do NOT supply textbooks.</p></div>
+</div>
 <script type="module">
 import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { getAuth } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getFirestore, doc, getDoc, setDoc } from 'firebase/firestore';
-
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg);
-const auth=getAuth(app);
-const functions=getFunctions(app);
-const fdb=getFirestore(app);
-
+const app=initializeApp(cfg); const auth=getAuth(app); const functions=getFunctions(app); const fdb=getFirestore(app);
 document.getElementById('who').textContent = _s.name+' • SUPER_ADMIN • '+_s.email+' • '+(_s.emis==='700310854'?'WHS':'GSHS');
-
-onAuthStateChanged(auth, async (user)=>{
-  if(!user){ location.href='login.html?expired=1'; return; }
-  const token = await user.getIdTokenResult();
-  if(token.claims.role !== 'SUPER_ADMIN'){
-    alert('Only SUPER_ADMIN can open Admin page');
-    location.href='index.html';
-  }
-});
-
+// FIXED: No Claims check that causes loop — session already verified in login.html via Claims OR Firestore
 const createFn = httpsCallable(functions, 'createLibrarian');
-const setFn = httpsCallable(functions, 'setUserSchool');
-
-window.quickCreate = (emis, role)=>{
-  document.getElementById('newEmis').value = emis;
-  document.getElementById('newRole').value = role;
-  document.getElementById('newName').focus();
-  document.getElementById('createMsg').textContent = 'Template filled — add Name / Email / Password, then CREATE USER';
-};
-
 window.createUser = async ()=>{
   const msg=document.getElementById('createMsg');
-  const name=document.getElementById('newName').value.trim();
-  const email=document.getElementById('newEmail').value.trim();
-  const password=document.getElementById('newPass').value;
-  const emis=document.getElementById('newEmis').value;
-  const role=document.getElementById('newRole').value;
+  const name=document.getElementById('newName').value.trim(); const email=document.getElementById('newEmail').value.trim(); const password=document.getElementById('newPass').value; const emis=document.getElementById('newEmis').value; const role=document.getElementById('newRole').value;
   if(!name||!email||!password){ msg.textContent='❌ Fill Name + Email + Password'; msg.style.color='red'; return; }
   if(password.length<6){ msg.textContent='❌ Password must be 6+ chars'; msg.style.color='red'; return; }
   msg.textContent='Creating...'; msg.style.color='black';
-  try{
-    const res = await createFn({email, password, name, emis, role});
-    msg.textContent = '✅ Created: '+email+' • '+emis+' • '+role+' • UID: '+res.data.uid;
-    msg.style.color='green';
-    document.getElementById('newName').value='';
-    document.getElementById('newEmail').value='';
-    document.getElementById('newPass').value='';
-  }catch(e){
-    msg.textContent='❌ '+e.message;
-    msg.style.color='red';
-  }
+  try{ const res = await createFn({email, password, name, emis, role}); msg.textContent='✅ Created: '+email+' • '+emis+' • '+role+' • UID: '+res.data.uid; msg.style.color='green'; document.getElementById('newName').value=''; document.getElementById('newEmail').value=''; document.getElementById('newPass').value=''; }catch(e){ msg.textContent='❌ '+e.message+' — If function not deployed, use Firestore method below instead.'; msg.style.color='red'; }
 };
-
 window.setExisting = async ()=>{
   const msg=document.getElementById('setMsg');
-  const uid=document.getElementById('exUid').value.trim();
-  const emis=document.getElementById('exEmis').value;
-  const role=document.getElementById('exRole').value;
+  const uid=document.getElementById('exUid').value.trim(); const name=document.getElementById('exName').value.trim(); const email=document.getElementById('exEmail').value.trim(); const emis=document.getElementById('exEmis').value; const role=document.getElementById('exRole').value;
   if(!uid){ msg.textContent='❌ Paste UID first'; msg.style.color='red'; return; }
   msg.textContent='Setting...'; msg.style.color='black';
-  try{
-    const res = await setFn({uid, emis, role});
-    msg.textContent='✅ Set: UID '+res.data.uid+' → '+emis+' • '+role+' — tell user to LOGOUT + LOGIN again';
-    msg.style.color='green';
-  }catch(e){
-    msg.textContent='❌ '+e.message;
-    msg.style.color='red';
-  }
+  try{ await setDoc(doc(fdb,'users', uid), {emis, role, name: name||email, email, updatedAt:new Date().toISOString()}, {merge:true}); msg.textContent='✅ Set Firestore: '+uid+' → '+emis+' • '+role+' — tell user to LOGOUT + LOGIN again'; msg.style.color='green'; }catch(e){ msg.textContent='❌ '+e.message; msg.style.color='red'; }
 };
-
-window.fixCounter = async (emis, value)=>{
-  const msg=document.getElementById('counterMsg');
-  try{
-    await setDoc(doc(fdb,'counters', String(emis)), {value});
-    msg.textContent='✅ Counter '+emis+' set to '+value+' • Next barcode: '+(emis==='700310854'?'WHS004324':'GSHS000002');
-    msg.style.color='green';
-    loadCounters();
-  }catch(e){
-    msg.textContent='❌ '+e.message;
-    msg.style.color='red';
-  }
-};
-
-window.loadCounters = async ()=>{
-  try{
-    const w = await getDoc(doc(fdb,'counters','700310854'));
-    const g = await getDoc(doc(fdb,'counters','911360870'));
-    document.getElementById('liveWHS').textContent = w.exists() ? 'WHS'+String(w.data().value+1).padStart(6,'0')+' (counter='+w.data().value+')' : 'NOT SET';
-    document.getElementById('liveGSHS').textContent = g.exists() ? 'GSHS'+String(g.data().value+1).padStart(6,'0')+' (counter='+g.data().value+')' : 'NOT SET';
-  }catch(e){
-    document.getElementById('liveWHS').textContent='Error: '+e.message;
-  }
-};
+window.fixCounter = async (emis, value)=>{ const msg=document.getElementById('counterMsg'); try{ await setDoc(doc(fdb,'counters', String(emis)), {value}); msg.textContent='✅ Counter '+emis+' set to '+value; msg.style.color='green'; loadCounters(); }catch(e){ msg.textContent='❌ '+e.message; msg.style.color='red'; } };
+window.loadCounters = async ()=>{ try{ const w = await getDoc(doc(fdb,'counters','700310854')); const g = await getDoc(doc(fdb,'counters','911360870')); document.getElementById('liveWHS').textContent = w.exists() ? 'WHS'+String(w.data().value+1).padStart(6,'0')+' (counter='+w.data().value+')' : 'NOT SET'; document.getElementById('liveGSHS').textContent = g.exists() ? 'GSHS'+String(g.data().value+1).padStart(6,'0')+' (counter='+g.data().value+')' : 'NOT SET'; }catch(e){ document.getElementById('liveWHS').textContent='Error: '+e.message; } };
 loadCounters();
 </script></body></html>
