@@ -1,240 +1,43 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>📚 Librarian — Makhanani LTSM</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
-<body class="bg-gray-100 p-3"><div class="max-w-6xl mx-auto">
-<script>
-let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');
-if(!S || !['LIBRARIAN','SUPER_ADMIN'].includes(S.role)) location.href='login.html';
-function prefix(){ return String(S.emis)==='700310854'?'WHS':'GSHS'; }
-</script>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Librarian — Makhanani</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 p-3"><div class="max-w-6xl mx-auto"><script>let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');if(!S||!['LIBRARIAN','ADMIN','SUPER_ADMIN','PRINCIPAL','HOD'].includes(S.role))location.href='login.html';function logout(){localStorage.removeItem('makhanani_session');localStorage.removeItem('makhanani_sub');location.href='login.html'}</script>
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between flex-wrap gap-2 sticky top-0 z-50"><div><h1 class="font-black text-xl">📚 Librarian — <span id="schoolName"></span></h1><p class="text-xs" id="who"></p></div><div class="flex gap-1 flex-wrap"><a href="print-record.html" class="bg-green-600 px-2 py-1 rounded font-black text-xs">🖨️ PRINT RECORD</a><a href="stock.html" class="bg-blue-500 px-2 py-1 rounded font-black text-xs">📦 STOCK</a><a href="bulk-issue.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">📦 BULK ISSUE</a><button onclick="logout()" class="bg-red-600 px-2 py-1 rounded font-black text-xs">LOGOUT</button><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
+<div id="graceBanner"></div>
+<div class="bg-white rounded-2xl p-4 mt-3"><div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center"><div class="bg-gray-100 rounded p-2"><p class="text-xs font-bold">TOTAL BOOKS</p><p class="font-black text-2xl" id="tTotal">—</p></div><div class="bg-green-100 rounded p-2"><p class="text-xs font-bold">ON SHELF</p><p class="font-black text-2xl text-green-600" id="tAvail">—</p></div><div class="bg-orange-100 rounded p-2"><p class="text-xs font-bold">OUT</p><p class="font-black text-2xl text-orange-600" id="tOut">—</p></div><div class="bg-blue-100 rounded p-2"><p class="text-xs font-bold">RETRIEVAL %</p><p class="font-black text-2xl text-blue-600" id="tRetr">—</p></div></div>
+<input id="search" placeholder="Search book — Title / Book No / Subject / Grade" oninput="renderBooks()" class="border-2 rounded p-2 w-full mt-3">
+<select id="fDept" onchange="renderBooks()" class="border-2 rounded p-2 w-full mt-2 font-black"><option value="">All Departments</option></select>
+<select id="fStatus" onchange="renderBooks()" class="border-2 rounded p-2 w-full mt-2 font-black"><option value="">All Status</option><option>AVAILABLE</option><option>ISSUED</option></select>
+<div id="booksList" class="mt-2 space-y-1 text-sm max-h-[400px] overflow-auto"></div></div>
 
-<div class="bg-black text-white rounded-2xl p-3 flex flex-wrap gap-2 justify-between sticky top-0 z-50">
-  <div><h1 class="font-black text-xl">📚 Librarian — Stock + Add / Edit</h1><p class="text-xs" id="who"></p></div>
-  <div class="flex gap-1 flex-wrap">
-    <a href="stock.html" class="bg-blue-400 px-2 py-1 rounded font-black text-xs">📦 STOCK</a>
-    <a href="barcode.html" class="bg-yellow-400 text-black px-2 py-1 rounded font-black text-xs">🖨️ BARCODE</a>
-    <a href="bulk-issue.html" class="bg-purple-500 px-2 py-1 rounded font-black text-xs">📖 BULK ISSUE</a>
-    <a href="bulk-issue-class.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">📖 CLASS</a>
-    <a href="bulk-return.html" class="bg-green-600 px-2 py-1 rounded font-black text-xs">📥 BULK RETURN</a>
-    <a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a>
-  </div>
-</div>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">📤 Issue / 📥 Retrieve — Single Book</h2><p class="text-xs text-gray-500">Auto Date = today. Signature is on printed record.</p>
+<div class="grid grid-cols-2 gap-2 mt-2"><input id="iBookNo" placeholder="Textbook Number — scan / type WHS-0001" class="border-2 rounded p-2"><input id="iLearnerId" placeholder="Learner ID" class="border-2 rounded p-2"><input id="iLearnerName" placeholder="Learner Full Names" class="border-2 rounded p-2"><input id="iClass" placeholder="Class — 11A" class="border-2 rounded p-2"><input id="iTitle" placeholder="Textbook Title — auto from Book No" class="border-2 rounded p-2"><select id="iCond" class="border-2 rounded p-2"><option>Good</option><option>Damaged</option><option>New</option></select></div>
+<div class="flex gap-2 mt-2"><button onclick="doIssue()" class="bg-blue-600 text-white flex-1 py-2 rounded font-black">📤 ISSUE</button><button onclick="doRetrieve()" class="bg-green-600 text-white flex-1 py-2 rounded font-black">📥 RETRIEVE</button></div><p id="iMsg" class="text-sm font-bold mt-1"></p></div>
 
-<!-- STOCK SUMMARY -->
-<div class="bg-white rounded-2xl p-4 mt-3">
-  <h2 class="font-black">📦 Stock Summary — Live From Firestore (Your School Only)</h2>
-  <p id="debug" class="text-xs font-bold bg-yellow-50 border rounded p-2 mt-1">Loading...</p>
-  <div class="grid grid-cols-4 gap-2 mt-2 text-center">
-    <div class="bg-gray-100 rounded p-2"><p class="text-xs font-bold">TOTAL</p><p class="font-black text-2xl" id="tTotal">—</p></div>
-    <div class="bg-green-100 rounded p-2"><p class="text-xs font-bold">ON SHELF</p><p class="font-black text-2xl text-green-600" id="tAvail">—</p></div>
-    <div class="bg-orange-100 rounded p-2"><p class="text-xs font-bold">OUT</p><p class="font-black text-2xl text-orange-600" id="tOut">—</p></div>
-    <div class="bg-red-100 rounded p-2"><p class="text-xs font-bold">LOST / DAMAGED</p><p class="font-black text-2xl text-red-600" id="tLost">—</p></div>
-  </div>
-  <div class="flex gap-2 mt-2 flex-wrap">
-    <input id="stockSearch" placeholder="Search stock — try Accounting" oninput="renderStock()" class="border-2 rounded p-2 flex-1">
-    <button onclick="fixSubjects()" class="bg-purple-600 text-white px-3 py-2 rounded font-black text-sm">🔧 FIX SUBJECTS</button>
-  </div>
-  <p id="fixMsg" class="text-xs font-bold mt-1"></p>
-  <div id="stock" class="mt-2 space-y-1 max-h-[250px] overflow-auto"></div>
-</div>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">➕ Add Single Book</h2><div class="grid grid-cols-2 gap-2 mt-2"><input id="bTitle" placeholder="Title" class="border-2 rounded p-2"><input id="bBookNo" placeholder="Book Number" class="border-2 rounded p-2"><input id="bSubject" placeholder="Subject" class="border-2 rounded p-2"><input id="bGrade" placeholder="Grade — 11" class="border-2 rounded p-2"><input id="bDept" placeholder="Department — Commerce" class="border-2 rounded p-2"><select id="bCond" class="border-2 rounded p-2"><option>Good</option><option>New</option><option>Damaged</option></select></div><button onclick="addBook()" class="bg-black text-white w-full py-2 rounded font-black mt-2">💾 ADD BOOK</button><p id="bMsg" class="text-sm font-bold mt-1"></p></div>
 
-<div class="grid md:grid-cols-2 gap-2 mt-3">
-  <!-- BOOKS -->
-  <div class="bg-white rounded-2xl p-4">
-    <h2 class="font-black">📖 Books — Add New</h2>
-    <p class="text-xs">Next barcode: <b id="nextB">—</b> • Prefix <span id="pf"></span> + 6 digits • No duplicate</p>
-    <input id="bTitle" placeholder="Title — e.g. Accounting Study and Master" class="border-2 rounded p-2 w-full mt-2">
-    <div class="grid grid-cols-2 gap-2 mt-2">
-      <input id="bSubj" placeholder="Subject — leave blank = auto from title" class="border-2 rounded p-2">
-      <input id="bGrade" placeholder="Grade 4-12" type="number" min="4" max="12" class="border-2 rounded p-2">
-    </div>
-    <input id="bQty" type="number" value="1" min="1" max="100" class="border-2 rounded p-2 w-full mt-2">
-    <button onclick="addBook()" class="bg-pink-600 text-white w-full py-2 rounded font-black mt-2">➕ ADD BOOK(S)</button>
-    <p id="bMsg" class="text-sm font-bold mt-1"></p>
-
-    <h2 class="font-black mt-5">✏️ Edit Book — Search by Barcode</h2>
-    <div class="flex gap-2 mt-2"><input id="editBc" placeholder="Scan / Type Barcode — WHS000123" class="border-2 rounded p-2 flex-1"><button onclick="loadBookForEdit()" class="bg-blue-600 text-white px-3 rounded font-black">LOAD</button></div>
-    <div id="editBookBox" class="hidden mt-2 border rounded p-2 bg-blue-50">
-      <p class="text-xs font-bold" id="editBookInfo"></p>
-      <input id="eTitle" placeholder="Title" class="border-2 rounded p-2 w-full mt-1">
-      <div class="grid grid-cols-2 gap-2 mt-1"><input id="eSubj" placeholder="Subject" class="border-2 rounded p-2"><input id="eGrade" placeholder="Grade" class="border-2 rounded p-2"></div>
-      <select id="eStatus" class="border-2 rounded p-2 w-full mt-1"><option>AVAILABLE</option><option>ISSUED</option><option>LOST</option><option>DAMAGED</option></select>
-      <button onclick="saveBookEdit()" class="bg-green-600 text-white w-full py-2 rounded font-black mt-2">💾 SAVE BOOK CHANGES</button>
-      <button onclick="deleteBook()" class="bg-red-600 text-white w-full py-2 rounded font-black mt-1">🗑️ DELETE BOOK</button>
-      <p id="eBookMsg" class="text-sm font-bold mt-1"></p>
-    </div>
-
-    <h2 class="font-black mt-5">📥 Bulk Upload CSV — Books</h2>
-    <p class="text-xs text-gray-500">CSV: Title,Subject,Grade,Qty — Subject can be blank, it will auto-guess from Title</p>
-    <input type="file" id="csvBooks" accept=".csv" class="mt-1"><button onclick="uploadBooksCSV()" class="bg-black text-white w-full py-2 rounded font-black mt-1">📥 UPLOAD BOOKS CSV</button>
-    <p id="csvBookMsg" class="text-sm font-bold"></p>
-  </div>
-
-  <!-- LEARNERS -->
-  <div class="bg-white rounded-2xl p-4">
-    <h2 class="font-black">👩🏾‍🎓 Learners — Add New</h2>
-    <input id="lName" placeholder="Learner Full Name" class="border-2 rounded p-2 w-full mt-2">
-    <div class="grid grid-cols-2 gap-2 mt-2"><input id="lGrade" placeholder="Grade 4-12" class="border-2 rounded p-2"><input id="lClass" placeholder="Class A-J" class="border-2 rounded p-2"></div>
-    <input id="lParent" placeholder="Parent Name" class="border-2 rounded p-2 w-full mt-2">
-    <input id="lPhone" placeholder="Parent Phone / WhatsApp" class="border-2 rounded p-2 w-full mt-2">
-    <input id="lEmail" placeholder="Parent Email" class="border-2 rounded p-2 w-full mt-2">
-    <button onclick="addLearner()" class="bg-blue-600 text-white w-full py-2 rounded font-black mt-2">➕ ADD LEARNER</button>
-    <p id="lMsg" class="text-sm font-bold mt-1"></p>
-
-    <h2 class="font-black mt-5">✏️ Edit Learner — Search by Learner ID</h2>
-    <div class="flex gap-2 mt-2"><input id="editLid" placeholder="Learner ID — 11A001" class="border-2 rounded p-2 flex-1"><button onclick="loadLearnerForEdit()" class="bg-blue-600 text-white px-3 rounded font-black">LOAD</button></div>
-    <div id="editLearnerBox" class="hidden mt-2 border rounded p-2 bg-green-50">
-      <p class="text-xs font-bold" id="editLearnerInfo"></p>
-      <input id="elName" placeholder="Learner Name" class="border-2 rounded p-2 w-full mt-1">
-      <div class="grid grid-cols-2 gap-2 mt-1"><input id="elGrade" placeholder="Grade" class="border-2 rounded p-2"><input id="elClass" placeholder="Class" class="border-2 rounded p-2"></div>
-      <input id="elParent" placeholder="Parent Name" class="border-2 rounded p-2 w-full mt-1">
-      <input id="elPhone" placeholder="Parent Phone" class="border-2 rounded p-2 w-full mt-1">
-      <input id="elEmail" placeholder="Parent Email" class="border-2 rounded p-2 w-full mt-1">
-      <button onclick="saveLearnerEdit()" class="bg-green-600 text-white w-full py-2 rounded font-black mt-2">💾 SAVE LEARNER CHANGES</button>
-      <button onclick="deleteLearner()" class="bg-red-600 text-white w-full py-2 rounded font-black mt-1">🗑️ DELETE LEARNER</button>
-      <p id="eLearnerMsg" class="text-sm font-bold mt-1"></p>
-    </div>
-
-    <h2 class="font-black mt-5">📥 Bulk Upload CSV — Learners</h2>
-    <p class="text-xs text-gray-500">CSV: Name,Grade,Class,Parent,Phone,Email</p>
-    <input type="file" id="csvLearners" accept=".csv" class="mt-1"><button onclick="uploadLearnersCSV()" class="bg-black text-white w-full py-2 rounded font-black mt-1">📥 UPLOAD LEARNERS CSV</button>
-    <p id="csvLearnerMsg" class="text-sm font-bold"></p>
-  </div>
-</div>
-
-<!-- ORDERS -->
-<div class="bg-white rounded-2xl p-4 mt-3">
-  <h2 class="font-black">📦 Orders — HOD Approved → Package → Collection</h2>
-  <div id="orders" class="mt-2 space-y-2 max-h-[300px] overflow-auto"></div>
-</div>
-<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center text-xs"><p class="font-black">XINTIMANI GROUP • Reg 2026/934898/07 • www.xintimani.co.za • We TRACK textbooks — We do NOT supply textbooks.</p></div>
-</div>
-
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">👩🏾‍🎓 Learners — Quick Add</h2><div class="grid grid-cols-2 gap-2 mt-2"><input id="lName" placeholder="Full Names" class="border-2 rounded p-2"><input id="lId" placeholder="Learner ID" class="border-2 rounded p-2"><input id="lClass" placeholder="Class — 11A" class="border-2 rounded p-2"><input id="lGrade" placeholder="Grade — 11" class="border-2 rounded p-2"></div><button onclick="addLearner()" class="bg-purple-600 text-white w-full py-2 rounded font-black mt-2">💾 ADD LEARNER</button><p id="lMsg" class="text-sm font-bold mt-1"></p><p class="text-xs">Total Learners: <b id="lTotal">—</b></p><div id="learnersList" class="mt-2 space-y-1 text-sm max-h-[200px] overflow-auto"></div></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center text-xs"><p class="font-black">XINTIMANI GROUP • Reg 2026/934898/07</p></div></div>
 <script type="module">
-import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, query, where, onSnapshot, doc, runTransaction, setDoc, updateDoc, deleteDoc, getDoc } from 'firebase/firestore';
-const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const db=getFirestore(initializeApp(cfg));
-document.getElementById('who').textContent=S.name+' • LIBRARIAN • EMIS '+S.emis;
-document.getElementById('pf').textContent=prefix();
-
-// --- SUBJECT GUESS — never show undefined ---
-function guessSubject(title){
-  let t=(title||'').toLowerCase();
-  let map=[['accounting','Accounting','Commerce'],['mathematics','Mathematics','Maths & Science'],['maths','Mathematics','Maths & Science'],['physical sciences','Physical Sciences','Maths & Science'],['physics','Physical Sciences','Maths & Science'],['life sciences','Life Sciences','Maths & Science'],['biology','Life Sciences','Maths & Science'],['geography','Geography','Humanities'],['history','History','Humanities'],['english','English','Languages'],['afrikaans','Afrikaans','Languages'],['isizulu','IsiZulu','Languages'],['zulu','IsiZulu','Languages'],['economics','Economics','Commerce'],['business','Business Studies','Commerce'],['ems','Economic and Management Sciences','Commerce'],['economic and management','Economic and Management Sciences','Commerce'],['life orientation','Life Orientation','Humanities'],['technology','Technology','Maths & Science'],['natural sciences','Natural Sciences','Maths & Science'],['social sciences','Social Sciences','Humanities'],['romeo','English','Languages'],['viva','Economic and Management Sciences','Commerce'],['sonder grense','Afrikaans','Languages'],['in context','English','Languages']];
-  for(let m of map){ if(t.includes(m[0])) return {subject:m[1], department:m[2]}; }
-  return {subject:'General', department:'General'};
-}
-function deptOf(s){ if(!s || s==='undefined') return 'General'; const m={English:'Languages',Afrikaans:'Languages',IsiZulu:'Languages',Mathematics:'Maths & Science','Physical Sciences':'Maths & Science','Life Sciences':'Maths & Science',Accounting:'Commerce','Business Studies':'Commerce',Business:'Commerce',Economics:'Commerce',History:'Humanities',Geography:'Humanities'}; return m[s]||'General'; }
-function getSubject(b){ if(b.subject && b.subject!=='undefined' && b.subject!=='') return b.subject; return guessSubject(b.title).subject; }
-
-let books=[];
-onSnapshot(query(collection(db,'books'), where('emis','==',String(S.emis))), s=>{ books=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('debug').textContent=`✅ Firestore: ${books.length} books loaded for EMIS ${S.emis}`; renderStock(); }, err=>{ document.getElementById('debug').textContent='❌ '+err.message; });
-onSnapshot(query(collection(db,'orders'), where('emis','==',String(S.emis))), s=>{ let orders=s.docs.map(d=>({id:d.id,...d.data()})); document.getElementById('orders').innerHTML=orders.map(o=>`<div class="border rounded p-2"><b>${o.subject} Gr ${o.grade}${o.class} x${o.qty}</b> — ${o.teacherName} • ${o.status} ${o.status==='HOD_APPROVED'?`<button onclick="packageOrder('${o.id}')" class="bg-blue-600 text-white px-2 py-1 rounded text-xs font-black ml-2">📦 PACKAGE</button>`:''} ${o.status==='READY_FOR_COLLECTION'?`<button onclick="sendCollection('${o.id}')" class="bg-green-600 text-white px-2 py-1 rounded text-xs font-black ml-2">📣 SEND COLLECTION</button>`:''}</div>`).join('')||'No orders'; });
-onSnapshot(doc(db,'counters',String(S.emis)), s=>{ document.getElementById('nextB').textContent=prefix()+String((s.exists()?s.data().value:0)+1).padStart(6,'0'); });
-
-window.renderStock=()=>{
-  let q=(document.getElementById('stockSearch').value||'').toLowerCase();
-  document.getElementById('tTotal').textContent=books.length;
-  document.getElementById('tAvail').textContent=books.filter(b=>String(b.status).toUpperCase()==='AVAILABLE').length;
-  document.getElementById('tOut').textContent=books.filter(b=>String(b.status).toUpperCase()==='ISSUED').length;
-  document.getElementById('tLost').textContent=books.filter(b=>['LOST','DAMAGED'].includes(String(b.status).toUpperCase())).length;
-  let g={}; books.forEach(b=>{ let subj=getSubject(b); let k=deptOf(subj)+' > Gr '+b.grade+' > '+subj; if(!g[k]) g[k]={t:0,av:0}; g[k].t++; if(b.status==='AVAILABLE') g[k].av++; });
-  let rows=Object.entries(g).filter(([k,v])=>!q||k.toLowerCase().includes(q));
-  document.getElementById('stock').innerHTML=rows.map(([k,v])=>`<div class="border rounded p-2 flex justify-between"><span>${k}</span><span>Total ${v.t} • On Shelf ${v.av} • Retrieval ${Math.round(v.av/v.t*100)}%</span></div>`).join('')||'No books';
-};
-
-// FIX SUBJECTS
-window.fixSubjects=async()=>{
-  if(!confirm('Fix subjects for '+books.length+' books?')) return;
-  let msg=document.getElementById('fixMsg'); msg.textContent='Fixing... do not close';
-  let fixed=0;
-  for(let b of books){
-    if(b.subject && b.subject!=='undefined' && b.subject!=='') continue;
-    let g=guessSubject(b.title);
-    await updateDoc(doc(db,'books',b.id),{subject:g.subject, department:g.department});
-    fixed++;
-    if(fixed%200===0) msg.textContent='Fixed '+fixed+'...';
-  }
-  msg.textContent='✅ Fixed '+fixed+' books';
-};
-
-// ADD BOOK — auto subject if blank
-window.addBook=async()=>{
-  const t=document.getElementById('bTitle').value.trim(), sjRaw=document.getElementById('bSubj').value.trim(), gr=document.getElementById('bGrade').value.trim(), qty=parseInt(document.getElementById('bQty').value)||1, msg=document.getElementById('bMsg');
-  if(!t||!gr){ msg.textContent='❌ Title + Grade required'; return; }
-  let g=guessSubject(t);
-  let sj = sjRaw && sjRaw!=='undefined' ? sjRaw : g.subject;
-  let dept = deptOf(sj);
-  let created=[];
-  for(let i=0;i<qty;i++){ let bc=''; await runTransaction(db, async tx=>{ const r=doc(db,'counters',String(S.emis)); const cs=await tx.get(r); let cur=cs.exists()?cs.data().value:0; let nx=cur+1; bc=prefix()+String(nx).padStart(6,'0'); tx.set(r,{value:nx}); }); await setDoc(doc(db,'books',String(S.emis)+'_'+bc),{emis:String(S.emis),barcode:bc,title:t,subject:sj,department:dept,grade:String(gr),status:'AVAILABLE',createdAt:new Date().toISOString(),createdBy:S.name}); created.push(bc); }
-  msg.textContent='✅ Added: '+created.join(', ')+' • Subject: '+sj;
-};
-
-// EDIT BOOK
-let curEditBookId=null;
-window.loadBookForEdit=async()=>{
-  let bc=document.getElementById('editBc').value.trim().toUpperCase(); if(!bc) return;
-  const snap=await getDoc(doc(db,'books',String(S.emis)+'_'+bc));
-  if(!snap.exists()){ document.getElementById('eBookMsg').textContent='❌ Book not found'; return; }
-  let b=snap.data(); curEditBookId=snap.id;
-  document.getElementById('editBookBox').classList.remove('hidden');
-  document.getElementById('editBookInfo').textContent=`Editing ${bc} — Currently: ${b.title} • ${getSubject(b)} Gr ${b.grade} • ${b.status} • ${b.issuedToName? 'ISSUED to '+b.issuedToName : 'On Shelf'}`;
-  document.getElementById('eTitle').value=b.title; document.getElementById('eSubj').value=getSubject(b); document.getElementById('eGrade').value=b.grade; document.getElementById('eStatus').value=b.status;
-};
-window.saveBookEdit=async()=>{
-  if(!curEditBookId) return;
-  let t=document.getElementById('eTitle').value.trim(), sj=document.getElementById('eSubj').value.trim(), gr=document.getElementById('eGrade').value.trim(), st=document.getElementById('eStatus').value;
-  if(!sj) sj=guessSubject(t).subject;
-  await updateDoc(doc(db,'books',curEditBookId),{title:t,subject:sj,department:deptOf(sj),grade:String(gr),status:st,updatedAt:new Date().toISOString(),updatedBy:S.name});
-  document.getElementById('eBookMsg').textContent='✅ Book saved — Subject: '+sj;
-};
-window.deleteBook=async()=>{
-  if(!curEditBookId || !confirm('Delete this book? This cannot be undone.')) return;
-  await deleteDoc(doc(db,'books',curEditBookId)); document.getElementById('eBookMsg').textContent='✅ Book deleted'; document.getElementById('editBookBox').classList.add('hidden');
-};
-
-// ADD LEARNER
-window.addLearner=async()=>{
-  const name=document.getElementById('lName').value.trim(), gr=document.getElementById('lGrade').value.trim(), cl=document.getElementById('lClass').value.trim().toUpperCase(), msg=document.getElementById('lMsg');
-  if(!name||!gr||!cl){ msg.textContent='❌ Name+Grade+Class required'; return; }
-  let lid=''; await runTransaction(db, async tx=>{ const key=String(S.emis)+'_learner_'+gr+cl; const r=doc(db,'counters',key); const cs=await tx.get(r); let cur=cs.exists()?cs.data().value:0; let nx=cur+1; lid=String(gr)+cl+String(nx).padStart(3,'0'); tx.set(r,{value:nx}); });
-  await setDoc(doc(db,'learners',String(S.emis)+'_'+lid),{emis:String(S.emis),learnerId:lid,name,grade:String(gr),class:cl,parentName:document.getElementById('lParent').value.trim(),parentPhone:document.getElementById('lPhone').value.trim(),parentEmail:document.getElementById('lEmail').value.trim(),createdAt:new Date().toISOString()});
-  msg.textContent='✅ Learner Added: '+lid+' — '+name;
-};
-// EDIT LEARNER
-let curEditLearnerId=null;
-window.loadLearnerForEdit=async()=>{
-  let lid=document.getElementById('editLid').value.trim().toUpperCase(); if(!lid) return;
-  const snap=await getDoc(doc(db,'learners',String(S.emis)+'_'+lid));
-  if(!snap.exists()){ document.getElementById('eLearnerMsg').textContent='❌ Learner not found'; return; }
-  let l=snap.data(); curEditLearnerId=snap.id;
-  document.getElementById('editLearnerBox').classList.remove('hidden');
-  document.getElementById('editLearnerInfo').textContent=`Editing ${lid} — ${l.name} • Gr ${l.grade}${l.class}`;
-  document.getElementById('elName').value=l.name; document.getElementById('elGrade').value=l.grade; document.getElementById('elClass').value=l.class; document.getElementById('elParent').value=l.parentName||''; document.getElementById('elPhone').value=l.parentPhone||''; document.getElementById('elEmail').value=l.parentEmail||'';
-};
-window.saveLearnerEdit=async()=>{
-  if(!curEditLearnerId) return;
-  await updateDoc(doc(db,'learners',curEditLearnerId),{name:document.getElementById('elName').value.trim(),grade:String(document.getElementById('elGrade').value.trim()),class:document.getElementById('elClass').value.trim().toUpperCase(),parentName:document.getElementById('elParent').value.trim(),parentPhone:document.getElementById('elPhone').value.trim(),parentEmail:document.getElementById('elEmail').value.trim(),updatedAt:new Date().toISOString(),updatedBy:S.name});
-  document.getElementById('eLearnerMsg').textContent='✅ Learner saved';
-};
-window.deleteLearner=async()=>{
-  if(!curEditLearnerId || !confirm('Delete this learner?')) return;
-  await deleteDoc(doc(db,'learners',curEditLearnerId)); document.getElementById('eLearnerMsg').textContent='✅ Learner deleted'; document.getElementById('editLearnerBox').classList.add('hidden');
-};
-window.packageOrder=async id=>{ await updateDoc(doc(db,'orders',id),{status:'READY_FOR_COLLECTION',packagedAt:new Date().toISOString(),packagedBy:S.name}); alert('✅ Packaged'); };
-window.sendCollection=async id=>{ await updateDoc(doc(db,'orders',id),{status:'COLLECTED',collectionSentAt:new Date().toISOString()}); alert('📣 Collection signal sent'); };
-window.uploadBooksCSV=async()=>{
-  const f=document.getElementById('csvBooks').files[0]; if(!f){ alert('Choose CSV'); return; }
-  const text=await f.text(); const lines=text.split('\n').filter(l=>l.trim()); let done=0;
-  for(let i=1;i<lines.length;i++){ let c=lines[i].split(',').map(s=>s.trim().replace(/^"|"$/g,'')); let title=c[0], subjRaw=c[1]||'', grade=c[2], qty=parseInt(c[3])||1; let g=guessSubject(title); let subj=subjRaw && subjRaw!=='undefined' ? subjRaw : g.subject; for(let k=0;k<qty;k++){ let bc=''; await runTransaction(db, async tx=>{ const r=doc(db,'counters',String(S.emis)); const cs=await tx.get(r); let cur=cs.exists()?cs.data().value:0; let nx=cur+1; bc=prefix()+String(nx).padStart(6,'0'); tx.set(r,{value:nx}); }); await setDoc(doc(db,'books',String(S.emis)+'_'+bc),{emis:String(S.emis),barcode:bc,title,subject:subj,department:deptOf(subj),grade:String(grade),status:'AVAILABLE',createdAt:new Date().toISOString(),createdBy:S.name}); done++; } }
-  document.getElementById('csvBookMsg').textContent='✅ Uploaded '+done+' books';
-};
-window.uploadLearnersCSV=async()=>{
-  const f=document.getElementById('csvLearners').files[0]; if(!f){ alert('Choose CSV'); return; }
-  const text=await f.text(); const lines=text.split('\n').filter(l=>l.trim()); let done=0;
-  for(let i=1;i<lines.length;i++){ let c=lines[i].split(',').map(s=>s.trim().replace(/^"|"$/g,'')); let name=c[0], grade=c[1], cl=(c[2]||'').toUpperCase(), parent=c[3]||'', phone=c[4]||'', email=c[5]||''; let lid=''; await runTransaction(db, async tx=>{ const key=String(S.emis)+'_learner_'+grade+cl; const r=doc(db,'counters',key); const cs=await tx.get(r); let cur=cs.exists()?cs.data().value:0; let nx=cur+1; lid=String(grade)+cl+String(nx).padStart(3,'0'); tx.set(r,{value:nx}); }); await setDoc(doc(db,'learners',String(S.emis)+'_'+lid),{emis:String(S.emis),learnerId:lid,name,grade:String(grade),class:cl,parentName:parent,parentPhone:phone,parentEmail:email,createdAt:new Date().toISOString()}); done++; }
-  document.getElementById('csvLearnerMsg').textContent='✅ Uploaded '+done+' learners';
-};
+import {initializeApp} from 'firebase/app';import {getFirestore,collection,query,where,onSnapshot,doc,setDoc,updateDoc,addDoc} from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};const db=getFirestore(initializeApp(cfg));
+document.getElementById('who').textContent=S.name+' • '+S.role+' • EMIS '+S.emis;
+document.getElementById('schoolName').textContent=String(S.emis)==='700310854'?'WHS':String(S.emis)==='911360870'?'GSHS':String(S.emis)==='911360825'?'SHIRILELE':'EMIS '+S.emis;
+// Grace banner
+(function(){let sub=null;try{sub=JSON.parse(localStorage.getItem('makhanani_sub')||'null')}catch(e){}if(!sub||['SUPER_ADMIN','ADMIN'].includes(S.role))return;let b=document.createElement('div');if(sub.expiredDays>0&&sub.expiredDays<=7){b.className='bg-orange-500 text-white text-center font-black text-xs p-2 rounded mt-2';b.textContent='⚠️ GRACE — Expired '+sub.expiredDays+' days ago • '+(7-sub.expiredDays)+' days left before LOCK • Renew now';}else if(sub.daysLeft>=0&&sub.daysLeft<=30){b.className='bg-yellow-400 text-black text-center font-black text-xs p-2 rounded mt-2';b.textContent='⚠️ Subscription expires in '+sub.daysLeft+' days ('+sub.expiresAt+')';}else return;document.getElementById('graceBanner').appendChild(b);})();
+let deptMap={English:'Languages',Afrikaans:'Languages',IsiZulu:'Languages',Mathematics:'Maths & Science','Physical Sciences':'Maths & Science','Life Sciences':'Maths & Science',Accounting:'Commerce','Business Studies':'Commerce',Economics:'Commerce',History:'Humanities',Geography:'Humanities','Life Orientation':'Humanities'};
+function guessSubject(t){t=(t||'').toLowerCase();for(let s of Object.keys(deptMap))if(t.includes(s.toLowerCase()))return s;return 'General'}
+function getSubject(b){return (b.subject&&b.subject!=='undefined')?b.subject:guessSubject(b.title)}
+function getDept(b){return (b.department&&b.department!=='undefined')?b.department:(deptMap[getSubject(b)]||'General')}
+function pct(a,t){return t?Math.round(a/t*100):0}
+let books=[],learners=[],depts=[];
+onSnapshot(query(collection(db,'departments'),where('emis','==',String(S.emis))),s=>{depts=s.docs.map(d=>d.data());depts.forEach(d=>(d.subjects||[]).forEach(sub=>deptMap[sub]=d.name));let sel=document.getElementById('fDept');sel.innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option>${d.name}</option>`).join('');});
+onSnapshot(query(collection(db,'books'),where('emis','==',String(S.emis))),s=>{books=s.docs.map(d=>({id:d.id,...d.data()}));renderBooks()});
+onSnapshot(query(collection(db,'learners'),where('emis','==',String(S.emis))),s=>{learners=s.docs.map(d=>d.data());document.getElementById('lTotal').textContent=learners.length;document.getElementById('learnersList').innerHTML=learners.slice(0,50).map(l=>`<div class="border rounded p-1 flex justify-between"><span><b>${l.name||l.learnerName}</b> • ID ${l.learnerId||l.id} • ${l.class} • Grade ${l.grade}</span></div>`).join('')});
+window.renderBooks=()=>{let q=(document.getElementById('search').value||'').toLowerCase(),fd=document.getElementById('fDept').value,fs=document.getElementById('fStatus').value;let list=books.filter(b=>{if(fd&&getDept(b)!==fd)return false;if(fs&&b.status!==fs)return false;if(q&&((b.title||'')+' '+(b.bookNumber||'')+' '+(b.barcode||'')+' '+getSubject(b)+' '+(b.grade||'')).toLowerCase().includes(q))return true;if(!q)return true;return false});let total=books.length,av=books.filter(b=>b.status==='AVAILABLE').length,out=books.filter(b=>b.status==='ISSUED').length;document.getElementById('tTotal').textContent=total;document.getElementById('tAvail').textContent=av;document.getElementById('tOut').textContent=out;document.getElementById('tRetr').textContent=pct(av,total)+'%';document.getElementById('booksList').innerHTML=list.slice(0,100).map(b=>`<div class="border rounded p-2 flex justify-between flex-wrap gap-1"><span><b>${b.title}</b> • ${b.bookNumber||b.barcode||b.id} • ${getSubject(b)} • Grade ${b.grade} • ${getDept(b)} • <b class="${b.status==='AVAILABLE'?'text-green-600':'text-orange-600'}">${b.status}</b> ${b.status==='ISSUED'?'• To: '+(b.learnerName||b.issuedTo||'')+' ('+(b.learnerId||'')+')':''}</span><span><button onclick="fillIssue('${b.id}')" class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs font-black">FILL</button></span></div>`).join('')||'No books'};
+window.fillIssue=id=>{let b=books.find(x=>x.id===id);if(!b)return;document.getElementById('iBookNo').value=b.bookNumber||b.barcode||b.id;document.getElementById('iTitle').value=b.title;if(b.status==='ISSUED'){document.getElementById('iLearnerName').value=b.learnerName||b.issuedTo||'';document.getElementById('iLearnerId').value=b.learnerId||'';document.getElementById('iClass').value=b.issuedClass||b.class||''}document.getElementById('iBookNo').scrollIntoView()};
+document.getElementById('iBookNo').addEventListener('change',e=>{let b=books.find(x=>(x.bookNumber||x.barcode||x.id)===e.target.value.trim());if(b)document.getElementById('iTitle').value=b.title});
+document.getElementById('iLearnerId').addEventListener('change',e=>{let l=learners.find(x=>String(x.learnerId||x.id)===e.target.value.trim());if(l){document.getElementById('iLearnerName').value=l.name||l.learnerName;document.getElementById('iClass').value=l.class}});
+window.doIssue=async()=>{let bookNo=document.getElementById('iBookNo').value.trim(),name=document.getElementById('iLearnerName').value.trim(),lid=document.getElementById('iLearnerId').value.trim(),cls=document.getElementById('iClass').value.trim().toUpperCase(),title=document.getElementById('iTitle').value.trim(),cond=document.getElementById('iCond').value;if(!bookNo||!name||!lid){document.getElementById('iMsg').textContent='❌ Book No + Learner Name + Learner ID required';return}let b=books.find(x=>(x.bookNumber||x.barcode||x.id)===bookNo);if(!b){document.getElementById('iMsg').textContent='❌ Book not found: '+bookNo;return}if(b.status==='ISSUED'){document.getElementById('iMsg').textContent='❌ Already ISSUED to '+(b.learnerName||'');return}let today=new Date().toISOString().slice(0,10);await updateDoc(doc(db,'books',b.id),{status:'ISSUED',learnerName:name,learnerId:lid,issuedTo:name,issuedClass:cls,issuedDate:today,condition:cond,emis:String(S.emis)});await addDoc(collection(db,'issues'),{emis:String(S.emis),learnerName:name,learnerId:lid,class:cls,title:title||b.title,bookNumber:bookNo,subject:getSubject(b),grade:b.grade,department:getDept(b),type:'ISSUE',date:today,condition:cond,by:S.name,createdAt:new Date().toISOString()});document.getElementById('iMsg').textContent='✅ ISSUED '+bookNo+' to '+name+' on '+today;};
+window.doRetrieve=async()=>{let bookNo=document.getElementById('iBookNo').value.trim(),name=document.getElementById('iLearnerName').value.trim(),lid=document.getElementById('iLearnerId').value.trim(),cls=document.getElementById('iClass').value.trim().toUpperCase(),title=document.getElementById('iTitle').value.trim(),cond=document.getElementById('iCond').value;if(!bookNo){document.getElementById('iMsg').textContent='❌ Book No required';return}let b=books.find(x=>(x.bookNumber||x.barcode||x.id)===bookNo);if(!b){document.getElementById('iMsg').textContent='❌ Book not found';return}if(b.status!=='ISSUED'){document.getElementById('iMsg').textContent='❌ Book is already AVAILABLE';return}let today=new Date().toISOString().slice(0,10);await updateDoc(doc(db,'books',b.id),{status:'AVAILABLE',learnerName:'',learnerId:'',issuedTo:'',issuedClass:'',issuedDate:'',condition:cond});await addDoc(collection(db,'issues'),{emis:String(S.emis),learnerName:name||b.learnerName||b.issuedTo||'—',learnerId:lid||b.learnerId||'—',class:cls||b.issuedClass||'—',title:title||b.title,bookNumber:bookNo,subject:getSubject(b),grade:b.grade,department:getDept(b),type:'RETRIEVE',date:today,condition:cond,by:S.name,createdAt:new Date().toISOString()});document.getElementById('iMsg').textContent='✅ RETRIEVED '+bookNo+' from '+(name||b.learnerName)+' on '+today;};
+window.addBook=async()=>{let title=document.getElementById('bTitle').value.trim(),bookNo=document.getElementById('bBookNo').value.trim(),subj=document.getElementById('bSubject').value.trim()||guessSubject(title),grade=document.getElementById('bGrade').value.trim(),dept=document.getElementById('bDept').value.trim()||deptMap[subj]||'General',cond=document.getElementById('bCond').value;if(!title||!bookNo){document.getElementById('bMsg').textContent='❌ Title + Book No required';return}await setDoc(doc(db,'books',String(S.emis)+'_'+bookNo),{emis:String(S.emis),title,bookNumber:bookNo,barcode:bookNo,subject:subj,grade,department:dept,status:'AVAILABLE',condition:cond,createdAt:new Date().toISOString(),by:S.name},{merge:true});document.getElementById('bMsg').textContent='✅ Added '+title+' '+bookNo;['bTitle','bBookNo','bSubject','bGrade','bDept'].forEach(i=>document.getElementById(i).value='')};
+window.addLearner=async()=>{let name=document.getElementById('lName').value.trim(),id=document.getElementById('lId').value.trim(),cls=document.getElementById('lClass').value.trim().toUpperCase(),grade=document.getElementById('lGrade').value.trim();if(!name||!id){document.getElementById('lMsg').textContent='❌ Name + Learner ID required';return}await setDoc(doc(db,'learners',String(S.emis)+'_'+id),{emis:String(S.emis),name,learnerName:name,learnerId:id,class:cls,grade,createdAt:new Date().toISOString()},{merge:true});document.getElementById('lMsg').textContent='✅ Added learner '+name;['lName','lId','lClass','lGrade'].forEach(i=>document.getElementById(i).value='')};
 </script></body></html>
