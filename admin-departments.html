@@ -1,0 +1,62 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — Departments</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 p-3"><div class="max-w-5xl mx-auto"><script>let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');if(!S||!['ADMIN','SUPER_ADMIN'].includes(S.role))location.href='login.html';</script>
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between"><div><h1 class="font-black text-xl">⚙️ Admin — Departments & Subjects</h1><p class="text-xs" id="who"></p></div><div class="flex gap-1"><a href="stock.html" class="bg-blue-500 px-2 py-1 rounded font-black text-xs">📦 STOCK</a><button onclick="logout()" class="bg-red-600 px-2 py-1 rounded font-black text-xs">LOGOUT</button><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
+
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">➕ Create / Edit Department</h2><p class="text-xs text-gray-500">Example: Commerce → Subjects: Accounting, Business Studies, Economics, EMS. HOD + Teachers are allocated by Email / Name. Stock will then filter HODs and Teachers by this.</p>
+<input id="deptName" placeholder="Department Name — e.g. Commerce" class="border-2 rounded p-2 w-full mt-2">
+<input id="deptSubjects" placeholder="Subjects — comma separated: Accounting, Business Studies, Economics" class="border-2 rounded p-2 w-full mt-2">
+<input id="deptHod" placeholder="HOD Name / Email — e.g. Mrs Nkambule" class="border-2 rounded p-2 w-full mt-2">
+<input id="deptTeachers" placeholder="Teachers — comma separated names: Mr Dlamini, Ms Mokoena" class="border-2 rounded p-2 w-full mt-2">
+<div class="flex gap-2 mt-2"><select id="emisSel" class="border-2 rounded p-2 font-black"><option value="700310854">WHS — 700310854</option><option value="911360870">GSHS — 911360870</option></select><button onclick="saveDept()" class="bg-black text-white flex-1 py-2 rounded font-black">💾 SAVE DEPARTMENT</button></div><p id="msg" class="text-sm font-bold mt-1"></p>
+<p class="text-xs mt-2 font-bold">Quick presets:</p><div class="flex gap-1 flex-wrap mt-1">
+<button onclick="preset('Languages','English, Afrikaans, IsiZulu')" class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">Languages</button>
+<button onclick="preset('Maths & Science','Mathematics, Physical Sciences, Life Sciences, Natural Sciences, Technology')" class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">Maths & Science</button>
+<button onclick="preset('Commerce','Accounting, Business Studies, Economics, Economic and Management Sciences')" class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">Commerce</button>
+<button onclick="preset('Humanities','History, Geography, Life Orientation, Social Sciences')" class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">Humanities</button>
+</div></div>
+
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">📋 Existing Departments — Click to Edit</h2><div id="list" class="mt-2 space-y-2"></div></div>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">👩🏾‍🏫 Allocate Teacher to Department + Classes</h2><p class="text-xs text-gray-500">This updates the teacher's profile so Stock + Teacher page filter correctly. Teacher must already exist in Users.</p>
+<input id="allocTeacher" placeholder="Teacher Name or Email — must match Users" class="border-2 rounded p-2 w-full mt-2">
+<input id="allocDepts" placeholder="Departments — e.g. Commerce, Humanities" class="border-2 rounded p-2 w-full mt-2">
+<input id="allocClasses" placeholder="Classes — e.g. 11A, 11B, 10C (multiple grades/classes allowed)" class="border-2 rounded p-2 w-full mt-2">
+<input id="allocSubjects" placeholder="Subjects — e.g. Accounting, Economics" class="border-2 rounded p-2 w-full mt-2">
+<button onclick="allocTeacher()" class="bg-blue-600 text-white w-full py-2 rounded font-black mt-2">✅ ALLOCATE TO TEACHER</button><p id="allocMsg" class="text-sm font-bold mt-1"></p></div>
+</div>
+<script type="module">
+import {initializeApp} from 'firebase/app';import {getFirestore,collection,query,where,onSnapshot,doc,setDoc,updateDoc,getDocs,deleteDoc} from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};const db=getFirestore(initializeApp(cfg));
+window.logout=()=>{localStorage.removeItem('makhanani_session');sessionStorage.clear();location.href='login.html'};
+document.getElementById('who').textContent=S.name+' • '+S.role+' • EMIS '+S.emis;
+window.preset=(n,subs)=>{document.getElementById('deptName').value=n;document.getElementById('deptSubjects').value=subs};
+let editingId=null;
+window.saveDept=async()=>{
+  let name=document.getElementById('deptName').value.trim();let emis=document.getElementById('emisSel').value;
+  if(!name){document.getElementById('msg').textContent='❌ Enter department name';return}
+  let subjects=document.getElementById('deptSubjects').value.split(',').map(s=>s.trim()).filter(Boolean);
+  let hod=document.getElementById('deptHod').value.trim();
+  let teachers=document.getElementById('deptTeachers').value.split(',').map(s=>s.trim()).filter(Boolean);
+  let id=editingId|| (emis+'_'+name.replace(/\s+/g,'_'));
+  await setDoc(doc(db,'departments',id),{emis:String(emis),name,subjects,hod,teachers,updatedAt:new Date().toISOString(),updatedBy:S.name},{merge:true});
+  document.getElementById('msg').textContent='✅ Saved Department: '+name+' — Subjects: '+subjects.join(', ');
+  editingId=null;document.getElementById('deptName').value='';document.getElementById('deptSubjects').value='';document.getElementById('deptHod').value='';document.getElementById('deptTeachers').value='';
+};
+onSnapshot(query(collection(db,'departments')),s=>{
+  let list=s.docs.map(d=>({id:d.id,...d.data()}));
+  document.getElementById('list').innerHTML=list.map(d=>`<div class="border rounded p-2"><div class="flex justify-between"><b>${d.name}</b><span class="text-xs">EMIS ${d.emis}</span></div><p class="text-sm">Subjects: ${(d.subjects||[]).join(', ')||'—'}</p><p class="text-sm">HOD: ${d.hod||'—'} • Teachers: ${(d.teachers||[]).join(', ')||'—'}</p><div class="flex gap-1 mt-1"><button onclick="editDept('${d.id}')" class="bg-blue-600 text-white px-2 py-1 rounded text-xs font-black">✏️ EDIT</button><button onclick="delDept('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded text-xs font-black">🗑️ DELETE</button></div></div>`).join('')||'No departments yet — create with presets above';
+  window._depts=list;
+});
+window.editDept=id=>{let d=window._depts.find(x=>x.id===id);if(!d)return;editingId=id;document.getElementById('deptName').value=d.name;document.getElementById('deptSubjects').value=(d.subjects||[]).join(', ');document.getElementById('deptHod').value=d.hod||'';document.getElementById('deptTeachers').value=(d.teachers||[]).join(', ');document.getElementById('emisSel').value=d.emis;document.getElementById('deptName').scrollIntoView()};
+window.delDept=async id=>{if(!confirm('Delete department?'))return;await deleteDoc(doc(db,'departments',id))};
+window.allocTeacher=async()=>{
+  let name=document.getElementById('allocTeacher').value.trim();if(!name){document.getElementById('allocMsg').textContent='❌ Enter teacher name/email';return}
+  let depts=document.getElementById('allocDepts').value.split(',').map(s=>s.trim()).filter(Boolean);
+  let classes=document.getElementById('allocClasses').value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+  let subjects=document.getElementById('allocSubjects').value.split(',').map(s=>s.trim()).filter(Boolean);
+  // Find user by name or email
+  let qs=await getDocs(collection(db,'users'));let found=null;qs.forEach(d=>{let u=d.data();if((u.name&&u.name.toLowerCase().includes(name.toLowerCase()))||(u.email&&u.email.toLowerCase()===name.toLowerCase())) found={id:d.id,...u}});
+  if(!found){document.getElementById('allocMsg').textContent='❌ Teacher not found in Users: '+name+' — Check spelling in Users';return}
+  await updateDoc(doc(db,'users',found.id),{departments:depts,classes:classes,subjects:subjects,updatedAt:new Date().toISOString()});
+  document.getElementById('allocMsg').textContent=`✅ Allocated ${found.name} → Depts: ${depts.join(', ')} • Classes: ${classes.join(', ')} • Subjects: ${subjects.join(', ')} — Ask teacher to LOGOUT + LOGIN again to see new scope`;
+};
+</script></body></html>
