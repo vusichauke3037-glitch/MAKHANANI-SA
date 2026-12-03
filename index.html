@@ -1,1 +1,60 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script></head><body class="bg-gray-100 p-3"><div class="max-w-4xl mx-auto"><script>let S=null;try{S=JSON.parse(localStorage.getItem('makhanani_session')||'null')}catch(e){}if(!S)location.href='login.html';async function makLogout(){const {getAuth,signOut}=await import('firebase/auth');try{await signOut(getAuth())}catch(e){}localStorage.removeItem('makhanani_session');location.href='login.html'}</script><div class="bg-black text-white rounded-2xl p-4 flex justify-between"><div><h1 class="font-black text-2xl">MAKHANANI LTSM</h1><p class="text-xs" id="who"></p><p class="text-[10px] text-yellow-400">XINTIMANI GROUP • Reg 2026/934898/07 • www.xintimani.co.za</p></div><button onclick="makLogout()" class="bg-red-600 px-3 py-1 rounded font-black text-xs h-fit">LOGOUT</button></div><div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3" id="menu"></div><div class="bg-black text-white rounded-2xl p-4 mt-3 text-center text-xs"><p>We TRACK textbooks — We do NOT supply textbooks.</p></div></div><script>document.getElementById('who').textContent=S.name+' • '+S.role+' • EMIS '+S.emis;const all=[['super-admin.html','👑 SUPER ADMIN','All schools'],['admin.html','⚙️ ADMIN','Own school users'],['principal.html','🎓 PRINCIPAL','Stats + Reports'],['librarian.html','📚 LIBRARIAN','Stock + Add/Edit'],['hod.html','👩🏾‍🏫 HOD','Approve'],['teacher.html','👨🏾‍🏫 TEACHER','Request + Issue'],['parent.html','👨‍👩‍👧 PARENT','My child'],['stock.html','📦 STOCK','By title'],['barcode.html','🖨️ BARCODE','A4 3x5'],['scanner.html','📷 SCANNER','Scan Issue'],['bulk-issue.html','📖 BULK ISSUE','1 Learner, many books'],['bulk-issue-class.html','📖 BULK ISSUE CLASS','Whole class auto-split'],['bulk-return.html','📥 BULK RETURN','Anyone, many books'],['attendance.html','📋 ATTENDANCE','Register']];let show=all;if(S.role==='PARENT')show=all.filter(x=>['parent.html','bulk-return.html'].includes(x[0]));if(S.role==='TEACHER')show=all.filter(x=>['teacher.html','bulk-issue.html','bulk-issue-class.html','bulk-return.html','attendance.html','stock.html'].includes(x[0]));if(S.role==='LIBRARIAN')show=all.filter(x=>['librarian.html','stock.html','barcode.html','scanner.html','bulk-issue.html','bulk-issue-class.html','bulk-return.html'].includes(x[0]));if(S.role==='HOD')show=all.filter(x=>['hod.html','bulk-issue.html','bulk-issue-class.html','bulk-return.html','attendance.html'].includes(x[0]));document.getElementById('menu').innerHTML=show.map(a=>`<a href="${a[0]}" class="bg-white rounded-2xl p-4 shadow text-center"><p class="text-2xl">${a[1].split(' ')[0]}</p><p class="font-black text-sm">${a[1]}</p><p class="text-xs text-gray-500">${a[2]}</p></a>`).join('');</script></body></html>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Makhanani LTSM — Home</title><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-gray-100 p-3"><div class="max-w-4xl mx-auto">
+<script>
+// 1. MUST BE LOGGED IN — if no session, go to login
+let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');
+if(!S) location.href='login.html';
+
+// 2. LOGOUT — THIS IS THE FIX
+function logout(){
+  // Clear EVERYTHING that could keep you logged in
+  localStorage.removeItem('makhanani_session');
+  localStorage.removeItem('makhanani_user');
+  localStorage.removeItem('user');
+  sessionStorage.clear();
+  // Force reload to login, no back-button trick
+  location.href='login.html';
+  // Extra safety: if browser tries to go back, it will hit the check above and bounce to login
+}
+window.logout=logout;
+</script>
+
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between items-start gap-2">
+  <div>
+    <h1 class="font-black text-xl">MAKHANANI LTSM</h1>
+    <p class="text-xs" id="who"></p>
+    <p class="text-[10px] text-gray-400">XINTIMANI GROUP • Reg 2026/934898/07 • www.xintimani.co.za</p>
+  </div>
+  <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded font-black text-xs shrink-0">LOGOUT</button>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3" id="cards"></div>
+
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center text-xs">
+  <p class="font-black">XINTIMANI GROUP • Reg 2026/934898/07</p>
+  <p>We TRACK textbooks — We do NOT supply textbooks.</p>
+</div>
+</div>
+
+<script>
+document.getElementById('who').textContent=S.name+' • '+S.role+' • EMIS '+S.emis;
+
+let all=[
+  {t:'TEACHER', d:'Request + Issue', href:'teacher.html', roles:['TEACHER','HOD','PRINCIPAL','ADMIN','SUPER_ADMIN'], c:'bg-blue-600', e:'👨🏾‍🏫'},
+  {t:'HOD', d:'Approve + Issue', href:'hod.html', roles:['HOD','PRINCIPAL','ADMIN','SUPER_ADMIN'], c:'bg-purple-600', e:'👩🏾‍🏫'},
+  {t:'PRINCIPAL', d:'Dashboard', href:'principal.html', roles:['PRINCIPAL','ADMIN','SUPER_ADMIN'], c:'bg-black', e:'👨🏾‍💼'},
+  {t:'LIBRARIAN', d:'Stock + Add / Edit', href:'librarian.html', roles:['LIBRARIAN','SUPER_ADMIN'], c:'bg-pink-600', e:'📚'},
+  {t:'STOCK', d:'By Title', href:'stock.html', roles:['TEACHER','HOD','LIBRARIAN','PRINCIPAL','ADMIN','SUPER_ADMIN','PARENT'], c:'bg-yellow-400 text-black', e:'📦'},
+  {t:'BULK ISSUE', d:'1 Learner, many books', href:'bulk-issue.html', roles:['TEACHER','HOD','LIBRARIAN','PRINCIPAL','ADMIN','SUPER_ADMIN'], c:'bg-blue-500', e:'📖'},
+  {t:'BULK ISSUE CLASS', d:'Whole class auto-split', href:'bulk-issue-class.html', roles:['TEACHER','HOD','LIBRARIAN','PRINCIPAL','ADMIN','SUPER_ADMIN'], c:'bg-purple-500', e:'📖'},
+  {t:'BULK RETURN', d:'Anyone, many books', href:'bulk-return.html', roles:['TEACHER','HOD','LIBRARIAN','PRINCIPAL','ADMIN','SUPER_ADMIN'], c:'bg-green-600', e:'📥'},
+  {t:'ATTENDANCE', d:'Register', href:'teacher.html', roles:['TEACHER','HOD','PRINCIPAL','ADMIN','SUPER_ADMIN'], c:'bg-orange-500', e:'📋'},
+  {t:'PARENT', d:'My Children', href:'parent.html', roles:['PARENT','SUPER_ADMIN'], c:'bg-teal-600', e:'👨‍👩‍👧'},
+  {t:'SUPER ADMIN', d:'All Schools', href:'super-admin.html', roles:['SUPER_ADMIN'], c:'bg-red-600', e:'⚙️'},
+];
+
+document.getElementById('cards').innerHTML=all.filter(c=>c.roles.includes(S.role)).map(c=>`<a href="${c.href}" class="bg-white rounded-2xl p-4 text-center shadow hover:shadow-lg"><div class="text-3xl">${c.e}</div><p class="font-black mt-1">${c.t}</p><p class="text-xs text-gray-500">${c.d}</p></a>`).join('');
+
+// Safety: if user presses Back after logout, bounce to login
+window.addEventListener('pageshow', e=>{ if(!localStorage.getItem('makhanani_session')) location.href='login.html'; });
+</script></body></html>
