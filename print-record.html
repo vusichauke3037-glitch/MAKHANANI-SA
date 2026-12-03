@@ -1,0 +1,249 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Print Record — Issue / Retrieve — Makhanani</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
+<style>
+@media print{
+  body{background:white !important}
+  .no-print{display:none !important}
+  .print-area{box-shadow:none !important;border:none !important;margin:0 !important;padding:0 !important}
+  table{font-size:11px !important}
+  th,td{padding:4px 5px !important}
+  @page{size:A4 landscape;margin:10mm}
+}
+</style></head>
+<body class="bg-gray-100 p-3"><div class="max-w-6xl mx-auto"><script>let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');if(!S)location.href='login.html';</script>
+
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between flex-wrap gap-2 no-print"><div><h1 class="font-black text-xl">🖨️ Print Record — Issue / Retrieve</h1><p class="text-xs" id="who"></p></div><div class="flex gap-1 flex-wrap"><button onclick="window.print()" class="bg-green-600 px-3 py-1 rounded font-black text-xs">🖨️ PRINT THIS PAGE</button><a href="librarian.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">📚 LIBRARIAN</a><a href="stock.html" class="bg-blue-500 px-2 py-1 rounded font-black text-xs">📦 STOCK</a><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
+
+<!-- FILTERS — NO PRINT -->
+<div class="bg-white rounded-2xl p-4 mt-3 no-print"><h2 class="font-black">🔍 Filter Record</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+<select id="fType" class="border-2 rounded p-2 font-black"><option value="ALL">ALL — Issue + Retrieve</option><option value="ISSUE">📤 ISSUE Only</option><option value="RETRIEVE">📥 RETRIEVE Only</option></select>
+<select id="fEmis" class="border-2 rounded p-2 font-black"><option value="ALL">ALL SCHOOLS</option><option value="700310854">WHS — 700310854</option><option value="911360870">GSHS — 911360870</option><option value="911360825">SHIRILELE — 911360825</option></select>
+<input id="fClass" placeholder="Class — e.g. 11A (leave blank = all)" class="border-2 rounded p-2">
+<input id="fSearch" placeholder="Search — Learner name / ID / Title / Book No" class="border-2 rounded p-2">
+<input id="fDate" type="date" class="border-2 rounded p-2">
+<select id="fGrade" class="border-2 rounded p-2"><option value="">All Grades</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+<input id="fTitle" placeholder="Textbook Title — e.g. Accounting" class="border-2 rounded p-2">
+<input id="fBookNo" placeholder="Textbook Number — e.g. WHS-0001" class="border-2 rounded p-2">
+</div>
+<div class="flex gap-2 mt-2 flex-wrap">
+<button onclick="render()" class="bg-black text-white px-4 py-2 rounded font-black text-sm">🔍 SHOW RECORD</button>
+<button onclick="todayOnly()" class="bg-blue-600 text-white px-4 py-2 rounded font-black text-sm">📅 TODAY ONLY</button>
+<button onclick="clearFilters()" class="bg-gray-200 px-4 py-2 rounded font-black text-sm">CLEAR</button>
+<button onclick="window.print()" class="bg-green-600 text-white px-4 py-2 rounded font-black text-sm">🖨️ PRINT</button>
+</div>
+<p class="text-xs text-gray-500 mt-1">Auto Date = date of Issue / Retrieve from system. Signature column is blank for learner to sign on paper. Print in Landscape for best fit.</p>
+<p id="countMsg" class="text-sm font-bold mt-1"></p>
+</div>
+
+<!-- PRINT AREA -->
+<div class="bg-white rounded-2xl p-4 mt-3 print-area" id="printArea">
+  <div class="text-center border-b-2 border-black pb-2">
+    <p class="text-[10px] font-black tracking-widest">XINTIMANI GROUP • Reg 2026/934898/07 • www.xintimani.co.za</p>
+    <h1 class="font-black text-2xl">MAKHANANI LTSM — TEXTBOOK ISSUE / RETRIEVE RECORD</h1>
+    <p class="text-sm"><b id="pSchool">—</b> • EMIS <span id="pEmis">—</span> • <span id="pTypeLabel">ISSUE + RETRIEVE</span></p>
+    <p class="text-xs">Class: <b id="pClass">ALL</b> • Grade: <b id="pGrade">ALL</b> • Date Filter: <b id="pDate">ALL DATES</b> • Printed: <b id="pPrinted">—</b></p>
+  </div>
+
+  <table class="w-full border-collapse border border-black mt-3 text-sm">
+    <thead><tr class="bg-gray-200">
+      <th class="border border-black p-1 text-left w-[30px]">#</th>
+      <th class="border border-black p-1 text-left">Full Names</th>
+      <th class="border border-black p-1 text-left">Learner ID</th>
+      <th class="border border-black p-1 text-left">Class</th>
+      <th class="border border-black p-1 text-left">Textbook Title</th>
+      <th class="border border-black p-1 text-left">Textbook Number</th>
+      <th class="border border-black p-1 text-left">Issue / Retrieve</th>
+      <th class="border border-black p-1 text-left">Auto Date</th>
+      <th class="border border-black p-1 text-left">Condition</th>
+      <th class="border border-black p-1 text-left w-[130px]">Learner Signature</th>
+      <th class="border border-black p-1 text-left w-[130px]">Teacher / Librarian Signature</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <p id="emptyMsg" class="text-center text-gray-500 py-4 hidden">No records found for this filter.</p>
+
+  <div class="grid grid-cols-3 gap-4 mt-6 text-sm">
+    <div><p class="font-black">Prepared By (Librarian / Teacher)</p><p class="mt-6 border-t border-black pt-1">Full Name: ___________________________</p><p class="mt-3">Signature: ___________________________</p><p class="mt-1">Date: ___________________________</p></div>
+    <div><p class="font-black">Checked By (HOD)</p><p class="mt-6 border-t border-black pt-1">Full Name: ___________________________</p><p class="mt-3">Signature: ___________________________</p><p class="mt-1">Date: ___________________________</p></div>
+    <div><p class="font-black">Approved By (Principal)</p><p class="mt-6 border-t border-black pt-1">Full Name: ___________________________</p><p class="mt-3">Signature: ___________________________</p><p class="mt-1">Date: ___________________________</p></div>
+  </div>
+
+  <p class="text-center text-[10px] text-gray-500 mt-4 border-t pt-2">Makhanani LTSM • Xintimani Group Holdings (Pty) Ltd • This record is proof of textbook issue / return. Learner is responsible for textbook until retrieved. Lost / damaged textbook must be reported immediately.</p>
+</div>
+
+<!-- MANUAL ADD — NO PRINT — for paper records not yet in system -->
+<div class="bg-white rounded-2xl p-4 mt-3 no-print"><h2 class="font-black">✍️ Add Manual Row (for printing only — not saved)</h2><p class="text-xs text-gray-500">Use this if the issue was done on paper and not yet in the system. It will appear in the printout above, but not in Firestore.</p>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2"><input id="mName" placeholder="Full Names" class="border-2 rounded p-2"><input id="mId" placeholder="Learner ID" class="border-2 rounded p-2"><input id="mClass" placeholder="Class — 11A" class="border-2 rounded p-2"><input id="mTitle" placeholder="Textbook Title" class="border-2 rounded p-2"><input id="mBookNo" placeholder="Textbook Number" class="border-2 rounded p-2"><select id="mType" class="border-2 rounded p-2"><option>ISSUE</option><option>RETRIEVE</option></select><input id="mDate" type="date" class="border-2 rounded p-2"><input id="mCond" placeholder="Condition — Good / Damaged" class="border-2 rounded p-2"></div>
+<button onclick="addManual()" class="bg-purple-600 text-white w-full py-2 rounded font-black mt-2">➕ ADD TO PRINT RECORD</button></div>
+
+</div>
+
+<script type="module">
+import {initializeApp} from 'firebase/app';import {getFirestore,collection,onSnapshot,query,where} from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};const db=getFirestore(initializeApp(cfg));
+document.getElementById('who').textContent=S.name+' • '+S.role+' • EMIS '+S.emis;
+document.getElementById('pPrinted').textContent=new Date().toLocaleDateString('en-ZA')+' '+new Date().toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'});
+let schoolNames={'700310854':'Wordsworth High School (WHS)','911360870':'George Sonto High School (GSHS)','911360825':'SHIRILELE HIGH SCHOOL'};
+let manual=[];
+
+// Default: if user is not SUPER_ADMIN, lock EMIS to their school
+if(S.role!=='SUPER_ADMIN'){
+  document.getElementById('fEmis').value=String(S.emis);
+  document.getElementById('fEmis').disabled=true;
+  document.getElementById('fEmis').classList.add('bg-gray-100');
+}
+document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('mDate').value=new Date().toISOString().slice(0,10);
+
+let allRecords=[]; // unified: from issues + transactions + books issued
+let booksById={};
+
+function normDate(v){
+  if(!v) return '';
+  if(typeof v==='string') return v.slice(0,10);
+  if(v.seconds) return new Date(v.seconds*1000).toISOString().slice(0,10);
+  if(v instanceof Date) return v.toISOString().slice(0,10);
+  try{ return new Date(v).toISOString().slice(0,10); }catch(e){ return ''; }
+}
+function fmtDate(v){
+  let d=normDate(v); if(!d) return '—';
+  let [y,m,dd]=d.split('-'); return dd+'/'+m+'/'+y;
+}
+function getLearnerName(r){
+  return r.learnerName||r.fullName||r.name||r.learner||r.studentName||((r.learnerFirstName||'')+' '+(r.learnerSurname||'')).trim()||'—';
+}
+function getLearnerId(r){
+  return r.learnerId||r.learnerID||r.idNumber||r.studentId||r.learner_id||'—';
+}
+function getTitle(r){
+  return r.title||r.bookTitle||r.textbookTitle||r.book||'—';
+}
+function getBookNo(r){
+  return r.bookNumber||r.textbookNumber||r.bookNo||r.barcode||r.assetNo||r.copyNumber||r.bookId||'—';
+}
+function getType(r){
+  let t=String(r.type||r.action||r.status||'').toUpperCase();
+  if(t.includes('RETRIEV')||t.includes('RETURN')) return 'RETRIEVE';
+  return 'ISSUE';
+}
+function getClass(r){
+  return r.class||r.learnerClass||r.className||r.gradeClass|| (r.grade?('Grade '+r.grade):'') || '—';
+}
+function getGrade(r){
+  if(r.grade) return String(r.grade);
+  let c=String(getClass(r)); let m=c.match(/(\d+)/); return m?m[1]:'';
+}
+
+// Listen to issues
+onSnapshot(collection(db,'issues'), s=>{
+  let list=s.docs.map(d=>({id:d.id,...d.data(), _src:'issues'}));
+  rebuild(list,'issues');
+});
+// Listen to transactions (if your app uses that name)
+onSnapshot(collection(db,'transactions'), s=>{
+  let list=s.docs.map(d=>({id:d.id,...d.data(), _src:'transactions'}));
+  rebuild(list,'transactions');
+});
+// Listen to books that are ISSUED (fallback — shows current issues)
+onSnapshot(collection(db,'books'), s=>{
+  let list=s.docs.filter(d=>{let b=d.data(); return b.status==='ISSUED' && (b.issuedTo||b.learnerName||b.learnerId)}).map(d=>{let b=d.data(); return {id:d.id, ...b, _src:'books', type:'ISSUE', date:b.issuedDate||b.issuedAt||b.updatedAt, learnerName:b.issuedTo||b.learnerName, learnerId:b.learnerId, title:b.title, bookNumber:b.bookNumber||b.barcode, class:b.issuedClass||b.class, emis:b.emis};});
+  rebuild(list,'books');
+});
+
+let cache={issues:[],transactions:[],books:[]};
+function rebuild(list, key){
+  cache[key]=list;
+  // Merge, dedupe by learnerId+bookNo+date+type
+  let map=new Map();
+  [...cache.issues,...cache.transactions,...cache.books].forEach(r=>{
+    let k=(getLearnerId(r)+'|'+getBookNo(r)+'|'+normDate(r.date||r.issuedDate||r.createdAt||r.timestamp)+'|'+getType(r)).toLowerCase();
+    if(!map.has(k)) map.set(k, r);
+  });
+  allRecords=[...map.values()];
+  render();
+}
+
+window.render=()=>{
+  let fType=document.getElementById('fType').value;
+  let fEmis=document.getElementById('fEmis').value;
+  let fClass=document.getElementById('fClass').value.trim().toUpperCase();
+  let fSearch=document.getElementById('fSearch').value.trim().toLowerCase();
+  let fDate=document.getElementById('fDate').value;
+  let fGrade=document.getElementById('fGrade').value;
+  let fTitle=document.getElementById('fTitle').value.trim().toLowerCase();
+  let fBookNo=document.getElementById('fBookNo').value.trim().toLowerCase();
+
+  let list=[...allRecords];
+
+  // Add manual rows
+  manual.forEach(m=>list.push(m));
+
+  // Filters
+  if(fType!=='ALL') list=list.filter(r=>getType(r)===fType);
+  if(fEmis!=='ALL') list=list.filter(r=>String(r.emis||S.emis)===String(fEmis) || !r.emis); // manual rows have no emis, show them
+  if(fClass) list=list.filter(r=>String(getClass(r)).toUpperCase().includes(fClass));
+  if(fGrade) list=list.filter(r=>getGrade(r)===fGrade);
+  if(fDate) list=list.filter(r=>normDate(r.date||r.issuedDate||r.createdAt||r.timestamp||r._manualDate)==fDate);
+  if(fTitle) list=list.filter(r=>String(getTitle(r)).toLowerCase().includes(fTitle));
+  if(fBookNo) list=list.filter(r=>String(getBookNo(r)).toLowerCase().includes(fBookNo));
+  if(fSearch) list=list.filter(r=> (getLearnerName(r)+' '+getLearnerId(r)+' '+getTitle(r)+' '+getBookNo(r)+' '+getClass(r)).toLowerCase().includes(fSearch));
+
+  // Sort by date desc, then name
+  list.sort((a,b)=> (normDate(b.date||b.issuedDate||b.createdAt||b.timestamp||b._manualDate)||'').localeCompare(normDate(a.date||a.issuedDate||a.createdAt||a.timestamp||a._manualDate)||'') || getLearnerName(a).localeCompare(getLearnerName(b)));
+
+  // Header
+  let emisVal = fEmis==='ALL' ? (S.role==='SUPER_ADMIN'?'ALL SCHOOLS':String(S.emis)) : fEmis;
+  document.getElementById('pSchool').textContent = fEmis==='ALL' ? (S.role==='SUPER_ADMIN'?'ALL SCHOOLS':(schoolNames[String(S.emis)]||'School')) : (schoolNames[emisVal]||'School — '+emisVal);
+  document.getElementById('pEmis').textContent = fEmis==='ALL' ? (S.role==='SUPER_ADMIN'?'ALL':String(S.emis)) : emisVal;
+  document.getElementById('pTypeLabel').textContent = fType==='ALL'?'ISSUE + RETRIEVE':fType;
+  document.getElementById('pClass').textContent = fClass||'ALL';
+  document.getElementById('pGrade').textContent = fGrade||'ALL';
+  document.getElementById('pDate').textContent = fDate?fmtDate(fDate):'ALL DATES';
+
+  document.getElementById('countMsg').textContent='✅ Showing '+list.length+' record(s) • '+list.filter(r=>getType(r)==='ISSUE').length+' Issue • '+list.filter(r=>getType(r)==='RETRIEVE').length+' Retrieve';
+
+  let tbody=document.getElementById('rows');
+  if(!list.length){
+    tbody.innerHTML='';
+    document.getElementById('emptyMsg').classList.remove('hidden');
+  } else {
+    document.getElementById('emptyMsg').classList.add('hidden');
+    tbody.innerHTML=list.map((r,i)=>{
+      let type=getType(r);
+      let badge=type==='ISSUE'?'bg-blue-100':'bg-green-100';
+      return `<tr>
+        <td class="border border-black p-1">${i+1}</td>
+        <td class="border border-black p-1 font-bold">${getLearnerName(r)}</td>
+        <td class="border border-black p-1">${getLearnerId(r)}</td>
+        <td class="border border-black p-1">${getClass(r)}</td>
+        <td class="border border-black p-1">${getTitle(r)}</td>
+        <td class="border border-black p-1 font-bold">${getBookNo(r)}</td>
+        <td class="border border-black p-1"><span class="${badge} px-1 rounded font-bold text-xs">${type}</span></td>
+        <td class="border border-black p-1">${fmtDate(r.date||r.issuedDate||r.createdAt||r.timestamp||r._manualDate)}</td>
+        <td class="border border-black p-1">${r.condition||r.bookCondition||'—'}</td>
+        <td class="border border-black p-1 h-[32px]"></td>
+        <td class="border border-black p-1 h-[32px]"></td>
+      </tr>`;
+    }).join('');
+    // Add 5 blank rows for hand-written entries on paper
+    for(let k=0;k<5;k++){
+      tbody.innerHTML+=`<tr><td class="border border-black p-1">${list.length+k+1}</td><td class="border border-black p-1 h-[32px]"></td><td class="border border-black p-1"></td><td class="border border-black p-1"></td><td class="border border-black p-1"></td><td class="border border-black p-1"></td><td class="border border-black p-1"></td><td class="border border-black p-1"></td><td class="border border-black p-1"></td><td class="border border-black p-1"></td><td class="border border-black p-1"></td></tr>`;
+    }
+  }
+};
+
+window.todayOnly=()=>{ document.getElementById('fDate').value=new Date().toISOString().slice(0,10); render(); };
+window.clearFilters=()=>{ ['fClass','fSearch','fTitle','fBookNo'].forEach(id=>document.getElementById(id).value=''); document.getElementById('fType').value='ALL'; document.getElementById('fGrade').value=''; document.getElementById('fDate').value=''; render(); };
+window.addManual=()=>{
+  let name=document.getElementById('mName').value.trim(), id=document.getElementById('mId').value.trim(), cls=document.getElementById('mClass').value.trim().toUpperCase(), title=document.getElementById('mTitle').value.trim(), bookNo=document.getElementById('mBookNo').value.trim();
+  if(!name||!title){ alert('Enter Full Names + Textbook Title'); return; }
+  manual.push({ learnerName:name, learnerId:id||'—', class:cls||'—', title, bookNumber:bookNo||'—', type:document.getElementById('mType').value, _manualDate:document.getElementById('mDate').value, condition:document.getElementById('mCond').value.trim()||'—', emis:String(S.emis) });
+  ['mName','mId','mClass','mTitle','mBookNo','mCond'].forEach(i=>document.getElementById(i).value='');
+  render();
+};
+// Live filter
+['fType','fEmis','fGrade'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+['fClass','fSearch','fTitle','fBookNo','fDate'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+render();
+</script></body></html>
