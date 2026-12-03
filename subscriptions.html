@@ -1,145 +1,255 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Subscriptions — Makhanani LTSM • Xintimani</title><script src="https://cdn.tailwindcss.com"></script>
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
-<body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Subscriptions — Makhanani</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 p-3"><div class="max-w-6xl mx-auto">
 <script>
-let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');
-if(!S || !['SUPER_ADMIN','ADMIN'].includes(S.role)) location.href='login.html';
-function logout(){ localStorage.removeItem('makhanani_session'); sessionStorage.clear(); location.href='login.html'; }
+// --- ROBUST SESSION — fixes S • undefined • EMIS undefined ---
+let S = null;
+try{ S = JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){ S=null; }
+if(S){
+  S.name = S.name || S.fullName || S.displayName || S.email || 'User';
+  S.emis = String(S.emis || S.EMIS || S.schoolEmis || S.school_id || '');
+  S.role = (S.role || 'TEACHER').toUpperCase();
+  S.departments = S.departments || S.dept || [];
+  S.classes = S.classes || S.class || [];
+  S.subjects = S.subjects || S.subject || [];
+}
+if(!S){
+  alert('No session found — please login again.');
+  location.href='login.html';
+} else if(!['SUPER_ADMIN','ADMIN'].includes(S.role)){
+  alert('Only SUPER_ADMIN / ADMIN can manage subscriptions. You are: '+S.role);
+  location.href='index.html';
+}
+function logout(){ localStorage.removeItem('makhanani_session'); localStorage.removeItem('makhanani_sub'); location.href='login.html'; }
 </script>
-<div class="bg-black text-white rounded-2xl p-4 flex justify-between items-center sticky top-0 z-50"><div class="flex items-center gap-3"><img src="logo.png" class="w-10 h-10 object-contain bg-white rounded-full p-1"><div><p class="text-[10px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • SUBSCRIPTIONS</p><h1 class="font-black text-xl">💳 Subscriptions</h1><p id="who" class="text-xs text-gray-300"></p></div></div><div class="flex gap-1 flex-wrap justify-end">
-<a href="super-admin.html" class="bg-white text-black px-3 py-1 rounded-lg font-black text-xs">← SUPER ADMIN</a>
-<a href="admin.html" class="bg-purple-600 text-white px-3 py-1 rounded-lg font-black text-xs">⚙️ ADMIN</a>
-<a href="xintimani.html" class="bg-yellow-400 text-black px-2 py-1 rounded-lg font-black text-xs">✨ XINTIMANI</a>
-<a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-xs">← HOME</a>
-<a href="pricing.html" class="bg-purple-600 text-white px-3 py-1 rounded-lg font-black text-xs">💰 PRICING →</a>
-<button onclick="logout()" class="bg-red-600 text-white px-2 py-1 rounded-lg font-black text-xs">LOGOUT</button></div></div>
 
-<div class="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3">
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black" id="cTotal">0</p><p class="text-xs text-gray-500">💳 Total Subs</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-green-700" id="cActive">0</p><p class="text-xs text-gray-500">✅ Active</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-orange-700" id="cTrial">0</p><p class="text-xs text-gray-500">🆓 Demo / Trial</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-red-700" id="cExpired">0</p><p class="text-xs text-gray-500">⛔ Expired / Cancelled</p></div>
-<div class="bg-white rounded-xl p-3 text-center shadow"><p class="text-2xl font-black text-pink-600" id="cDonations">0</p><p class="text-xs text-gray-500">🎁 Donations</p></div></div>
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between flex-wrap gap-2 sticky top-0 z-50"><div><h1 class="font-black text-xl">💳 Subscriptions — Makhanani LTSM</h1><p class="text-xs" id="who">Loading...</p></div><div class="flex gap-1 flex-wrap"><a href="super-admin.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">⚙️ SUPER ADMIN</a><a href="pricing.html" class="bg-yellow-400 text-black px-2 py-1 rounded font-black text-xs">💰 PRICING</a><button onclick="logout()" class="bg-red-600 px-2 py-1 rounded font-black text-xs">LOGOUT</button><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
 
-<div class="bg-white rounded-2xl p-4 mt-3 shadow">
-<h2 class="font-black text-xl">➕ New / Renew Subscription</h2><p class="text-xs text-gray-500">Super Admin only. Setup fee = ONCE in lifetime. Demo = FREE. Donation = Premium FREE 12 months for a school in need.</p>
-<p id="emisBanner" class="hidden bg-green-50 border rounded-lg px-3 py-2 text-sm font-bold mt-2"></p>
-<div class="grid md:grid-cols-2 gap-2 mt-3">
-<select id="subEmis" class="border-2 rounded-lg px-3 py-2"><option value="700310854">Wordsworth High School — 700310854</option><option value="911360870">George Sonto High School — 911360870</option><option value="911360825">SHIRILELE HIGH SCHOOL — 911360825</option></select>
-<input id="subSchool" placeholder="School Name — auto-filled" class="border-2 rounded-lg px-3 py-2">
-<select id="subPlan" class="border-2 rounded-lg px-3 py-2"><option>Demo</option><option>Starter</option><option selected>Standard</option><option>Premium</option></select>
-<select id="subStatus" class="border-2 rounded-lg px-3 py-2"><option>DEMO</option><option selected>ACTIVE</option><option>TRIAL</option><option>EXPIRED</option><option>CANCELLED</option></select>
-<input id="subAmount" type="number" placeholder="Subscription R — e.g. 7000" class="border-2 rounded-lg px-3 py-2">
-<input id="subSetup" type="number" placeholder="Setup Fee R — once only — e.g. 4500" class="border-2 rounded-lg px-3 py-2">
-<select id="subBilling" class="border-2 rounded-lg px-3 py-2"><option value="year">Yearly</option><option value="month">Monthly</option></select>
-<select id="subSetupPaid" class="border-2 rounded-lg px-3 py-2"><option value="NO">Setup NOT Paid</option><option value="YES">Setup Already Paid ✅</option></select>
-<select id="subIsDonation" class="border-2 border-pink-400 rounded-lg px-3 py-2 font-bold"><option value="NO">Normal Subscription</option><option value="YES">🎁 Premium Donation — 12 Months</option></select>
-<input id="subDonor" placeholder="Donor Name / Company — if Donation, e.g. Xintimani Group" class="border-2 rounded-lg px-3 py-2">
-<select id="subPeriod" class="border-2 rounded-lg px-3 py-2"><option value="1">1 Month</option><option value="3">3 Months</option><option value="6">6 Months</option><option value="12" selected>12 Months</option></select>
-<input id="subStart" type="date" class="border-2 rounded-lg px-3 py-2">
-<input id="subNotes" placeholder="Notes — e.g. Paid via EFT, Invoice #123" class="border-2 rounded-lg px-3 py-2"></div>
-<p id="firstTotal" class="text-sm font-black mt-2 bg-yellow-50 border rounded-lg px-3 py-2">First Total: R0 — Setup + Subscription</p>
-<p id="donationNote" class="hidden text-sm font-bold mt-2 bg-pink-50 border border-pink-300 rounded-lg px-3 py-2">🎁 DONATION MODE: This school gets Premium FREE for 12 months. Donor pays R14,500 (Setup R5,500 + Year R9,000). School pays R0.</p>
-<button id="saveSubBtn" class="bg-green-600 text-white w-full py-2 rounded-lg font-black mt-2">💾 SAVE SUBSCRIPTION</button><p id="subMsg" class="text-sm font-bold mt-1"></p>
-<div class="bg-purple-50 border rounded-xl p-2 mt-2 text-xs">💡 <b>Pricing:</b> <a href="pricing.html" class="text-purple-700 font-bold underline">pricing.html</a> — Demo FREE • Starter Setup R3,500 + R500/mo or R5,000/yr • Standard Setup R4,500 + R700/mo or R7,000/yr • Premium Setup R5,500 + R900/mo or R9,000/yr • <b>🎁 Donation: Premium 12 Months R14,500 — school gets FREE</b></div></div>
+<!-- SUMMARY -->
+<div class="bg-white rounded-2xl p-4 mt-3"><div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
+<div class="bg-gray-100 rounded p-2"><p class="text-xs font-bold">TOTAL SCHOOLS</p><p class="font-black text-2xl" id="cTotal">—</p></div>
+<div class="bg-green-100 rounded p-2"><p class="text-xs font-bold">ACTIVE</p><p class="font-black text-2xl text-green-600" id="cActive">—</p></div>
+<div class="bg-orange-100 rounded p-2"><p class="text-xs font-bold">IN GRACE</p><p class="font-black text-2xl text-orange-600" id="cGrace">—</p></div>
+<div class="bg-red-100 rounded p-2"><p class="text-xs font-bold">LOCKED</p><p class="font-black text-2xl text-red-600" id="cLocked">—</p></div>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-2 text-center"><div class="bg-blue-100 rounded p-2"><p class="text-xs font-bold">TOTAL REVENUE (Paid)</p><p class="font-black text-xl" id="cRevenue">—</p></div><div class="bg-pink-100 rounded p-2"><p class="text-xs font-bold">DONATIONS GIVEN</p><p class="font-black text-xl" id="cDonations">—</p></div></div>
+<p class="text-xs mt-2">Grace = 7 days after expiry. Day 8 = Locked. Cancelled = Locked immediately. Donation schools pay R0 — donor pays full price.</p>
+</div>
 
-<div class="bg-white rounded-2xl p-4 mt-3 shadow">
-<div class="flex gap-2 flex-wrap items-center justify-between"><h2 class="font-black text-xl">📋 All Subscriptions</h2><div class="flex gap-2"><select id="fStatus" class="border-2 rounded-lg px-2 py-2"><option value="">All Status</option><option>ACTIVE</option><option>DEMO</option><option>TRIAL</option><option>EXPIRED</option><option>CANCELLED</option></select><select id="fPlan" class="border-2 rounded-lg px-2 py-2"><option value="">All Plans</option><option>Demo</option><option>Starter</option><option>Standard</option><option>Premium</option></select><label class="flex items-center gap-1 text-xs font-bold"><input type="checkbox" id="fDonation"> 🎁 Donations Only</label></div></div>
-<div id="subList" class="space-y-2 mt-3 text-sm"></div></div>
-<div class="text-center text-xs text-gray-400 mt-4">Xintimani Group Holdings (Pty) Ltd • 2026/934898/07 • Makhanani LTSM</div></div>
+<!-- ADD / EDIT FORM -->
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">➕ Add / Edit Subscription</h2>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
+<select id="fEmis" class="border-2 rounded p-2 font-black"><option value="700310854">WHS — 700310854</option><option value="911360870">GSHS — 911360870</option><option value="911360825">SHIRILELE — 911360825</option></select>
+<input id="fSchool" placeholder="School Name — e.g. George Sonto High School" class="border-2 rounded p-2">
+<select id="fPlan" class="border-2 rounded p-2 font-black" onchange="planChanged()"><option>Standard — R8,700 / year</option><option>Premium — R14,500 / year</option><option>Premium Donation — 12 Months</option><option>Demo — 1 Month</option><option>Standard — 6 Months</option><option>Premium — 6 Months</option></select>
+<select id="fPeriod" class="border-2 rounded p-2 font-black" onchange="periodChanged()"><option>12 Months</option><option>6 Months</option><option>1 Month</option></select>
+<input id="fStart" type="date" class="border-2 rounded p-2">
+<input id="fEnd" type="date" class="border-2 rounded p-2">
+<select id="fStatus" class="border-2 rounded p-2 font-black"><option>ACTIVE</option><option>DEMO</option><option>TRIAL</option><option>EXPIRED</option><option>CANCELLED</option></select>
+<select id="fDonation" class="border-2 rounded p-2 font-black" onchange="donationChanged()"><option value="NO">Is Donation? — NO</option><option value="YES">Is Donation? — YES 🎁</option></select>
+<input id="fDonor" placeholder="Donor Name — e.g. Xintimani Group Holdings" class="border-2 rounded p-2">
+<input id="fAmount" placeholder="Amount School Pays — R0 if donation" class="border-2 rounded p-2">
+<input id="fPaidBy" placeholder="Paid By — School / Donor" class="border-2 rounded p-2">
+<input id="fNotes" placeholder="Notes — e.g. Paid via EFT 03 Dec" class="border-2 rounded p-2">
+</div>
+<div class="flex gap-2 mt-2 flex-wrap"><button onclick="saveSub()" class="bg-black text-white px-4 py-2 rounded font-black flex-1">💾 SAVE SUBSCRIPTION</button><button onclick="clearForm()" class="bg-gray-200 px-4 py-2 rounded font-black">CLEAR</button></div>
+<p id="formMsg" class="text-sm font-bold mt-1"></p>
+<p class="text-xs text-gray-500">Donation: Plan = Premium Donation, Period = 12 Months, Donation = YES, Amount = 0, Donor = who paid, School Pays R0. That is the GSHS example in your screenshot.</p>
+</div>
+
+<!-- LIST -->
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">📋 All Subscriptions</h2><input id="search" placeholder="Search — School / EMIS / Plan / Donor" oninput="render()" class="border-2 rounded p-2 w-full mt-2"><div id="list" class="mt-2 space-y-2 text-sm"></div></div>
+
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center text-xs"><p class="font-black">XINTIMANI GROUP • Reg 2026/934898/07 • www.xintimani.co.za</p><p>Standard R8,700 / year • Premium R14,500 / year • Donation = School pays R0, Donor pays full Premium</p></div></div>
 
 <script type="module">
-import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, query, orderBy } from 'firebase/firestore';
-const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const db=getFirestore(initializeApp(cfg));
-let allSubs=[], allSchools=[];
-const S=(v,fb='')=> (v===undefined||v===null)? String(fb) : String(v);
-const N=(v,fb=0)=>{ let n=Number(v); return isNaN(n)? fb : n; };
-document.getElementById('who').textContent=S.name+' • '+S.role+' • EMIS '+S.emis;
-// ADMIN can view but only SUPER_ADMIN can save — enforce in save handler
-if(S.role==='ADMIN'){ document.getElementById('saveSubBtn').textContent='👁️ ADMIN VIEW ONLY — SUPER ADMIN CAN SAVE'; }
+import {initializeApp} from 'firebase/app';import {getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc} from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};const db=getFirestore(initializeApp(cfg));
 
-let urlEmis=new URLSearchParams(location.search).get('emis');
-let urlPlan=new URLSearchParams(location.search).get('plan');
-let urlBilling=new URLSearchParams(location.search).get('billing');
-let urlSetup=new URLSearchParams(location.search).get('setup');
-let urlAmount=new URLSearchParams(location.search).get('amount');
-let urlSetupPaid=new URLSearchParams(location.search).get('setupPaid');
-let urlDonation=new URLSearchParams(location.search).get('donation');
-let urlDonor=new URLSearchParams(location.search).get('donor');
-if(urlEmis){ let sel=document.getElementById('subEmis'); let found=[...sel.options].some(o=>o.value===urlEmis); if(!found){ let opt=document.createElement('option'); opt.value=urlEmis; opt.textContent='School — '+urlEmis; sel.appendChild(opt); } sel.value=urlEmis; let b=document.getElementById('emisBanner'); b.classList.remove('hidden'); b.textContent='📌 Opened from Super Admin / Pricing for EMIS: '+urlEmis; }
-if(urlPlan) document.getElementById('subPlan').value=urlPlan;
-if(urlBilling) document.getElementById('subBilling').value=urlBilling;
-if(urlSetup) document.getElementById('subSetup').value=urlSetup;
-if(urlAmount) document.getElementById('subAmount').value=urlAmount;
-if(urlSetupPaid) document.getElementById('subSetupPaid').value=urlSetupPaid;
-if(urlPlan||urlSetup){ let b=document.getElementById('emisBanner'); b.classList.remove('hidden'); b.textContent='📌 From Pricing: Plan '+(urlPlan||'')+' • Setup (once) R'+(urlSetup||'0')+' + '+(urlBilling||'year')+' R'+(urlAmount||'0')+' = First Total R'+(Number(urlSetup||0)+Number(urlAmount||0))+' • Setup Paid: '+(urlSetupPaid||'NO'); }
-if(urlDonation==='YES'){
-  document.getElementById('subIsDonation').value='YES';
-  document.getElementById('subDonor').value=decodeURIComponent(urlDonor||'');
-  let b=document.getElementById('emisBanner'); b.classList.remove('hidden');
-  b.textContent='🎁 PREMIUM DONATION — 12 MONTHS • Donor: '+(urlDonor?decodeURIComponent(urlDonor):'Anonymous')+' • Recipient EMIS: '+(urlEmis||'')+' • Setup R5,500 + Premium R9,000 = R14,500 • School gets Premium FREE';
-  document.getElementById('subStatus').value='ACTIVE'; document.getElementById('subPeriod').value='12'; document.getElementById('subPlan').value='Premium';
-  document.getElementById('donationNote').classList.remove('hidden');
-}
+// Header — uses normalised S, never shows "undefined"
+document.getElementById('who').textContent=(S.name||'User')+' • '+(S.role||'')+' • EMIS '+(S.emis||'—');
+
 let schoolNames={'700310854':'Wordsworth High School','911360870':'George Sonto High School','911360825':'SHIRILELE HIGH SCHOOL'};
-let PLAN_PRICES={Demo:{setup:0,month:0,year:0},Starter:{setup:3500,month:500,year:5000},Standard:{setup:4500,month:700,year:7000},Premium:{setup:5500,month:900,year:9000}};
-function syncSchoolName(){ let emis=document.getElementById('subEmis').value; let known=allSchools.find(s=>String(s.emis)===String(emis)); document.getElementById('subSchool').value=known?.name||schoolNames[emis]||''; }
-function updateFirstTotal(){
-  let setup=N(document.getElementById('subSetup').value,0); let amt=N(document.getElementById('subAmount').value,0); let paid=document.getElementById('subSetupPaid').value; let isDon=document.getElementById('subIsDonation').value==='YES';
-  let effSetup=paid==='YES'?0:setup;
-  document.getElementById('firstTotal').textContent=(isDon?'🎁 DONATION — Donor Pays: R'+(effSetup+amt).toLocaleString()+' • School Pays: R0 • Premium FREE 12 Months':'First Total: R'+(effSetup+amt).toLocaleString()+' — Setup '+(paid==='YES'?'R0 Already Paid ✅':'R'+setup.toLocaleString()+' once')+' + Subscription R'+amt.toLocaleString());
-  document.getElementById('donationNote').classList.toggle('hidden', !isDon);
+let subs=[],editingId=null;
+
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function addMonths(dateStr, months){
+  let d=new Date(dateStr+'T00:00:00'); d.setMonth(d.getMonth()+months); return d.toISOString().slice(0,10);
 }
-document.getElementById('subEmis').addEventListener('change', syncSchoolName);
-document.getElementById('subIsDonation').addEventListener('change', (e)=>{ if(e.target.value==='YES'){ document.getElementById('subPlan').value='Premium'; document.getElementById('subBilling').value='year'; document.getElementById('subSetup').value='5500'; document.getElementById('subAmount').value='9000'; document.getElementById('subPeriod').value='12'; document.getElementById('subStatus').value='ACTIVE'; } updateFirstTotal(); });
-['subPlan','subBilling','subSetup','subAmount','subSetupPaid'].forEach(id=>document.getElementById(id).addEventListener('change', ()=>{
-  if(id==='subPlan'||id==='subBilling'){ let plan=document.getElementById('subPlan').value; let billing=document.getElementById('subBilling').value; let p=PLAN_PRICES[plan]; if(p){ document.getElementById('subAmount').value=billing==='year'?p.year:p.month; if(document.getElementById('subSetupPaid').value!=='YES') document.getElementById('subSetup').value=p.setup; } }
-  updateFirstTotal();
-}));
-document.getElementById('subStart').value=new Date().toISOString().slice(0,10);
-function render(){
-  let fS=document.getElementById('fStatus').value, fP=document.getElementById('fPlan').value, fD=document.getElementById('fDonation').checked;
-  let list=allSubs.filter(s=> (!fS||s.status===fS) && (!fP||s.plan===fP) && (!fD||s.isDonation==='YES'));
-  // ADMIN sees only their school, SUPER_ADMIN sees all
-  if(S.role==='ADMIN') list=list.filter(s=>String(s.emis)===String(S.emis));
-  document.getElementById('cTotal').textContent=S.role==='ADMIN'?allSubs.filter(s=>String(s.emis)===String(S.emis)).length:allSubs.length;
-  document.getElementById('cActive').textContent=allSubs.filter(s=>s.status==='ACTIVE' && (S.role!=='ADMIN'||String(s.emis)===String(S.emis))).length;
-  document.getElementById('cTrial').textContent=allSubs.filter(s=>(s.status==='TRIAL'||s.status==='DEMO') && (S.role!=='ADMIN'||String(s.emis)===String(S.emis))).length;
-  document.getElementById('cExpired').textContent=allSubs.filter(s=>(s.status==='EXPIRED'||s.status==='CANCELLED') && (S.role!=='ADMIN'||String(s.emis)===String(S.emis))).length;
-  document.getElementById('cDonations').textContent=allSubs.filter(s=>s.isDonation==='YES' && (S.role!=='ADMIN'||String(s.emis)===String(S.emis))).length;
-  let el=document.getElementById('subList');
-  el.innerHTML=list.length? list.map(s=>{
-    let badge=s.status==='ACTIVE'?'bg-green-100 text-green-700':(s.status==='TRIAL'||s.status==='DEMO')?'bg-yellow-100 text-yellow-700':s.status==='CANCELLED'?'bg-gray-100':'bg-red-100 text-red-700';
-    let exp=s.expiresAt||s.endDate||'-'; let daysLeft=''; if(exp!=='-'){ let d=Math.ceil((new Date(exp)-new Date())/86400000); daysLeft = d<0? ' • ⛔ Expired '+Math.abs(d)+' days ago' : d<=30? ' • ⚠️ Expires in '+d+' days' : ' • ✅ '+d+' days left'; }
-    let donateBadge=s.isDonation==='YES'?' <span class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded font-bold text-xs">🎁 PREMIUM DONATION 12 MONTHS • Donor: '+S(s.donor||'Anonymous')+' • School Pays R0</span>':'';
-    return `<div class="border rounded-xl p-3 flex justify-between gap-2"><div><b>${S(s.school||schoolNames[s.emis]||'School')}</b> • EMIS ${S(s.emis)}${donateBadge}<br><span class="text-xs"><span class="${badge} px-2 py-0.5 rounded font-bold">${S(s.status)} • ${S(s.plan)}</span> • Sub R${N(s.amount)} • Setup R${N(s.setupFee)} (${S(s.setupPaid||'NO')}) • ${S(s.billing||'year')} • ${S(s.startDate)} → ${exp}${daysLeft}<br>${S(s.notes||'')}</span></div><div class="flex flex-col gap-1 shrink-0">${S.role==='SUPER_ADMIN'?`<button onclick="window._renew('${s.id}')" class="bg-green-600 text-white px-3 py-1 rounded font-bold text-xs">🔁 RENEW +12 MONTHS</button><button onclick="window._activate('${s.id}')" class="bg-black text-white px-3 py-1 rounded font-bold text-xs">✅ ACTIVATE</button><button onclick="window._cancel('${s.id}')" class="bg-red-100 text-red-700 px-3 py-1 rounded font-bold text-xs">⛔ CANCEL</button>`:''}<a href="pricing.html?emis=${S(s.emis)}" class="bg-purple-100 text-purple-700 px-3 py-1 rounded font-bold text-xs text-center">💰 PRICING →</a></div></div>`;
-  }).join('') : '<p class="text-gray-500">No subscriptions yet — add one above.</p>';
+function priceFor(plan, donation){
+  if(donation==='YES') return 0;
+  if(plan.includes('Premium')) return 14500;
+  if(plan.includes('Standard')) return 8700;
+  return 0;
 }
-document.getElementById('saveSubBtn').addEventListener('click', async()=>{
-  if(S.role!=='SUPER_ADMIN'){ alert('⛔ Super Admin only can save. Admin can view.'); return; }
-  let emis=S(document.getElementById('subEmis').value.trim()); let school=S(document.getElementById('subSchool').value.trim()||schoolNames[emis]||'School');
-  let plan=S(document.getElementById('subPlan').value); let status=S(document.getElementById('subStatus').value);
-  let amount=N(document.getElementById('subAmount').value,0); let setupFee=N(document.getElementById('subSetup').value,0); let billing=S(document.getElementById('subBilling').value,'year'); let setupPaid=S(document.getElementById('subSetupPaid').value,'NO');
-  let isDonation=S(document.getElementById('subIsDonation').value,'NO'); let donor=S(document.getElementById('subDonor').value.trim(),'');
-  if(isDonation==='YES'){ plan='Premium'; billing='year'; }
-  let months=N(document.getElementById('subPeriod').value,12); let start=document.getElementById('subStart').value||new Date().toISOString().slice(0,10); let notes=S(document.getElementById('subNotes').value.trim());
-  if(!emis){ document.getElementById('subMsg').innerHTML='❌ Pick EMIS'; return; }
-  if(isDonation==='YES' && !donor){ document.getElementById('subMsg').innerHTML='❌ Enter Donor Name for Donation'; return; }
-  let exp=new Date(start); exp.setMonth(exp.getMonth()+months); let expiresAt=exp.toISOString().slice(0,10);
-  try{
-    let existing=allSubs.find(s=>String(s.emis)===String(emis));
-    let data={school, plan, status, amount, setupFee, setupPaid, billing, isDonation, donor, donationMonths:isDonation==='YES'?12:0, startDate:start, expiresAt, notes, updatedAt:new Date().toISOString(), updatedBy:S.name};
-    if(existing){ await updateDoc(doc(db,'subscriptions',existing.id), data); document.getElementById('subMsg').innerHTML='✅ Updated '+school+' — '+plan+' • '+status+(isDonation==='YES'?' • 🎁 DONATION Donor: '+donor+' • School Pays R0':' • First Total R'+((setupPaid==='YES'?0:setupFee)+amount).toLocaleString())+' • Expires '+expiresAt; }
-    else{ await addDoc(collection(db,'subscriptions'), {...data, emis:String(emis), createdAt:new Date().toISOString(), by:S.name}); document.getElementById('subMsg').innerHTML='✅ Saved '+school+' — '+plan+' • '+status+(isDonation==='YES'?' • 🎁 DONATION Donor: '+donor:'')+' • Expires '+expiresAt; }
-  }catch(e){ document.getElementById('subMsg').innerHTML='❌ '+e.message; }
+function monthsFor(period){
+  if(period.includes('12')) return 12;
+  if(period.includes('6')) return 6;
+  return 1;
+}
+function fmtDate(v){ if(!v) return '—'; let [y,m,d]=String(v).slice(0,10).split('-'); return d+'/'+m+'/'+y; }
+
+window.planChanged=()=>{
+  let plan=document.getElementById('fPlan').value;
+  if(plan.includes('Donation')){
+    document.getElementById('fPeriod').value='12 Months';
+    document.getElementById('fDonation').value='YES';
+    document.getElementById('fStatus').value='ACTIVE';
+    document.getElementById('fAmount').value='0';
+    document.getElementById('fPaidBy').value='Donor';
+    if(!document.getElementById('fDonor').value) document.getElementById('fDonor').value='Xintimani Group Holdings';
+  } else if(plan.includes('Demo')){
+    document.getElementById('fPeriod').value='1 Month';
+    document.getElementById('fDonation').value='NO';
+    document.getElementById('fStatus').value='DEMO';
+  }
+  periodChanged();
+};
+window.periodChanged=()=>{
+  let start=document.getElementById('fStart').value || todayISO();
+  if(!document.getElementById('fStart').value) document.getElementById('fStart').value=start;
+  let months=monthsFor(document.getElementById('fPeriod').value);
+  document.getElementById('fEnd').value=addMonths(start, months);
+  let plan=document.getElementById('fPlan').value, donation=document.getElementById('fDonation').value;
+  if(donation!=='YES') document.getElementById('fAmount').value=priceFor(plan, donation);
+};
+window.donationChanged=()=>{
+  let d=document.getElementById('fDonation').value;
+  if(d==='YES'){ document.getElementById('fAmount').value='0'; document.getElementById('fPaidBy').value='Donor'; }
+  else { let plan=document.getElementById('fPlan').value; document.getElementById('fAmount').value=priceFor(plan,'NO'); document.getElementById('fPaidBy').value='School'; }
+};
+document.getElementById('fEmis').addEventListener('change',e=>{
+  document.getElementById('fSchool').value=schoolNames[e.target.value]||'';
 });
-window._renew=async(id)=>{ if(S.role!=='SUPER_ADMIN') return; let s=allSubs.find(x=>x.id===id); if(!s) return; let base=new Date(s.expiresAt||new Date()); if(base<new Date()) base=new Date(); base.setMonth(base.getMonth()+12); await updateDoc(doc(db,'subscriptions',id), {status:'ACTIVE', expiresAt:base.toISOString().slice(0,10), renewedAt:new Date().toISOString()}); alert('✅ Renewed '+S(s.school)+' to '+base.toISOString().slice(0,10)+' — Setup NOT charged again (once in lifetime)'); };
-window._activate=async(id)=>{ if(S.role!=='SUPER_ADMIN') return; await updateDoc(doc(db,'subscriptions',id), {status:'ACTIVE', activatedAt:new Date().toISOString()}); };
-window._cancel=async(id)=>{ if(S.role!=='SUPER_ADMIN') return; if(!confirm('Cancel this subscription? School will lose access.')) return; await updateDoc(doc(db,'subscriptions',id), {status:'CANCELLED', cancelledAt:new Date().toISOString()}); };
-document.getElementById('fStatus').addEventListener('change', render); document.getElementById('fPlan').addEventListener('change', render); document.getElementById('fDonation').addEventListener('change', render);
-onSnapshot(query(collection(db,'subscriptions'), orderBy('createdAt','desc')), (s)=>{ allSubs=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
-onSnapshot(collection(db,'schools'), (s)=>{ allSchools=s.docs.map(d=>({id:d.id,...d.data()})); syncSchoolName(); });
-syncSchoolName(); updateFirstTotal();
+document.getElementById('fStart').addEventListener('change',periodChanged);
+
+// Auto-fill from ?emis= in URL — e.g. subscriptions.html?emis=911360870
+let params=new URLSearchParams(location.search);
+if(params.get('emis')){
+  document.getElementById('fEmis').value=params.get('emis');
+  document.getElementById('fSchool').value=schoolNames[params.get('emis')]||'';
+}
+if(!document.getElementById('fSchool').value) document.getElementById('fSchool').value=schoolNames[document.getElementById('fEmis').value];
+if(!document.getElementById('fStart').value) document.getElementById('fStart').value=todayISO();
+periodChanged();
+
+onSnapshot(collection(db,'subscriptions'), s=>{
+  subs=s.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+});
+
+window.render=()=>{
+  let q=(document.getElementById('search').value||'').toLowerCase();
+  let list=subs.filter(x=>!q||((x.school||'')+' '+(x.emis||'')+' '+(x.plan||'')+' '+(x.donor||'')).toLowerCase().includes(q));
+  list.sort((a,b)=>String(a.emis).localeCompare(String(b.emis)));
+
+  // Counters
+  let active=0,grace=0,locked=0,revenue=0,donations=0;
+  subs.forEach(x=>{
+    let days=x.expiresAt?Math.ceil((new Date(x.expiresAt)-new Date())/86400000):999;
+    if(x.status==='CANCELLED') locked++;
+    else if(days<0){ let ex=Math.abs(days); if(ex>7) locked++; else { grace++; } }
+    else if(x.status==='ACTIVE'||x.status==='DEMO'||x.status==='TRIAL') active++;
+    if(x.isDonation==='YES') donations++;
+    else revenue+=Number(x.amountPaid||x.amount||0)||0;
+  });
+  document.getElementById('cTotal').textContent=subs.length;
+  document.getElementById('cActive').textContent=active;
+  document.getElementById('cGrace').textContent=grace;
+  document.getElementById('cLocked').textContent=locked;
+  document.getElementById('cRevenue').textContent='R '+revenue.toLocaleString();
+  document.getElementById('cDonations').textContent=donations;
+
+  document.getElementById('list').innerHTML=list.map(x=>{
+    let exp=x.expiresAt||x.endDate||'-';
+    let days=exp!=='-'?Math.ceil((new Date(exp)-new Date())/86400000):999;
+    let daysLeft='';
+    let color=x.status==='ACTIVE'?'text-green-600':x.status==='EXPIRED'||x.status==='CANCELLED'?'text-red-600':'text-orange-600';
+    if(x.status==='CANCELLED') daysLeft=' • ⛔ CANCELLED — Locked immediately';
+    else if(days<0){ let ex=Math.abs(days); daysLeft=ex>7?' • ⛔ Grace OVER — Locked '+ex+' days ago':' • ⚠️ GRACE — Expired '+ex+' days ago • '+(7-ex)+' days left before lock'; }
+    else if(days<=7) daysLeft=' • ⚠️ Expires in '+days+' days — Grace starts after';
+    else if(days<=30) daysLeft=' • ⚠️ Expires in '+days+' days';
+    else daysLeft=' • ✅ '+days+' days left';
+
+    let donationBadge=x.isDonation==='YES'?' <span class="bg-pink-100 px-1 rounded font-bold">🎁 Donation — School Pays R0</span>':'';
+    return `<div class="border rounded p-2">
+      <div class="flex justify-between flex-wrap gap-1"><span><b>${x.school||'—'}</b> • EMIS ${x.emis||'—'} • ${x.plan||'—'} • <b class="${color}">${x.status||'—'}</b>${donationBadge}</span><span class="font-black">${x.isDonation==='YES'?'R0 (Donor paid R14,500)':'R '+(Number(x.amountPaid||x.amount||0)).toLocaleString()+' • Paid by: '+(x.paidBy||'—')}</span></div>
+      <p class="text-xs">Start: ${fmtDate(x.startDate||x.start)} • Expires: ${fmtDate(exp)}${daysLeft} • Donor: ${x.donor||'—'} • Notes: ${x.notes||''}</p>
+      <div class="flex gap-1 mt-1 flex-wrap">
+        <button onclick="editSub('${x.id}')" class="bg-blue-600 text-white px-2 py-1 rounded text-xs font-black">✏️ EDIT</button>
+        <button onclick="activateSub('${x.id}')" class="bg-green-600 text-white px-2 py-1 rounded text-xs font-black">✅ ACTIVATE</button>
+        <button onclick="renewSub('${x.id}')" class="bg-orange-500 text-white px-2 py-1 rounded text-xs font-black">🔁 RENEW +12 MONTHS</button>
+        <button onclick="cancelSub('${x.id}')" class="bg-red-600 text-white px-2 py-1 rounded text-xs font-black">⛔ CANCEL</button>
+        <button onclick="delSub('${x.id}')" class="bg-gray-400 text-white px-2 py-1 rounded text-xs font-black">🗑️ DELETE</button>
+      </div>
+    </div>`;
+  }).join('')||'No subscriptions yet — add GSHS / WHS / SHIRILELE above.';
+};
+
+window.saveSub=async()=>{
+  let emis=document.getElementById('fEmis').value;
+  let school=document.getElementById('fSchool').value.trim()||schoolNames[emis]||'';
+  let plan=document.getElementById('fPlan').value;
+  let period=document.getElementById('fPeriod').value;
+  let start=document.getElementById('fStart').value||todayISO();
+  let end=document.getElementById('fEnd').value||addMonths(start, monthsFor(period));
+  let status=document.getElementById('fStatus').value;
+  let isDonation=document.getElementById('fDonation').value;
+  let donor=document.getElementById('fDonor').value.trim();
+  let amount=Number(document.getElementById('fAmount').value||0);
+  let paidBy=document.getElementById('fPaidBy').value.trim()||(isDonation==='YES'?'Donor':'School');
+  let notes=document.getElementById('fNotes').value.trim();
+  if(!emis||!school){ document.getElementById('formMsg').textContent='❌ EMIS + School required'; return; }
+  let id=editingId||String(emis);
+  await setDoc(doc(db,'subscriptions',id),{
+    emis:String(emis), school, plan, period,
+    startDate:start, start:start,
+    expiresAt:end, endDate:end,
+    status, isDonation, donor,
+    amount, amountPaid:amount,
+    paidBy, notes,
+    updatedAt:new Date().toISOString(), updatedBy:S.name
+  },{merge:true});
+  document.getElementById('formMsg').textContent='✅ Saved '+school+' — '+plan+' • '+status+' • Expires '+end+' • '+(isDonation==='YES'?'🎁 Donation — School Pays R0':'School Pays R '+amount.toLocaleString());
+  editingId=null;
+};
+window.clearForm=()=>{ editingId=null; ['fSchool','fDonor','fNotes'].forEach(id=>document.getElementById(id).value=''); document.getElementById('fPlan').value='Standard — R8,700 / year'; document.getElementById('fPeriod').value='12 Months'; document.getElementById('fStatus').value='ACTIVE'; document.getElementById('fDonation').value='NO'; document.getElementById('fAmount').value='8700'; document.getElementById('fStart').value=todayISO(); periodChanged(); document.getElementById('formMsg').textContent=''; };
+window.editSub=id=>{
+  let x=subs.find(s=>s.id===id); if(!x) return; editingId=id;
+  document.getElementById('fEmis').value=x.emis;
+  document.getElementById('fSchool').value=x.school||'';
+  document.getElementById('fPlan').value=x.plan||'Standard — R8,700 / year';
+  document.getElementById('fPeriod').value=x.period||'12 Months';
+  document.getElementById('fStart').value=(x.startDate||x.start||todayISO()).slice(0,10);
+  document.getElementById('fEnd').value=(x.expiresAt||x.endDate||todayISO()).slice(0,10);
+  document.getElementById('fStatus').value=x.status||'ACTIVE';
+  document.getElementById('fDonation').value=x.isDonation||'NO';
+  document.getElementById('fDonor').value=x.donor||'';
+  document.getElementById('fAmount').value=x.amountPaid??x.amount??0;
+  document.getElementById('fPaidBy').value=x.paidBy||'';
+  document.getElementById('fNotes').value=x.notes||'';
+  document.getElementById('formMsg').textContent='Editing '+x.school+' — change and Save';
+  window.scrollTo(0,0);
+};
+window.activateSub=async id=>{
+  let x=subs.find(s=>s.id===id); if(!x) return;
+  let end=addMonths(todayISO(),12);
+  await setDoc(doc(db,'subscriptions',id),{status:'ACTIVE',expiresAt:end,endDate:end,updatedAt:new Date().toISOString(),updatedBy:S.name},{merge:true});
+};
+window.renewSub=async id=>{
+  let x=subs.find(s=>s.id===id); if(!x) return;
+  let base=new Date(); let cur=x.expiresAt?new Date(x.expiresAt):new Date(); if(cur>base) base=cur; base.setMonth(base.getMonth()+12);
+  let end=base.toISOString().slice(0,10);
+  await setDoc(doc(db,'subscriptions',id),{status:'ACTIVE',expiresAt:end,endDate:end,updatedAt:new Date().toISOString(),updatedBy:S.name},{merge:true});
+  alert('✅ Renewed '+x.school+' to '+end);
+};
+window.cancelSub=async id=>{
+  let x=subs.find(s=>s.id===id); if(!x) return;
+  if(!confirm('Cancel '+x.school+'? Teachers will be LOCKED immediately.')) return;
+  await setDoc(doc(db,'subscriptions',id),{status:'CANCELLED',updatedAt:new Date().toISOString(),updatedBy:S.name},{merge:true});
+};
+window.delSub=async id=>{
+  if(!confirm('Delete this subscription?')) return;
+  await deleteDoc(doc(db,'subscriptions',id));
+};
+render();
 </script></body></html>
