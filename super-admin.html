@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Super Admin — Makhanani</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
 <body class="bg-gray-100 p-3"><div class="max-w-6xl mx-auto"><script>let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');if(!S||S.role!=='SUPER_ADMIN')location.href='login.html';</script>
 
-<div class="bg-black text-white rounded-2xl p-3 flex justify-between flex-wrap gap-2 sticky top-0 z-50"><div><h1 class="font-black text-xl">⚙️ Super Admin — All Schools</h1><p class="text-xs" id="who"></p></div><div class="flex gap-1 flex-wrap"><select id="emisSelect" class="bg-white text-black px-2 py-1 rounded font-black text-xs"><option value="ALL">ALL SCHOOLS</option><option value="700310854">WHS — 700310854</option><option value="911360870">GSHS — 911360870</option></select><a href="admin-departments.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">🏛️ DEPARTMENTS</a><a href="stock.html" class="bg-blue-500 px-2 py-1 rounded font-black text-xs">📦 STOCK</a><button onclick="logout()" class="bg-red-600 px-2 py-1 rounded font-black text-xs">LOGOUT</button><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between flex-wrap gap-2 sticky top-0 z-50"><div><h1 class="font-black text-xl">⚙️ Super Admin — All Schools</h1><p class="text-xs" id="who"></p></div><div class="flex gap-1 flex-wrap"><select id="emisSelect" class="bg-white text-black px-2 py-1 rounded font-black text-xs"><option value="ALL">ALL SCHOOLS</option><option value="700310854">WHS — 700310854</option><option value="911360870">GSHS — 911360870</option><option value="911360825">SHIRILELE — 911360825</option></select><a href="admin-departments.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">🏛️ DEPARTMENTS</a><a href="subscriptions.html" class="bg-pink-600 px-2 py-1 rounded font-black text-xs">💳 SUBSCRIPTIONS</a><a href="pricing.html" class="bg-yellow-400 text-black px-2 py-1 rounded font-black text-xs">💰 PRICING</a><a href="stock.html" class="bg-blue-500 px-2 py-1 rounded font-black text-xs">📦 STOCK</a><button onclick="logout()" class="bg-red-600 px-2 py-1 rounded font-black text-xs">LOGOUT</button><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
 
 <!-- TOTALS -->
 <div class="bg-white rounded-2xl p-4 mt-3"><p id="debug" class="text-xs font-bold bg-yellow-50 border rounded p-2">Loading...</p>
@@ -17,12 +17,27 @@
 <h2 class="font-black mt-4">🏫 Stock By School</h2><div id="bySchool" class="mt-1 space-y-1"></div>
 </div>
 
+<!-- GRACE / LOCKED ALERT -->
+<div id="graceBox" class="rounded-2xl p-4 mt-3 hidden">
+  <h2 class="font-black text-lg">⚠️ Subscription Grace / Locked — Action Needed</h2>
+  <div class="grid grid-cols-3 gap-2 mt-2 text-center">
+    <div class="bg-white rounded p-2"><p class="text-xs font-bold">IN GRACE (1-7 days expired)</p><p class="font-black text-2xl text-orange-600" id="gGrace">0</p></div>
+    <div class="bg-white rounded p-2"><p class="text-xs font-bold">LOCKED (8+ days / Cancelled)</p><p class="font-black text-2xl text-red-600" id="gLocked">0</p></div>
+    <div class="bg-white rounded p-2"><p class="text-xs font-bold">EXPIRING SOON (1-7 days left)</p><p class="font-black text-2xl text-yellow-600" id="gSoon">0</p></div>
+  </div>
+  <div id="graceList" class="mt-2 space-y-1 text-sm"></div>
+  <p class="text-xs mt-2">Grace = 7 days after expiry. Day 8 = Locked. Cancelled = Locked immediately. Click Manage → to Renew / Activate.</p>
+</div>
+
+<!-- SUBSCRIPTION STATUS ALL SCHOOLS -->
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">💳 Subscription Status — All Schools</h2><div id="subStatusList" class="mt-2 space-y-1 text-sm"></div><a href="subscriptions.html" class="bg-pink-600 text-white px-3 py-1 rounded font-black text-xs inline-block mt-2">💳 MANAGE SUBSCRIPTIONS →</a></div>
+
 <!-- SCHOOLS -->
 <div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">🏫 Schools — Create / Edit</h2><div class="grid grid-cols-3 gap-2 mt-2"><input id="schEmis" placeholder="EMIS — e.g. 700310854" class="border-2 rounded p-2"><input id="schName" placeholder="School Name — Wordsworth High" class="border-2 rounded p-2"><input id="schPrefix" placeholder="Prefix — WHS" class="border-2 rounded p-2"></div><button onclick="saveSchool()" class="bg-black text-white w-full py-2 rounded font-black mt-2">💾 SAVE SCHOOL</button><p id="schMsg" class="text-sm font-bold mt-1"></p><div id="schoolsList" class="mt-2 space-y-1 text-sm"></div></div>
 
 <!-- USERS -->
 <div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">👥 Users — Create / Allocate</h2><p class="text-xs text-gray-500">Create user, set role, EMIS, departments, classes, subjects. User must LOGOUT + LOGIN after allocation to see new scope.</p>
-<div class="grid grid-cols-2 gap-2 mt-2"><input id="uName" placeholder="Full Name" class="border-2 rounded p-2"><input id="uEmail" placeholder="Email (for login)" class="border-2 rounded p-2"><input id="uPass" placeholder="Temp Password" class="border-2 rounded p-2"><select id="uRole" class="border-2 rounded p-2 font-black"><option>TEACHER</option><option>HOD</option><option>LIBRARIAN</option><option>PRINCIPAL</option><option>ADMIN</option><option>SUPER_ADMIN</option><option>PARENT</option></select><select id="uEmis" class="border-2 rounded p-2 font-black"><option value="700310854">WHS — 700310854</option><option value="911360870">GSHS — 911360870</option></select><input id="uDepts" placeholder="Departments — Commerce, Humanities" class="border-2 rounded p-2"><input id="uClasses" placeholder="Classes — 11A, 11B, 10C (Teacher only)" class="border-2 rounded p-2"><input id="uSubjects" placeholder="Subjects — Accounting, Economics" class="border-2 rounded p-2"></div>
+<div class="grid grid-cols-2 gap-2 mt-2"><input id="uName" placeholder="Full Name" class="border-2 rounded p-2"><input id="uEmail" placeholder="Email (for login)" class="border-2 rounded p-2"><input id="uPass" placeholder="Temp Password" class="border-2 rounded p-2"><select id="uRole" class="border-2 rounded p-2 font-black"><option>TEACHER</option><option>HOD</option><option>LIBRARIAN</option><option>PRINCIPAL</option><option>ADMIN</option><option>SUPER_ADMIN</option><option>PARENT</option></select><select id="uEmis" class="border-2 rounded p-2 font-black"><option value="700310854">WHS — 700310854</option><option value="911360870">GSHS — 911360870</option><option value="911360825">SHIRILELE — 911360825</option></select><input id="uDepts" placeholder="Departments — Commerce, Humanities" class="border-2 rounded p-2"><input id="uClasses" placeholder="Classes — 11A, 11B, 10C (Teacher only)" class="border-2 rounded p-2"><input id="uSubjects" placeholder="Subjects — Accounting, Economics" class="border-2 rounded p-2"></div>
 <button onclick="saveUser()" class="bg-blue-600 text-white w-full py-2 rounded font-black mt-2">💾 SAVE USER / ALLOCATE</button><p id="uMsg" class="text-sm font-bold mt-1"></p>
 <input id="userSearch" placeholder="Search users — name / role / EMIS" oninput="renderUsers()" class="border-2 rounded p-2 w-full mt-2">
 <div id="usersList" class="mt-2 space-y-1 text-sm max-h-[350px] overflow-auto"></div></div>
@@ -38,7 +53,7 @@
 <script type="module">
 import {initializeApp} from 'firebase/app';import {getFirestore,collection,query,where,onSnapshot,doc,setDoc,updateDoc,getDocs,deleteDoc} from 'firebase/firestore';
 const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};const db=getFirestore(initializeApp(cfg));
-window.logout=()=>{localStorage.removeItem('makhanani_session');sessionStorage.clear();location.href='login.html'};
+window.logout=()=>{localStorage.removeItem('makhanani_session');localStorage.removeItem('makhanani_sub');sessionStorage.clear();location.href='login.html'};
 document.getElementById('who').textContent=S.name+' • SUPER_ADMIN • EMIS '+S.emis;
 let curEmis='ALL';document.getElementById('emisSelect').addEventListener('change',e=>{curEmis=e.target.value;loadBooks()});
 let deptMap={English:'Languages',Afrikaans:'Languages',IsiZulu:'Languages',Mathematics:'Maths & Science','Physical Sciences':'Maths & Science','Life Sciences':'Maths & Science',Accounting:'Commerce','Business Studies':'Commerce',Business:'Commerce',Economics:'Commerce',History:'Humanities',Geography:'Humanities','Life Orientation':'Humanities',Technology:'Maths & Science','Natural Sciences':'Maths & Science','Social Sciences':'Humanities','Economic and Management Sciences':'Commerce'};
@@ -46,6 +61,7 @@ function guessSubject(title){let t=(title||'').toLowerCase();for(let subj of Obj
 function getSubject(b){if(b.subject&&b.subject!=='undefined'&&b.subject!=='')return b.subject;return guessSubject(b.title)}
 function getDept(b){if(b.department&&b.department!=='undefined'&&b.department!=='')return b.department;return deptMap[getSubject(b)]||'General'}
 function pct(a,t){return t?Math.round(a/t*100):0}
+function schoolLabel(emis){if(String(emis)==='700310854')return 'WHS';if(String(emis)==='911360870')return 'GSHS';if(String(emis)==='911360825')return 'SHIRILELE';return 'EMIS '+emis}
 
 let books=[],users=[],learners=[],depts=[];
 onSnapshot(collection(db,'departments'),s=>{depts=s.docs.map(d=>({id:d.id,...d.data()}));depts.forEach(d=>(d.subjects||[]).forEach(sub=>deptMap[sub]=d.name));document.getElementById('dTotal').textContent=depts.length;document.getElementById('deptsList').innerHTML=depts.map(d=>`<div class="border rounded p-2"><b>${d.name}</b> • EMIS ${d.emis} • Subjects: ${(d.subjects||[]).join(', ')} • HOD: ${d.hod||'—'} • Teachers: ${(d.teachers||[]).join(', ')||'—'}</div>`).join('')||'No departments — create in Admin Departments';renderBooks()});
@@ -55,11 +71,50 @@ let unsub=null;function loadBooks(){if(unsub)unsub();let q=curEmis==='ALL'?query
 function renderBooks(){
   let total=books.length,avail=books.filter(b=>b.status==='AVAILABLE').length,out=books.filter(b=>b.status==='ISSUED').length;
   document.getElementById('tTotal').textContent=total;document.getElementById('tAvail').textContent=avail;document.getElementById('tOut').textContent=out;document.getElementById('tRetr').textContent=pct(avail,total)+'%';document.getElementById('tValue').textContent='R '+(total*350).toLocaleString();
-  let bySD={};books.forEach(b=>{let k=(b.emis==='700310854'?'WHS':b.emis==='911360870'?'GSHS':'EMIS '+b.emis)+' › '+getDept(b);if(!bySD[k])bySD[k]={t:0,av:0,out:0};bySD[k].t++;if(b.status==='AVAILABLE')bySD[k].av++;if(b.status==='ISSUED')bySD[k].out++});
+  let bySD={};books.forEach(b=>{let k=schoolLabel(b.emis)+' › '+getDept(b);if(!bySD[k])bySD[k]={t:0,av:0,out:0};bySD[k].t++;if(b.status==='AVAILABLE')bySD[k].av++;if(b.status==='ISSUED')bySD[k].out++});
   document.getElementById('bySchoolDept').innerHTML=Object.entries(bySD).map(([k,v])=>`<div class="border rounded p-2 flex justify-between"><span><b>${k}</b></span><span>Total ${v.t} • On Shelf ${v.av} • Out ${v.out} • Retrieval <b>${pct(v.av,v.t)}%</b></span></div>`).join('')||'No books';
-  let byS={};books.forEach(b=>{let k=b.emis==='700310854'?'WHS — 700310854':b.emis==='911360870'?'GSHS — 911360870':'EMIS '+b.emis;if(!byS[k])byS[k]={t:0,av:0,out:0};byS[k].t++;if(b.status==='AVAILABLE')byS[k].av++;if(b.status==='ISSUED')byS[k].out++});
+  let byS={};books.forEach(b=>{let k=schoolLabel(b.emis)+' — '+b.emis;if(!byS[k])byS[k]={t:0,av:0,out:0};byS[k].t++;if(b.status==='AVAILABLE')byS[k].av++;if(b.status==='ISSUED')byS[k].out++});
   document.getElementById('bySchool').innerHTML=Object.entries(byS).map(([k,v])=>`<div class="border rounded p-2 flex justify-between"><span><b>${k}</b></span><span>Total ${v.t} • On Shelf ${v.av} • Out ${v.out} • Retrieval <b>${pct(v.av,v.t)}%</b></span></div>`).join('')||'No books';
 }
+
+// --- GRACE COUNTDOWN + SUBSCRIPTION STATUS — SUPER ADMIN ---
+onSnapshot(collection(db,'subscriptions'), s=>{
+  let list=s.docs.map(d=>({id:d.id,...d.data()}));
+  // Full status list
+  document.getElementById('subStatusList').innerHTML=list.map(x=>{
+    let days=x.expiresAt?Math.ceil((new Date(x.expiresAt)-new Date())/86400000):999;
+    let color=x.status==='ACTIVE'?'text-green-600':x.status==='EXPIRED'||x.status==='CANCELLED'?'text-red-600':'text-orange-600';
+    let extra='';
+    if(x.status==='CANCELLED') extra='⛔ LOCKED — Cancelled';
+    else if(days<0){ let ex=Math.abs(days); extra=ex>7?'⛔ LOCKED — Grace over '+ex+' days ago':'⚠️ GRACE — Expired '+ex+' days ago • '+(7-ex)+' days left'; }
+    else if(days<=7) extra='⚠️ Expires in '+days+' days';
+    else extra='✅ '+days+' days left';
+    return `<div class="border rounded p-2 flex justify-between flex-wrap gap-1"><span><b>${x.school} — ${x.emis}</b> • ${x.plan} • <b class="${color}">${x.status}</b> ${x.isDonation==='YES'?'🎁 Donation':''}</span><span>${extra} • Expires ${x.expiresAt||'-'} • <a href="subscriptions.html?emis=${x.emis}" class="text-blue-600 underline font-bold">Manage →</a></span></div>`;
+  }).join('')||'No subscriptions — add in Subscriptions page';
+
+  // Grace box
+  let grace=[], locked=[], soon=[];
+  list.forEach(x=>{
+    if(x.status==='CANCELLED'){ locked.push({...x, reason:'CANCELLED — Locked immediately'}); return; }
+    if(!x.expiresAt) return;
+    let days=Math.ceil((new Date(x.expiresAt)-new Date())/86400000);
+    if(days<0){ let ex=Math.abs(days); if(ex>7) locked.push({...x, reason:'Grace OVER — Expired '+ex+' days ago'}); else grace.push({...x, reason:'GRACE — Expired '+ex+' days ago • '+(7-ex)+' days left'}); }
+    else if(days<=7){ soon.push({...x, reason:'Expires in '+days+' days ('+x.expiresAt+')'}); }
+  });
+  document.getElementById('gGrace').textContent=grace.length;
+  document.getElementById('gLocked').textContent=locked.length;
+  document.getElementById('gSoon').textContent=soon.length;
+  let box=document.getElementById('graceBox');
+  if(grace.length+locked.length+soon.length===0){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.className='rounded-2xl p-4 mt-3 '+(locked.length?'bg-red-100 border-2 border-red-400':grace.length?'bg-orange-100 border-2 border-orange-400':'bg-yellow-100 border-2 border-yellow-400');
+  let html='';
+  if(locked.length) html+='<h3 class="font-black text-red-600 mt-1">⛔ LOCKED — Teachers cannot login</h3>'+locked.map(x=>`<div class="bg-white border rounded p-2 flex justify-between flex-wrap gap-1"><span><b>${x.school} — ${x.emis}</b> • ${x.plan} • ${x.reason}</span><span><a href="subscriptions.html?emis=${x.emis}" class="bg-green-600 text-white px-2 py-1 rounded text-xs font-black">✅ RENEW / ACTIVATE →</a></span></div>`).join('');
+  if(grace.length) html+='<h3 class="font-black text-orange-600 mt-2">⚠️ IN GRACE — Still working, will lock soon</h3>'+grace.map(x=>`<div class="bg-white border rounded p-2 flex justify-between flex-wrap gap-1"><span><b>${x.school} — ${x.emis}</b> • ${x.plan} • ${x.reason} ${x.isDonation==='YES'?'🎁 Donation':''}</span><span><a href="subscriptions.html?emis=${x.emis}" class="bg-green-600 text-white px-2 py-1 rounded text-xs font-black">🔁 RENEW +12 MONTHS →</a></span></div>`).join('');
+  if(soon.length) html+='<h3 class="font-black text-yellow-700 mt-2">⚠️ EXPIRING SOON</h3>'+soon.map(x=>`<div class="bg-white border rounded p-2 flex justify-between flex-wrap gap-1"><span><b>${x.school} — ${x.emis}</b> • ${x.plan} • ${x.reason}</span><span><a href="subscriptions.html?emis=${x.emis}" class="bg-blue-600 text-white px-2 py-1 rounded text-xs font-black">MANAGE →</a></span></div>`).join('');
+  document.getElementById('graceList').innerHTML=html;
+});
+
 window.renderUsers=()=>{
   let q=(document.getElementById('userSearch').value||'').toLowerCase();
   let list=users.filter(u=>!q||((u.name||'')+' '+(u.role||'')+' '+(u.emis||'')+' '+((u.departments||[]).join(' '))).toLowerCase().includes(q));
@@ -76,7 +131,6 @@ window.saveUser=async()=>{
   let classes=document.getElementById('uClasses').value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
   let subjects=document.getElementById('uSubjects').value.split(',').map(s=>s.trim()).filter(Boolean);
   let uid=editingUserId||email.replace(/[^a-z0-9]/gi,'_')+'_'+Date.now();
-  // Note: This creates Firestore user doc. For real login, also create in Firebase Auth → Users → Add User with same email/password, then set custom claim or just use email as key. For this app (localStorage login), Firestore doc is what login.html reads.
   await setDoc(doc(db,'users',uid),{name,email,role,emis:String(emis),departments:depts,classes,subjects,uid,updatedAt:new Date().toISOString(),updatedBy:S.name},{merge:true});
   document.getElementById('uMsg').textContent='✅ Saved '+name+' — '+role+' • EMIS '+emis+' • Depts: '+depts.join(', ')+' • Classes: '+classes.join(', ')+' • Tell user to LOGOUT + LOGIN';
   editingUserId=null;['uName','uEmail','uPass','uDepts','uClasses','uSubjects'].forEach(id=>document.getElementById(id).value='');
