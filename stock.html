@@ -1,1 +1,193 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock — Makhanani</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head><body class="bg-gray-100 p-3"><div class="max-w-6xl mx-auto"><script>let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');if(!S)location.href='login.html';</script><div class="bg-black text-white rounded-2xl p-3 flex justify-between"><div><h1 class="font-black text-xl">📦 Stock — LIVE From Firestore</h1><p class="text-xs" id="who"></p></div><div class="flex gap-1"><a href="librarian.html" class="bg-pink-500 px-2 py-1 rounded font-black text-xs">LIBRARIAN</a><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div><div class="bg-white rounded-2xl p-4 mt-3"><div class="flex gap-2 flex-wrap"><select id="emisSelect" class="border-2 rounded p-2 font-black"><option value="700310854">WHS — 700310854</option><option value="911360870">GSHS — 911360870</option><option value="ALL">ALL SCHOOLS (Super Admin)</option></select><input id="search" placeholder="Search Title / Subject / Grade" oninput="render()" class="border-2 rounded px-2 py-2 flex-1"><button onclick="exportCSV()" class="bg-green-600 text-white px-4 py-2 rounded font-black">⬇️ CSV</button><button onclick="window.location.reload()" class="bg-black text-white px-4 py-2 rounded font-black">🔄 RELOAD</button></div><p id="debug" class="text-xs font-bold mt-2 bg-yellow-50 border rounded p-2">Connecting...</p><div class="grid grid-cols-4 gap-2 mt-3 text-center"><div class="bg-gray-100 rounded p-2"><p class="text-xs font-bold">TOTAL</p><p class="font-black text-2xl" id="totalCount">—</p></div><div class="bg-green-100 rounded p-2"><p class="text-xs font-bold">ON SHELF</p><p class="font-black text-2xl text-green-600" id="availCount">—</p></div><div class="bg-orange-100 rounded p-2"><p class="text-xs font-bold">OUT</p><p class="font-black text-2xl text-orange-600" id="outCount">—</p></div><div class="bg-red-100 rounded p-2"><p class="text-xs font-bold">LOST / DAMAGED</p><p class="font-black text-2xl text-red-600" id="lostCount">—</p></div></div><div class="flex gap-2 mt-3 flex-wrap"><label class="bg-blue-600 text-white px-4 py-2 rounded font-black text-sm cursor-pointer">📥 UPLOAD STOCK CSV <input type="file" id="csvFile" accept=".csv" class="hidden" onchange="uploadCSV(this)"></label><span class="text-xs text-gray-500 pt-2">CSV: Title,Subject,Grade,Qty — or Barcode,Title,Subject,Grade</span></div><p id="uploadMsg" class="text-xs font-bold mt-1"></p><div id="stockList" class="mt-3 space-y-2"></div><div id="rawList" class="mt-3 space-y-1 text-xs max-h-[300px] overflow-auto"></div></div></div><script type="module">import {initializeApp} from 'firebase/app';import {getFirestore,collection,onSnapshot,query,where,doc,setDoc,runTransaction} from 'firebase/firestore';const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};const db=getFirestore(initializeApp(cfg));document.getElementById('who').textContent=S.name+' • '+S.role+' • EMIS '+S.emis;let books=[];let curEmis=S.role==='SUPER_ADMIN'?'ALL':String(S.emis);document.getElementById('emisSelect').value=curEmis;if(S.role!=='SUPER_ADMIN'){document.getElementById('emisSelect').value=String(S.emis);document.getElementById('emisSelect').disabled=true}let unsub=null;function load(){if(unsub)unsub();document.getElementById('debug').textContent='Loading Firestore — books — emis == '+curEmis+' ...';let q=curEmis==='ALL'?query(collection(db,'books')):query(collection(db,'books'),where('emis','==',curEmis));unsub=onSnapshot(q,s=>{books=s.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('debug').textContent=`✅ Firestore returned ${books.length} docs for emis=${curEmis} • If 0, Firestore is EMPTY — upload CSV below.`;document.getElementById('debug').style.color='green';render()},err=>{document.getElementById('debug').textContent='❌ Firestore ERROR: '+err.message;document.getElementById('debug').style.color='red'})}document.getElementById('emisSelect').addEventListener('change',e=>{curEmis=e.target.value;load()});function render(){const q=(document.getElementById('search').value||'').toLowerCase();document.getElementById('totalCount').textContent=books.length;document.getElementById('availCount').textContent=books.filter(b=>String(b.status).toUpperCase()==='AVAILABLE').length;document.getElementById('outCount').textContent=books.filter(b=>String(b.status).toUpperCase()==='ISSUED').length;document.getElementById('lostCount').textContent=books.filter(b=>['LOST','DAMAGED'].includes(String(b.status).toUpperCase())).length;let groups={};books.forEach(b=>{let key=(b.title||'Unknown')+' | '+(b.subject||'')+' | Gr '+(b.grade||'');if(!groups[key])groups[key]={title:b.title,subject:b.subject,grade:b.grade,total:0,avail:0,issued:0,lost:0};groups[key].total++;if(String(b.status).toUpperCase()==='AVAILABLE')groups[key].avail++;if(String(b.status).toUpperCase()==='ISSUED')groups[key].issued++;if(['LOST','DAMAGED'].includes(String(b.status).toUpperCase()))groups[key].lost++});let rows=Object.values(groups).filter(g=>!q||(g.title+' '+g.subject+' '+g.grade).toLowerCase().includes(q));document.getElementById('stockList').innerHTML=rows.map(g=>`<div class="border rounded p-3 flex justify-between"><span><b>${g.title}</b> • ${g.subject} • Gr ${g.grade}</span><span>Total: <b>${g.total}</b> • On Shelf: <b class="text-green-600">${g.avail}</b> • Out: <b class="text-orange-600">${g.issued}</b> • Lost: <b class="text-red-600">${g.lost}</b></span></div>`).join('')||'No stock';document.getElementById('rawList').innerHTML=books.slice(0,50).map(b=>`<div class="border rounded p-1">📖 ${b.barcode} — ${b.title} • Gr ${b.grade} • ${b.status} • EMIS ${b.emis}</div>`).join('')}window.render=render;window.exportCSV=()=>{let csv='Title,Subject,Grade,EMIS,Barcode,Status,IssuedTo\n';books.forEach(b=>{csv+=`"${b.title}","${b.subject}","${b.grade}","${b.emis}","${b.barcode}","${b.status}","${b.issuedToName||''}"\n`});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stock_'+curEmis+'.csv';a.click()};window.uploadCSV=async(input)=>{const f=input.files[0];if(!f)return;const text=await f.text();const lines=text.split('\n').filter(l=>l.trim());let target=curEmis==='ALL'?'700310854':curEmis;let prefix=target==='700310854'?'WHS':'GSHS';let done=0;document.getElementById('uploadMsg').textContent='Uploading '+lines.length+' rows...';for(let i=1;i<lines.length;i++){let cols=lines[i].split(',').map(s=>s.trim().replace(/^"|"$/g,''));let title='',subject='',grade='',qty=1,barcode='';if(cols.length>=4&&!isNaN(cols[3])){title=cols[0];subject=cols[1];grade=cols[2];qty=parseInt(cols[3])||1}else if(cols.length>=4){barcode=cols[0];title=cols[1];subject=cols[2];grade=cols[3]}else continue;for(let k=0;k<qty;k++){let bc=barcode;if(!bc){await runTransaction(db,async tx=>{const r=doc(db,'counters',target);const cs=await tx.get(r);let cur=cs.exists()?cs.data().value:0;let nx=cur+1;bc=prefix+String(nx).padStart(6,'0');tx.set(r,{value:nx})})}else if(k>0)bc=barcode+'-'+k;await setDoc(doc(db,'books',target+'_'+bc),{emis:String(target),barcode:bc,title,subject,department:'General',grade:String(grade),status:'AVAILABLE',createdAt:new Date().toISOString(),createdBy:S.name});done++}}document.getElementById('uploadMsg').textContent='✅ Uploaded '+done+' books to EMIS '+target};load();</script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📦 Stock — Makhanani LTSM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
+<body class="bg-gray-100 pb-24"><div class="max-w-6xl mx-auto p-3">
+<script>
+let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');
+if(!S) location.href='login.html';
+</script>
+<div class="bg-black text-white rounded-2xl p-3 flex items-center gap-3 sticky top-0 z-50">
+  <a href="https://www.xintimani.co.za" target="_blank"><img src="logo.png" class="w-12 h-12 rounded-xl bg-white object-contain p-1" onerror="this.style.display='none'"></a>
+  <div class="flex-1"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07 • <a href="https://www.xintimani.co.za" target="_blank" class="underline">www.xintimani.co.za</a></p><h1 class="font-black text-xl">📦 Stock — By Title</h1><p class="text-[11px] text-gray-300" id="who">Loading...</p></div>
+  <div class="flex gap-1 flex-wrap"><a href="index.html" class="bg-white text-black px-2 py-1 rounded-lg font-black text-[11px]">← HOME</a><a href="librarian.html" class="bg-pink-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📚 LIBRARIAN</a><a href="scanner.html" class="bg-green-500 text-white px-2 py-1 rounded-lg font-black text-[11px]">📷 SCANNER</a><a href="bulk-issue.html" class="bg-blue-600 text-white px-2 py-1 rounded-lg font-black text-[11px]">📖 BULK ISSUE</a></div>
+</div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 shadow">
+  <div class="flex gap-2 flex-wrap">
+    <select id="emisSelect" class="border-2 rounded-lg p-2 font-black text-sm">
+      <option value="700310854">WHS — 700310854</option>
+      <option value="911360870">GSHS — 911360870</option>
+      <option value="ALL">ALL SCHOOLS (Super Admin)</option>
+    </select>
+    <input id="search" placeholder="Search Title / Subject / Grade — try Accounting" oninput="render()" class="border-2 rounded-lg px-2 py-2 flex-1">
+    <button onclick="exportCSV()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black">⬇️ EXPORT CSV</button>
+    <button onclick="window.location.reload()" class="bg-black text-white px-4 py-2 rounded-lg font-black">🔄 RELOAD</button>
+  </div>
+
+  <p id="debug" class="text-xs font-bold mt-2 bg-yellow-50 border rounded p-2">Connecting to Firestore...</p>
+  <p class="text-xs text-gray-500 mt-2">Showing ONLY your school. WHS 700310854 / GSHS 911360870. Locked WHS: WHS000001 - WHS004323 (4,323).</p>
+
+  <div class="grid grid-cols-4 gap-2 mt-3 text-center text-sm">
+    <div class="bg-gray-100 rounded p-2"><p class="font-bold text-xs">TOTAL</p><p class="font-black text-xl" id="totalCount">—</p></div>
+    <div class="bg-green-100 rounded p-2"><p class="font-bold text-xs">ON SHELF</p><p class="font-black text-xl text-green-600" id="availCount">—</p></div>
+    <div class="bg-orange-100 rounded p-2"><p class="font-bold text-xs">OUT</p><p class="font-black text-xl text-orange-600" id="outCount">—</p></div>
+    <div class="bg-red-100 rounded p-2"><p class="font-bold text-xs">LOST / DAMAGED</p><p class="font-black text-xl text-red-600" id="lostCount">—</p></div>
+  </div>
+
+  <div class="flex gap-2 mt-3 flex-wrap">
+    <label class="bg-blue-600 text-white px-4 py-2 rounded-lg font-black text-sm cursor-pointer">📥 UPLOAD STOCK CSV <input type="file" id="csvFile" accept=".csv" class="hidden" onchange="uploadCSV(this)"></label>
+    <button onclick="fixSubjects()" class="bg-purple-600 text-white px-4 py-2 rounded-lg font-black text-sm">🔧 FIX SUBJECTS (undefined → Real Subject)</button>
+    <span class="text-xs text-gray-500 pt-2">CSV: Title,Subject,Grade,Qty — or Barcode,Title,Subject,Grade</span>
+  </div>
+  <p id="uploadMsg" class="text-xs font-bold mt-1"></p>
+
+  <div id="stockList" class="mt-3 space-y-2"></div>
+  <div id="rawList" class="mt-3 space-y-1 text-xs max-h-[300px] overflow-auto"></div>
+</div>
+
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center"><img src="logo.png" class="w-14 h-14 mx-auto rounded-xl bg-white object-contain p-1 mb-2" onerror="this.style.display='none'"><p class="text-xs font-black">XINTIMANI GROUP • Reg 2026/934898/07</p><p class="text-xs"><a href="https://www.xintimani.co.za" target="_blank" class="text-yellow-400 underline font-black">www.xintimani.co.za</a> • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
+
+<script type="module">
+import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, onSnapshot, query, where, doc, setDoc, updateDoc, runTransaction, getDocs } from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
+const db=getFirestore(initializeApp(cfg));
+const _emis = String(S.emis);
+document.getElementById('who').textContent=S.name+' • '+S.role+' • '+(S.email||'')+' • '+(_emis==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870');
+
+let books=[];
+let curEmis = S.role==='SUPER_ADMIN' ? 'ALL' : _emis;
+document.getElementById('emisSelect').value = curEmis;
+if(S.role!=='SUPER_ADMIN'){ document.getElementById('emisSelect').value=_emis; document.getElementById('emisSelect').disabled=true; }
+
+// ---- NEVER SHOW undefined — guess subject from title ----
+function guessSubject(title){
+  let t=(title||'').toLowerCase();
+  let map=[
+    ['accounting','Accounting','Commerce'],
+    ['mathematics','Mathematics','Maths & Science'],
+    ['maths','Mathematics','Maths & Science'],
+    ['physical sciences','Physical Sciences','Maths & Science'],
+    ['physics','Physical Sciences','Maths & Science'],
+    ['life sciences','Life Sciences','Maths & Science'],
+    ['biology','Life Sciences','Maths & Science'],
+    ['geography','Geography','Humanities'],
+    ['history','History','Humanities'],
+    ['english','English','Languages'],
+    ['afrikaans','Afrikaans','Languages'],
+    ['isizulu','IsiZulu','Languages'],
+    ['zulu','IsiZulu','Languages'],
+    ['economics','Economics','Commerce'],
+    ['business','Business Studies','Commerce'],
+    ['ems','Economic and Management Sciences','Commerce'],
+    ['economic and management','Economic and Management Sciences','Commerce'],
+    ['life orientation','Life Orientation','Humanities'],
+    ['technology','Technology','Maths & Science'],
+    ['natural sciences','Natural Sciences','Maths & Science'],
+    ['social sciences','Social Sciences','Humanities'],
+    ['romeo','English','Languages'],
+    ['viva','Economic and Management Sciences','Commerce'],
+    ['sonder grense','Afrikaans','Languages'],
+    ['in context','English','Languages']
+  ];
+  for(let m of map){ if(t.includes(m[0])) return {subject:m[1], department:m[2]}; }
+  return {subject:'General', department:'General'};
+}
+function getSubject(b){
+  if(b.subject && b.subject!=='undefined' && b.subject!=='') return b.subject;
+  return guessSubject(b.title).subject;
+}
+
+let unsub=null;
+function load(){
+  if(unsub) unsub();
+  document.getElementById('debug').textContent='Loading Firestore — books — emis == '+curEmis+' ...';
+  let q = curEmis==='ALL' ? query(collection(db,'books')) : query(collection(db,'books'), where('emis','==',curEmis));
+  unsub = onSnapshot(q, s=>{
+    books=s.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('debug').textContent=`✅ Firestore returned ${books.length} docs for emis=${curEmis} • First: ${books.slice(0,3).map(b=>b.barcode).join(', ')}`;
+    document.getElementById('debug').style.color='green';
+    render();
+  }, err=>{
+    document.getElementById('debug').textContent='❌ Firestore ERROR: '+err.message;
+    document.getElementById('debug').style.color='red';
+  });
+}
+document.getElementById('emisSelect').addEventListener('change', e=>{ curEmis=e.target.value; load(); });
+
+function render(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  document.getElementById('totalCount').textContent=books.length;
+  document.getElementById('availCount').textContent=books.filter(b=>String(b.status).toUpperCase()==='AVAILABLE').length;
+  document.getElementById('outCount').textContent=books.filter(b=>String(b.status).toUpperCase()==='ISSUED').length;
+  document.getElementById('lostCount').textContent=books.filter(b=>['LOST','DAMAGED'].includes(String(b.status).toUpperCase())).length;
+
+  let groups={};
+  books.forEach(b=>{
+    let subj = getSubject(b);
+    let key=(b.title||'Unknown')+' | '+ subj +' | Gr '+(b.grade||'');
+    if(!groups[key]) groups[key]={title:b.title,subject:subj,grade:b.grade,total:0,avail:0,issued:0,lost:0};
+    groups[key].total++;
+    if(String(b.status).toUpperCase()==='AVAILABLE') groups[key].avail++;
+    if(String(b.status).toUpperCase()==='ISSUED') groups[key].issued++;
+    if(['LOST','DAMAGED'].includes(String(b.status).toUpperCase())) groups[key].lost++;
+  });
+  let rows=Object.values(groups).filter(g=> !q || (g.title+' '+g.subject+' '+g.grade).toLowerCase().includes(q)).sort((a,b)=> (a.grade||'').localeCompare(b.grade||'') || (a.title||'').localeCompare(b.title||''));
+  document.getElementById('stockList').innerHTML=rows.map(g=>`<div class="border rounded p-3 flex justify-between gap-2"><span><b>${g.title}</b> • ${g.subject} • Gr ${g.grade}</span><span class="text-sm text-right">Total: <b>${g.total}</b> • On Shelf: <b class="text-green-600">${g.avail}</b> (${g.total?Math.round(g.avail/g.total*100):0}%) • Out: <b class="text-orange-600">${g.issued}</b> • Lost: <b class="text-red-600">${g.lost}</b></span></div>`).join('')||'<p class="text-gray-400">No stock yet. Add books in Librarian.</p>';
+
+  document.getElementById('rawList').innerHTML=books.slice(0,100).map(b=>`<div class="border rounded p-1">📖 ${b.barcode} — ${b.title} • ${getSubject(b)} • Gr ${b.grade} • ${b.status} • EMIS ${b.emis}</div>`).join('');
+}
+window.render=render;
+
+window.exportCSV=()=>{
+  let csv='Title,Subject,Grade,EMIS,Barcode,Status,IssuedTo\n';
+  books.forEach(b=>{ csv+=`"${b.title}","${getSubject(b)}","${b.grade}","${b.emis}","${b.barcode}","${b.status}","${b.issuedToName||''}"\n`; });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='stock_'+curEmis+'.csv'; a.click();
+};
+
+// FIX SUBJECTS — writes real subject back to Firestore so ALL pages show it
+window.fixSubjects=async()=>{
+  if(!confirm('Fix subjects for '+books.length+' books? This will fill subject + department from title.')) return;
+  let msg=document.getElementById('uploadMsg');
+  msg.textContent='Fixing... do not close';
+  let fixed=0;
+  for(let b of books){
+    if(b.subject && b.subject!=='undefined' && b.subject!=='') continue;
+    let g=guessSubject(b.title);
+    await updateDoc(doc(db,'books',b.id),{subject:g.subject, department:g.department});
+    fixed++;
+    if(fixed%200===0) msg.textContent='Fixed '+fixed+'...';
+  }
+  msg.textContent='✅ Fixed '+fixed+' books — Refreshing';
+  setTimeout(()=>location.reload(), 1000);
+};
+
+// CSV UPLOAD
+window.uploadCSV=async(input)=>{
+  const f=input.files[0]; if(!f) return;
+  const text=await f.text(); const lines=text.split('\n').filter(l=>l.trim()); const msg=document.getElementById('uploadMsg');
+  msg.textContent='Uploading '+lines.length+' rows... do not close';
+  let target = curEmis==='ALL' ? '700310854' : curEmis;
+  let prefix = target==='700310854'?'WHS':'GSHS';
+  let done=0;
+  for(let i=1;i<lines.length;i++){
+    let cols=lines[i].split(',').map(s=>s.trim().replace(/^"|"$/g,''));
+    let title='',subject='',grade='',qty=1,barcode='';
+    if(cols.length>=4 && !isNaN(cols[3])){ title=cols[0]; subject=cols[1]; grade=cols[2]; qty=parseInt(cols[3])||1; }
+    else if(cols.length>=4){ barcode=cols[0]; title=cols[1]; subject=cols[2]; grade=cols[3]; qty=1; }
+    else continue;
+    if(!subject || subject==='undefined'){ subject=guessSubject(title).subject; }
+    for(let k=0;k<qty;k++){
+      let bc=barcode;
+      if(!bc){ await runTransaction(db, async tx=>{ const r=doc(db,'counters',target); const cs=await tx.get(r); let cur=cs.exists()?cs.data().value:0; let nx=cur+1; bc=prefix+String(nx).padStart(6,'0'); tx.set(r,{value:nx}); }); }
+      else if(k>0) bc=barcode+'-'+k;
+      await setDoc(doc(db,'books',target+'_'+bc),{emis:String(target),barcode:bc,title,subject,department:guessSubject(title).department,grade:String(grade),status:'AVAILABLE',createdAt:new Date().toISOString(),createdBy:S.name});
+      done++;
+    }
+  }
+  msg.textContent='✅ Uploaded '+done+' books to EMIS '+target;
+};
+load();
+</script></body></html>
