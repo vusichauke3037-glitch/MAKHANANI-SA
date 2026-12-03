@@ -1,0 +1,252 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monthly Directors Report — Xintimani Group</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
+<style>
+@media print{
+  body{background:white !important}
+  .no-print{display:none !important}
+  .print-area{box-shadow:none !important;border:none !important;margin:0 !important;padding:0 !important}
+  .page-break{page-break-before:always}
+  table{font-size:11px !important}
+  th,td{padding:4px 5px !important}
+  @page{size:A4;margin:10mm}
+}
+</style></head>
+<body class="bg-gray-100 p-3"><div class="max-w-6xl mx-auto">
+<script>
+let S=null; try{ S=JSON.parse(localStorage.getItem('makhanani_session')||'null'); }catch(e){ S=null; }
+if(!S || !['SUPER_ADMIN','ADMIN','DIRECTOR'].includes((S.role||'').toUpperCase())){
+  let code=prompt('🔒 Directors Report — Enter Director Code:');
+  if(code!=='XINT2026'){ alert('Wrong code.'); location.href='index.html'; }
+}
+function logout(){ localStorage.removeItem('makhanani_session'); location.href='index.html'; }
+</script>
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between flex-wrap gap-2 no-print"><div><h1 class="font-black text-xl">🖨️ Monthly Directors Report</h1><p class="text-xs">Xintimani Group Holdings (Pty) Ltd • Reg 2026/934898/07</p></div><div class="flex gap-1 flex-wrap"><a href="dashboard.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">📊 DASHBOARD</a><button onclick="shareWhatsApp()" class="bg-green-500 px-3 py-1 rounded font-black text-xs">📱 SHARE ON WHATSAPP</button><button onclick="window.print()" class="bg-white text-black px-3 py-1 rounded font-black text-xs">🖨️ PRINT / PDF</button><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
+<div class="bg-white rounded-2xl p-4 mt-3 no-print"><h2 class="font-black">🔍 Report Filter</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+<input id="fMonth" type="month" class="border-2 rounded p-2">
+<select id="fDiv" class="border-2 rounded p-2 font-black"><option value="">All Divisions</option><option>Makhanani LTSM</option><option>Makhanani Academy</option><option>Makhanani Construction</option><option>Xintimani Environmental Services</option><option>Xintimani Press</option><option>Xintimani Digitals</option><option>Group — Admin / General</option><option>Group — General</option></select>
+<select id="fInclude" class="border-2 rounded p-2 font-black"><option value="ALL">Include: All Sections</option><option value="FINANCE_ONLY">Finance Only</option><option value="PROJ_ONLY">Projections Only</option></select>
+<input id="fPreparedBy" placeholder="Prepared By — e.g. Hloniphani Success Masia" class="border-2 rounded p-2">
+</div>
+<div class="flex gap-2 mt-2 flex-wrap">
+<button onclick="render()" class="bg-black text-white px-4 py-2 rounded font-black text-sm">🔍 UPDATE REPORT</button>
+<button onclick="shareWhatsApp()" class="bg-green-500 text-white px-4 py-2 rounded font-black text-sm">📱 SHARE SUMMARY ON WHATSAPP → 078 023 3263</button>
+<button onclick="copyWhatsAppText()" class="bg-gray-200 px-4 py-2 rounded font-black text-sm">📋 COPY TEXT</button>
+</div>
+<p class="text-xs text-gray-500 mt-1">WhatsApp cannot send a PDF automatically from a website — it opens WhatsApp with the full report summary ready to send. Then attach the PDF you saved from Print → Save as PDF.</p>
+<p id="waMsg" class="text-sm font-bold mt-1"></p>
+<p id="countMsg" class="text-sm font-bold mt-1"></p>
+<div class="bg-green-50 border border-green-300 rounded-2xl p-3 mt-3"><h3 class="font-black text-green-800 text-sm">📱 WhatsApp Message Preview — This is what will be sent</h3><pre id="waPreview" class="whitespace-pre-wrap text-sm mt-1 bg-white rounded p-2 border">Loading...</pre></div>
+</div>
+<div class="bg-white rounded-2xl p-5 mt-3 print-area" id="printArea">
+  <div class="text-center border-b-2 border-black pb-3">
+    <div class="flex justify-center items-center gap-3"><img src="logo.png" class="w-14 h-14 object-contain" onerror="this.style.display='none'"><div class="text-left"><p class="font-black text-2xl leading-none">XINTIMANI GROUP HOLDINGS (PTY) LTD</p><p class="text-xs tracking-widest">Reg: 2026 / 934898 / 07 • CIPC Registered 20 Nov 2026</p></div></div>
+    <h1 class="font-black text-2xl mt-2">MONTHLY DIRECTORS REPORT</h1>
+    <p class="text-sm">Report Month: <b id="pMonth">—</b> • Division: <b id="pDiv">ALL DIVISIONS</b> • Printed: <b id="pPrinted">—</b></p>
+    <p class="text-xs">Directors: Vusi Chauke & Hloniphani Success Masia • WhatsApp: 078 023 3263 • info@xintimani.co.za • www.xintimani.co.za</p>
+  </div>
+  <div class="mt-4"><h2 class="font-black text-lg bg-black text-white px-2 py-1">1. EXECUTIVE SUMMARY</h2>
+  <div class="grid grid-cols-3 md:grid-cols-6 gap-2 mt-2 text-center text-sm">
+    <div class="border rounded p-2"><p class="text-xs font-bold">TOTAL INCOME</p><p class="font-black text-lg text-green-600" id="sIncome">R 0</p></div>
+    <div class="border rounded p-2"><p class="text-xs font-bold">TOTAL EXPENSES</p><p class="font-black text-lg text-red-600" id="sExpense">R 0</p></div>
+    <div class="border rounded p-2"><p class="text-xs font-bold">NET PROFIT</p><p class="font-black text-lg" id="sProfit">R 0</p></div>
+    <div class="border rounded p-2"><p class="text-xs font-bold">LTSM SCHOOLS</p><p class="font-black text-lg" id="sSchools">—</p></div>
+    <div class="border rounded p-2"><p class="text-xs font-bold">ACTIVE STAFF</p><p class="font-black text-lg" id="sStaff">—</p></div>
+    <div class="border rounded p-2"><p class="text-xs font-bold">PIPELINE VALUE</p><p class="font-black text-lg" id="sPipeline">R 0</p></div>
+  </div><p class="text-sm mt-2" id="sSummary">—</p></div>
+  <div class="mt-4" id="secFinance"><h2 class="font-black text-lg bg-black text-white px-2 py-1">2. FINANCE — ACCOUNTS (Income & Expenses)</h2>
+  <h3 class="font-black mt-2">2.1 By Division</h3><div id="byDivision" class="mt-1 space-y-1 text-sm"></div>
+  <h3 class="font-black mt-3">2.2 Transactions — <span id="tMonthLabel"></span></h3>
+  <table class="w-full border-collapse border border-black mt-1 text-sm"><thead><tr class="bg-gray-200"><th class="border border-black p-1 text-left">Date</th><th class="border border-black p-1 text-left">Type</th><th class="border border-black p-1 text-left">Division</th><th class="border border-black p-1 text-left">Description</th><th class="border border-black p-1 text-left">Method / Ref</th><th class="border border-black p-1 text-left">Amount</th></tr></thead><tbody id="txRows"></tbody></table>
+  <p id="txEmpty" class="text-center text-gray-500 py-2 hidden">No transactions for this month / division.</p>
+  <p class="text-sm mt-2"><b>Month Total:</b> Income <b id="mInc" class="text-green-600">R 0</b> • Expenses <b id="mExp" class="text-red-600">R 0</b> • Net <b id="mNet">R 0</b></p></div>
+  <div class="mt-4 page-break" id="secProj"><h2 class="font-black text-lg bg-black text-white px-2 py-1">3. FINANCIAL PROJECTIONS — 12 MONTHS</h2>
+  <p class="text-xs mt-1">Based on current projection settings in Dashboard. LTSM: Standard R8,700 / Premium R14,500. Planning estimate, not a guarantee.</p>
+  <div class="grid grid-cols-3 gap-2 mt-2 text-center"><div class="border rounded p-2"><p class="text-xs font-bold">PROJECTED YEAR INCOME</p><p class="font-black text-lg" id="projIncome">—</p></div><div class="border rounded p-2"><p class="text-xs font-bold">PROJECTED YEAR COSTS</p><p class="font-black text-lg" id="projCosts">—</p></div><div class="border rounded p-2"><p class="text-xs font-bold">PROJECTED YEAR PROFIT</p><p class="font-black text-lg" id="projProfit">—</p></div></div>
+  <p class="text-sm mt-1" id="projInputs">—</p>
+  <table class="w-full border-collapse border border-black mt-2 text-sm"><thead><tr class="bg-gray-200"><th class="border border-black p-1 text-left">Month</th><th class="border border-black p-1 text-left">Projected Income</th><th class="border border-black p-1 text-left">Projected Costs</th><th class="border border-black p-1 text-left">Projected Profit</th></tr></thead><tbody id="projRows"></tbody></table>
+  <h3 class="font-black mt-3">Saved Projections</h3><div id="savedProj" class="mt-1 space-y-1 text-sm"></div></div>
+  <div class="mt-4" id="secBiz"><h2 class="font-black text-lg bg-black text-white px-2 py-1">4. BUSINESS MANAGEMENT — PROJECTS & TASKS</h2>
+  <table class="w-full border-collapse border border-black mt-2 text-sm"><thead><tr class="bg-gray-200"><th class="border border-black p-1 text-left">Project / Task</th><th class="border border-black p-1 text-left">Division</th><th class="border border-black p-1 text-left">Owner</th><th class="border border-black p-1 text-left">Due</th><th class="border border-black p-1 text-left">Budget</th><th class="border border-black p-1 text-left">Status</th></tr></thead><tbody id="projRows2"></tbody></table></div>
+  <div class="mt-4" id="secBizDev"><h2 class="font-black text-lg bg-black text-white px-2 py-1">5. BUSINESS DEVELOPMENT — STRATEGIC PIPELINE</h2>
+  <p class="text-sm mt-1">Pipeline Value: <b id="pipeTotal">R 0</b> • Won Value: <b id="pipeWon">R 0</b> • Total Leads: <b id="pipeCount">0</b></p>
+  <table class="w-full border-collapse border border-black mt-2 text-sm"><thead><tr class="bg-gray-200"><th class="border border-black p-1 text-left">Lead</th><th class="border border-black p-1 text-left">Division</th><th class="border border-black p-1 text-left">Contact</th><th class="border border-black p-1 text-left">Value</th><th class="border border-black p-1 text-left">Stage</th><th class="border border-black p-1 text-left">Next Follow-up</th></tr></thead><tbody id="leadRows"></tbody></table>
+  <h3 class="font-black mt-3">Strategic Goals</h3><div id="goalsList" class="mt-1 space-y-1 text-sm"></div></div>
+  <div class="mt-4 page-break" id="secHR"><h2 class="font-black text-lg bg-black text-white px-2 py-1">6. HUMAN RESOURCES — EMPLOYMENT</h2>
+  <p class="text-sm mt-1">Monthly Payroll (Active): <b id="payroll">R 0</b></p>
+  <table class="w-full border-collapse border border-black mt-2 text-sm"><thead><tr class="bg-gray-200"><th class="border border-black p-1 text-left">Full Name</th><th class="border border-black p-1 text-left">Division</th><th class="border border-black p-1 text-left">Role</th><th class="border border-black p-1 text-left">Type</th><th class="border border-black p-1 text-left">Salary / Month</th><th class="border border-black p-1 text-left">Status</th></tr></thead><tbody id="staffRows"></tbody></table>
+  <h2 class="font-black text-lg bg-black text-white px-2 py-1 mt-4">7. TRAINING & DEVELOPMENT</h2>
+  <table class="w-full border-collapse border border-black mt-2 text-sm"><thead><tr class="bg-gray-200"><th class="border border-black p-1 text-left">Training</th><th class="border border-black p-1 text-left">Who</th><th class="border border-black p-1 text-left">Division</th><th class="border border-black p-1 text-left">Date</th><th class="border border-black p-1 text-left">Cost</th><th class="border border-black p-1 text-left">Status</th></tr></thead><tbody id="trainRows"></tbody></table></div>
+  <div class="grid grid-cols-3 gap-4 mt-8 text-sm">
+    <div><p class="font-black">Prepared By</p><p class="mt-6 border-t border-black pt-1">Name: <span id="sigPrepared">___________________________</span></p><p class="mt-2">Signature: ___________________________</p><p>Date: ___________________________</p></div>
+    <div><p class="font-black">Director — Vusi Chauke</p><p class="mt-6 border-t border-black pt-1">Signature: ___________________________</p><p class="mt-2">Date: ___________________________</p></div>
+    <div><p class="font-black">Director — Hloniphani Success Masia</p><p class="mt-6 border-t border-black pt-1">Signature: ___________________________</p><p class="mt-2">Date: ___________________________</p></div>
+  </div>
+  <p class="text-center text-[10px] text-gray-500 mt-4 border-t pt-2">Xintimani Group Holdings (Pty) Ltd • Reg 2026/934898/07 • Directors: Vusi Chauke & Hloniphani Success Masia • WhatsApp 078 023 3263 • info@xintimani.co.za • www.xintimani.co.za • Directors only.</p>
+</div></div>
+<script type="module">
+import {initializeApp} from 'firebase/app';import {getFirestore,collection,onSnapshot} from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};const db=getFirestore(initializeApp(cfg));
+let now=new Date(); document.getElementById('fMonth').value=now.toISOString().slice(0,7);
+document.getElementById('pPrinted').textContent=new Date().toLocaleDateString('en-ZA')+' '+new Date().toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'});
+function fmtR(n){ return 'R '+(Number(n)||0).toLocaleString(); }
+function fmtD(v){ if(!v) return '—'; let [y,m,d]=String(v).slice(0,10).split('-'); return d+'/'+m+'/'+y; }
+function monthName(ym){ if(!ym) return 'ALL MONTHS'; let [y,m]=ym.split('-'); let names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return names[Number(m)-1]+' '+y; }
+let accounts=[],projects=[],leads=[],goals=[],staff=[],trainings=[],savedProj=[],subs=[];
+let lastSummary={};
+onSnapshot(collection(db,'xintimani_accounts'),s=>{ accounts=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(db,'xintimani_projects'),s=>{ projects=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(db,'xintimani_leads'),s=>{ leads=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(db,'xintimani_goals'),s=>{ goals=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(db,'xintimani_staff'),s=>{ staff=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(db,'xintimani_training'),s=>{ trainings=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(db,'xintimani_projections'),s=>{ savedProj=s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+onSnapshot(collection(db,'subscriptions'),s=>{ subs=s.docs.map(d=>d.data()); render(); });
+function buildWhatsAppText(){
+  let s=lastSummary;
+  let lines=[];
+  lines.push('📊 *XINTIMANI GROUP HOLDINGS (PTY) LTD*');
+  lines.push('Reg: 2026/934898/07');
+  lines.push('');
+  lines.push('📋 *MONTHLY DIRECTORS REPORT*');
+  lines.push('Month: '+s.month);
+  lines.push('Division: '+s.division);
+  lines.push('Prepared By: '+(s.prepared||'—'));
+  lines.push('');
+  lines.push('💰 *FINANCE — '+s.month+'*');
+  lines.push('Income: '+s.mInc);
+  lines.push('Expenses: '+s.mExp);
+  lines.push('Net (Month): '+s.mNet);
+  lines.push('All-time Income: '+s.tInc);
+  lines.push('All-time Expenses: '+s.tExp);
+  lines.push('All-time Net: '+s.tNet);
+  if(s.byDivLines.length){ lines.push(''); lines.push('By Division (All-time):'); s.byDivLines.forEach(l=>lines.push('• '+l)); }
+  if(s.topTx.length){ lines.push(''); lines.push('Top Transactions ('+s.month+'):'); s.topTx.forEach(l=>lines.push('• '+l)); }
+  lines.push('');
+  lines.push('📈 *PROJECTIONS — 12 MONTHS*');
+  lines.push('Projected Year Income: '+s.projInc);
+  lines.push('Projected Year Costs: '+s.projCost);
+  lines.push('Projected Year Profit: '+s.projProfit);
+  lines.push(s.projInputs);
+  lines.push('');
+  lines.push('🏢 *BUSINESS*');
+  lines.push('Active Projects: '+s.activeProjects+' • Done: '+s.doneProjects);
+  if(s.topProjects.length){ s.topProjects.forEach(l=>lines.push('• '+l)); }
+  lines.push('');
+  lines.push('🚀 *BIZ DEV*');
+  lines.push('Pipeline (Open): '+s.pipe+' • Won: '+s.won+' • Leads: '+s.leadCount);
+  if(s.topLeads.length){ s.topLeads.forEach(l=>lines.push('• '+l)); }
+  lines.push('');
+  lines.push('👥 *HR*');
+  lines.push('Active Staff: '+s.activeStaff+' • Monthly Payroll: '+s.payroll);
+  if(s.topStaff.length){ s.topStaff.forEach(l=>lines.push('• '+l)); }
+  lines.push('');
+  lines.push('🎓 *TRAINING*');
+  lines.push('Trainings: '+s.trainCount+' • Completed: '+s.trainDone);
+  lines.push('');
+  lines.push('🏫 LTSM Schools: '+s.schools);
+  lines.push('');
+  lines.push('Directors: Vusi Chauke & Hloniphani Success Masia');
+  lines.push('Full PDF report: Attached / in Dashboard → Print Report');
+  lines.push('www.xintimani.co.za • info@xintimani.co.za • WhatsApp 078 023 3263');
+  return lines.join('\n');
+}
+window.shareWhatsApp=()=>{
+  let text=buildWhatsAppText();
+  let url='https://wa.me/27780233263?text='+encodeURIComponent(text);
+  window.open(url,'_blank');
+  document.getElementById('waMsg').textContent='✅ WhatsApp opened to 078 023 3263 — press Send. Then attach the PDF: Print → Save as PDF → in WhatsApp, attach the PDF file.';
+};
+window.copyWhatsAppText=async()=>{
+  let text=buildWhatsAppText();
+  try{ await navigator.clipboard.writeText(text); document.getElementById('waMsg').textContent='✅ Copied! Paste it into any WhatsApp chat.'; }
+  catch(e){ let ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); document.getElementById('waMsg').textContent='✅ Copied! Paste into WhatsApp.'; }
+};
+window.render=()=>{
+  let month=document.getElementById('fMonth').value;
+  let div=document.getElementById('fDiv').value;
+  let include=document.getElementById('fInclude').value;
+  let prepared=document.getElementById('fPreparedBy').value.trim();
+  document.getElementById('pMonth').textContent=monthName(month);
+  document.getElementById('pDiv').textContent=div||'ALL DIVISIONS';
+  document.getElementById('sigPrepared').textContent=prepared||'___________________________';
+  document.getElementById('tMonthLabel').textContent=monthName(month);
+  document.getElementById('secFinance').style.display=(include==='PROJ_ONLY')?'none':'';
+  document.getElementById('secProj').style.display=(include==='FINANCE_ONLY')?'none':'';
+  document.getElementById('secBiz').style.display=(include!=='ALL')?'none':'';
+  document.getElementById('secBizDev').style.display=(include!=='ALL')?'none':'';
+  document.getElementById('secHR').style.display=(include!=='ALL')?'none':'';
+  let divMatch=(x)=>!div||x.division===div||(div==='Group — Admin / General'&&x.division==='Group — General')||(div==='Group — General'&&x.division==='Group — Admin / General');
+  let monthTx=accounts.filter(a=>{ if(month&&(!a.date||!String(a.date).startsWith(month))) return false; if(!divMatch(a)) return false; return true; });
+  let allTx=accounts.filter(a=>divMatch(a));
+  let mInc=monthTx.filter(a=>a.type==='INCOME').reduce((s,a)=>s+(Number(a.amount)||0),0);
+  let mExp=monthTx.filter(a=>a.type==='EXPENSE').reduce((s,a)=>s+(Number(a.amount)||0),0);
+  let tInc=allTx.filter(a=>a.type==='INCOME').reduce((s,a)=>s+(Number(a.amount)||0),0);
+  let tExp=allTx.filter(a=>a.type==='EXPENSE').reduce((s,a)=>s+(Number(a.amount)||0),0);
+  document.getElementById('sIncome').textContent=fmtR(tInc);
+  document.getElementById('sExpense').textContent=fmtR(tExp);
+  document.getElementById('sProfit').textContent=fmtR(tInc-tExp);
+  document.getElementById('sProfit').className='font-black text-lg '+(tInc-tExp>=0?'text-green-600':'text-red-600');
+  document.getElementById('sSchools').textContent=subs.length;
+  document.getElementById('sStaff').textContent=staff.filter(s=>divMatch(s)&&s.status==='ACTIVE').length;
+  let pipe=leads.filter(l=>divMatch(l)&&!String(l.stage).includes('WON')&&!String(l.stage).includes('LOST')).reduce((s,l)=>s+(Number(l.value)||0),0);
+  document.getElementById('sPipeline').textContent=fmtR(pipe);
+  document.getElementById('sSummary').textContent=`In ${monthName(month)}, ${div||'all divisions'} recorded ${fmtR(mInc)} income and ${fmtR(mExp)} expenses (Net ${fmtR(mInc-mExp)}). All-time: Income ${fmtR(tInc)}, Expenses ${fmtR(tExp)}, Net ${fmtR(tInc-tExp)}. Active LTSM schools: ${subs.length}. Active staff: ${staff.filter(s=>s.status==='ACTIVE').length}. Pipeline (open leads): ${fmtR(pipe)}.`;
+  document.getElementById('countMsg').textContent=`✅ Showing ${monthTx.length} transaction(s) for ${monthName(month)} • ${projects.filter(p=>divMatch(p)).length} projects • ${leads.filter(l=>divMatch(l)).length} leads • ${staff.filter(s=>divMatch(s)).length} staff`;
+  let byDiv={}; allTx.forEach(a=>{ if(!byDiv[a.division]) byDiv[a.division]={inc:0,exp:0}; if(a.type==='INCOME') byDiv[a.division].inc+=Number(a.amount)||0; else byDiv[a.division].exp+=Number(a.amount)||0; });
+  document.getElementById('byDivision').innerHTML=Object.entries(byDiv).map(([k,v])=>`<div class="border rounded p-2 flex justify-between"><span><b>${k}</b></span><span>Income <b class="text-green-600">${fmtR(v.inc)}</b> • Expense <b class="text-red-600">${fmtR(v.exp)}</b> • Net <b>${fmtR(v.inc-v.exp)}</b></span></div>`).join('')||'No transactions yet';
+  monthTx.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  document.getElementById('txRows').innerHTML=monthTx.map(a=>`<tr><td class="border border-black p-1">${fmtD(a.date)}</td><td class="border border-black p-1"><b class="${a.type==='INCOME'?'text-green-600':'text-red-600'}">${a.type}</b></td><td class="border border-black p-1">${a.division}</td><td class="border border-black p-1">${a.description}</td><td class="border border-black p-1">${a.method||''} ${a.reference||''}</td><td class="border border-black p-1 font-bold">${a.type==='INCOME'?'+':'-'}${fmtR(a.amount)}</td></tr>`).join('');
+  document.getElementById('txEmpty').classList.toggle('hidden', monthTx.length>0);
+  document.getElementById('mInc').textContent=fmtR(mInc);
+  document.getElementById('mExp').textContent=fmtR(mExp);
+  document.getElementById('mNet').textContent=fmtR(mInc-mExp);
+  let latest=savedProj.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''))[0];
+  let std=Number(latest?.std||5), prem=Number(latest?.prem||3), acad=Number(latest?.acad||40);
+  let ltsmYear=std*8700+prem*14500;
+  let rows='', totalInc=0, totalCost=0, months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for(let i=0;i<12;i++){ let f=Math.pow(1.05,i); let inc=(ltsmYear/12 + (acad*350+8000)*f + (2*85000)/12*f); let cost=12000*f + (2*85000*0.6)/12; totalInc+=inc; totalCost+=cost; rows+=`<tr><td class="border border-black p-1">${months[i]}</td><td class="border border-black p-1">${fmtR(Math.round(inc))}</td><td class="border border-black p-1">${fmtR(Math.round(cost))}</td><td class="border border-black p-1 font-bold">${fmtR(Math.round(inc-cost))}</td></tr>`; }
+  document.getElementById('projIncome').textContent=fmtR(Math.round(totalInc));
+  document.getElementById('projCosts').textContent=fmtR(Math.round(totalCost));
+  document.getElementById('projProfit').textContent=fmtR(Math.round(totalInc-totalCost));
+  let projInputsTxt=`Inputs: ${std} Standard + ${prem} Premium LTSM schools • Academy ${acad} learners @ R350 • Construction 2 @ R85,000 • Costs R12,000/mo • Other R8,000/mo • Growth 5%/mo`;
+  document.getElementById('projInputs').textContent=projInputsTxt+(latest?` • Saved: ${fmtD(latest.createdAt)} by ${latest.by||''}`:' • Using Dashboard defaults');
+  document.getElementById('projRows').innerHTML=rows;
+  document.getElementById('savedProj').innerHTML=savedProj.slice(0,5).map(p=>`<div class="border rounded p-2 flex justify-between"><span>${fmtD(p.createdAt)} • Std ${p.std} • Prem ${p.prem} • Academy ${p.acad}</span><span><b>${p.income}</b> • Profit <b>${p.profit}</b></span></div>`).join('')||'No saved projections yet';
+  let plist=projects.filter(p=>divMatch(p));
+  document.getElementById('projRows2').innerHTML=plist.map(p=>`<tr><td class="border border-black p-1"><b>${p.title}</b><br><span class="text-xs text-gray-500">${p.notes||''}</span></td><td class="border border-black p-1">${p.division}</td><td class="border border-black p-1">${p.owner||'—'}</td><td class="border border-black p-1">${fmtD(p.due)}</td><td class="border border-black p-1">${fmtR(p.budget)}</td><td class="border border-black p-1 font-bold">${p.status}</td></tr>`).join('')||'<tr><td colspan="6" class="border p-2 text-center text-gray-500">No projects</td></tr>';
+  let llist=leads.filter(l=>divMatch(l));
+  let won=llist.filter(l=>String(l.stage).includes('WON')).reduce((s,l)=>s+(Number(l.value)||0),0);
+  document.getElementById('pipeTotal').textContent=fmtR(pipe);
+  document.getElementById('pipeWon').textContent=fmtR(won);
+  document.getElementById('pipeCount').textContent=llist.length;
+  document.getElementById('leadRows').innerHTML=llist.map(l=>`<tr><td class="border border-black p-1"><b>${l.name}</b></td><td class="border border-black p-1">${l.division}</td><td class="border border-black p-1">${l.contact||'—'}</td><td class="border border-black p-1">${fmtR(l.value)}</td><td class="border border-black p-1 font-bold">${l.stage}</td><td class="border border-black p-1">${fmtD(l.next)}</td></tr>`).join('')||'<tr><td colspan="6" class="border p-2 text-center text-gray-500">No leads</td></tr>';
+  document.getElementById('goalsList').innerHTML=goals.filter(g=>!div||g.division===div||g.division==='Group').map(g=>`<div class="border rounded p-2"><b>${g.text}</b> • ${g.division}</div>`).join('')||'No goals yet';
+  let slist=staff.filter(s=>divMatch(s));
+  let payroll=slist.filter(s=>s.status==='ACTIVE').reduce((s,x)=>s+(Number(x.salary)||0),0);
+  document.getElementById('payroll').textContent=fmtR(payroll)+' / month';
+  document.getElementById('staffRows').innerHTML=slist.map(s=>`<tr><td class="border border-black p-1"><b>${s.name}</b></td><td class="border border-black p-1">${s.division}</td><td class="border border-black p-1">${s.role||''}</td><td class="border border-black p-1">${s.type||''}</td><td class="border border-black p-1">${fmtR(s.salary)}</td><td class="border border-black p-1 font-bold">${s.status}</td></tr>`).join('')||'<tr><td colspan="6" class="border p-2 text-center text-gray-500">No staff</td></tr>';
+  let tlist=trainings.filter(t=>divMatch(t));
+  document.getElementById('trainRows').innerHTML=tlist.map(t=>`<tr><td class="border border-black p-1"><b>${t.title}</b></td><td class="border border-black p-1">${t.who||''}</td><td class="border border-black p-1">${t.division}</td><td class="border border-black p-1">${fmtD(t.date)}</td><td class="border border-black p-1">${fmtR(t.cost)}</td><td class="border border-black p-1 font-bold">${t.status}</td></tr>`).join('')||'<tr><td colspan="6" class="border p-2 text-center text-gray-500">No training</td></tr>';
+  lastSummary={
+    month:monthName(month), division:div||'ALL DIVISIONS', prepared:prepared||'—',
+    mInc:fmtR(mInc), mExp:fmtR(mExp), mNet:fmtR(mInc-mExp),
+    tInc:fmtR(tInc), tExp:fmtR(tExp), tNet:fmtR(tInc-tExp),
+    byDivLines:Object.entries(byDiv).map(([k,v])=>`${k}: Inc ${fmtR(v.inc)} / Exp ${fmtR(v.exp)} / Net ${fmtR(v.inc-v.exp)}`),
+    topTx:monthTx.slice(0,5).map(a=>`${fmtD(a.date)} ${a.type} ${a.description} — ${fmtR(a.amount)}`),
+    projInc:fmtR(Math.round(totalInc)), projCost:fmtR(Math.round(totalCost)), projProfit:fmtR(Math.round(totalInc-totalCost)),
+    projInputs:projInputsTxt,
+    activeProjects:plist.filter(p=>p.status!=='DONE').length, doneProjects:plist.filter(p=>p.status==='DONE').length,
+    topProjects:plist.slice(0,3).map(p=>`${p.title} — ${p.status} — Due ${fmtD(p.due)}`),
+    pipe:fmtR(pipe), won:fmtR(won), leadCount:llist.length,
+    topLeads:llist.slice(0,3).map(l=>`${l.name} — ${l.stage} — ${fmtR(l.value)}`),
+    activeStaff:slist.filter(s=>s.status==='ACTIVE').length, payroll:fmtR(payroll)+' / month',
+    topStaff:slist.filter(s=>s.status==='ACTIVE').slice(0,3).map(s=>`${s.name} — ${s.role||''} — ${fmtR(s.salary)}/mo`),
+    trainCount:tlist.length, trainDone:tlist.filter(t=>t.status==='COMPLETED').length,
+    schools:subs.length
+  };
+  document.getElementById('waPreview').textContent=buildWhatsAppText();
+};
+['fMonth','fDiv','fInclude'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+document.getElementById('fPreparedBy').addEventListener('input',render);
+render();
+</script></body></html>
