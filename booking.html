@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V10 Long - MAKHANANI LOGISTICS | 12 National + Limpopo Routes</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f5d2f">
+<style>
+:root{--g:#0f5d2f;--gold:#d4af37;--bg:#f5f7f5;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
+body{background:var(--bg);color:#111}
+header{background:var(--g);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+header b{color:var(--gold)}
+.tabs{display:flex;gap:6px;padding:10px;background:#fff;position:sticky;top:56px;z-index:98;overflow:auto}
+.tabs button{padding:10px 14px;border:2px solid var(--g);border-radius:20px;background:#fff;font-weight:700;white-space:nowrap}
+.tabs button.active{background:var(--g);color:#fff}
+.container{padding:12px;max-width:1100px;margin:auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h2{margin-bottom:8px;color:var(--g)}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.seat{padding:10px 0;border-radius:8px;border:2px solid #ccc;text-align:center;font-weight:800;cursor:pointer}
+.seat.free{background:#e8f5e9;border-color:#4caf50}
+.seat.booked{background:#ffcdd2;border-color:#e53935;color:#900;text-decoration:line-through}
+.seat.selected{background:var(--gold);border-color:#000}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.route-card{border:2px solid var(--g);border-radius:12px;padding:12px;background:#fff;cursor:pointer}
+.route-card.active{border-color:var(--gold);background:#fffbe6}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--g);color:#fff;font-size:11px;margin-right:4px}
+.badge-gold{background:var(--gold);color:#000}
+input,select,button{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%;margin:6px 0}
+.btn{background:var(--g);color:#fff;font-weight:800;border:none;padding:12px}
+.btn-gold{background:var(--gold);color:#000}
+.flex{display:flex;gap:8px}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+.pro{border:2px dashed var(--gold);background:#fffde7}
+.calc{border:2px solid var(--g);background:#e8f5e9;border-radius:12px;padding:10px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<div><b>V10 Long</b> - <span id="opName">MAKHANANI LOGISTICS</span><br><small style="font-size:11px">12 Routes • N1 Toll • Fuel Auto • PayShap/Ozow/Paystack</small></div>
+<div style="text-align:right"><small>Operator</small><br><input id="opInput" value="MAKHANANI LOGISTICS" style="width:160px;padding:4px" onchange="saveOp()"></div>
+</header>
+<div class="tabs">
+<button class="active" onclick="tab('book')">🎫 PAX BOOK</button>
+<button onclick="tab('pay')">💳 PAY</button>
+<button onclick="tab('driver')">🚌 DRIVER</button>
+<button onclick="tab('owner')">👑 OWNER</button>
+<button onclick="tab('routes')">🗺️ ROUTES</button>
+</div>
+<div class="container">
+<div id="t-book" class="card">
+<h2>🎫 Book Seat - 12 National Routes + Limpopo 4</h2>
+<div id="routeList" class="route-grid"></div>
+<div id="routeCalc" class="calc"></div>
+<label>Pick Seat (Red = Booked 6 & 7)</label>
+<div id="seatGrid" class="seats"></div>
+<div class="flex"><input id="paxName" placeholder="Passenger Name"><input id="paxPhone" placeholder="WhatsApp: 27..." type="tel"></div>
+<input id="paxFromTo" readonly>
+<div class="flex"><button class="btn" onclick="bookSeat()">📲 Book & Create Pay Link</button><button class="btn-gold" onclick="clearSel()">Clear</button></div>
+</div>
+<div id="t-pay" class="card hidden"><h2>💳 PayShap / Ozow / Paystack - Auto PAID</h2><div id="payInfo"></div><input id="payLink" readonly><div class="flex"><button class="btn" onclick="copyPay()">Copy Link</button><button class="btn-gold" onclick="sendWA()">Send WhatsApp Ticket</button></div><button class="btn" style="margin-top:8px;background:#000" onclick="simPaid()">✅ Simulate Paid → Auto Ticket</button><div id="ticketBox" class="pro card hidden"></div></div>
+<div id="t-driver" class="card hidden"><h2>🚌 Driver Mode - N1 Toll + Fuel Calculator - Offline Karoo!</h2><input id="drvName" value="Driver - Makhanani"><input id="busReg" value="ND 456 GP"><div class="flex"><button class="btn" onclick="startTrip()">▶️ Start Trip - Show Fuel/Toll/Profit</button><button class="btn-gold" onclick="exportCSV()">Export CSV</button></div><table id="drvTable"></table><small>N1 Toll gates: Pumulani R27, Carousel R33, Kranskop R42, Nyl R48</small></div>
+<div id="t-owner" class="card hidden"><h2>👑 Owner - MAKHANANI LOGISTICS</h2><div class="flex"><div class="card" style="flex:1"><b id="totalRev">R0</b><br><small>Revenue</small></div><div class="card" style="flex:1"><b id="totalProfit">R0</b><br><small>Profit (Fuel+Toll)</small></div><div class="card" style="flex:1"><b id="totalSeats">0/360</b><br><small>Booked</small></div></div><input id="vat" value="15" type="number"><button class="btn" onclick="calcSARS()">📊 SARS VAT Report with Fuel & Toll</button><div id="sarsBox" class="card hidden"></div><table id="ownerTable"></table></div>
+<div id="t-routes" class="card hidden"><h2>🗺️ 12 National Routes</h2><ul style="margin:10px 18px;line-height:1.9"><li>JHB → Durban R560 • 570km</li><li>JHB → Cape Town R1250 • 1400km</li><li>JHB → Port Elizabeth R980</li><li>JHB → Lusikisiki R950</li><li>JHB → Polokwane R350</li><li>JHB → Nelspruit R380</li><li>JHB → Rustenburg R280</li><li>JHB → Bloemfontein R450</li><li>🔥 JHB → Giyani R420 • 530km Toll R110</li><li>🔥 JHB → Malamulele R450 • 560km Toll R120</li><li>🔥 JHB → Thohoyandou R480 • 520km Toll R115</li><li>🔥 JHB → Tzaneen R400 • 420km Toll R95</li></ul><button class="btn" onclick="tab('book')">Book Any Route Now</button></div>
+</div>
+<script>
+const ROUTES = [
+ {id:"JHB-DUR",from:"JHB Park",to:"Durban",price:560,km:570,time:"6h30",toll:250,stops:["Heidelberg","Harrismith","Mooi River"]},
+ {id:"JHB-CPT",from:"JHB Park",to:"Cape Town",price:1250,km:1400,time:"14h",toll:350,stops:["Bloemfontein","Beaufort West","Laingsburg"]},
+ {id:"JHB-PE",from:"JHB Park",to:"Port Elizabeth / Gqeberha",price:980,km:1000,time:"10h30",toll:300,stops:["Bloem","Cradock"]},
+ {id:"JHB-LSK",from:"JHB Park",to:"Lusikisiki",price:950,km:950,time:"10h",toll:280,stops:["Durban","Port Shepstone"]},
+ {id:"JHB-PLK",from:"JHB Park",to:"Polokwane",price:350,km:280,time:"3h30",toll:80,stops:["Hammanskraal"]},
+ {id:"JHB-MBM",from:"JHB Park",to:"Nelspruit / Mbombela",price:380,km:330,time:"4h",toll:120,stops:["Machadodorp"]},
+ {id:"JHB-RST",from:"JHB Park",to:"Rustenburg",price:280,km:120,time:"2h",toll:60,stops:["Brits"]},
+ {id:"JHB-BFN",from:"JHB Park",to:"Bloemfontein",price:450,km:400,time:"4h30",toll:150,stops:["Kroonstad"]},
+ {id:"JHB-GIY",from:"JHB Park",to:"Giyani",price:420,km:530,time:"6h",toll:110,stops:["Polokwane","Mooketsi"]},
+ {id:"JHB-MAL",from:"JHB Park",to:"Malamulele",price:450,km:560,time:"6h30",toll:120,stops:["Giyani","Malamelele"]},
+ {id:"JHB-THO",from:"JHB Park",to:"Thohoyandou",price:480,km:520,time:"6h15",toll:115,stops:["Louis Trichardt","Thohoyandou"]},
+ {id:"JHB-TZA",from:"JHB Park",to:"Tzaneen",price:400,km:420,time:"5h",toll:95,stops:["Polokwane","Mooketsi","Tzaneen"]},
+];
+let selectedRoute = ROUTES[8];
+let selectedSeat = null;
+let bookings = JSON.parse(localStorage.getItem("v10bookings")||"[]");
+if(bookings.length==0){bookings=[{seat:6,route:"JHB Park → Giyani",pax:"Demo Booked",phone:"27...",paid:true,time:new Date().toLocaleString(),price:420},{seat:7,route:"JHB Park → Giyani",pax:"Demo Booked",phone:"27...",paid:true,time:new Date().toLocaleString(),price:420}];save();}
+function save(){localStorage.setItem("v10bookings",JSON.stringify(bookings));render();}
+function saveOp(){localStorage.setItem("longOp",document.getElementById("opInput").value);document.getElementById("opName").innerText=document.getElementById("opInput").value;}
+function calcRoute(r){let litres=(r.km*35/100);let fuelCost=Math.round(litres*21.5);let totalCost=fuelCost+r.toll+800;let revenue=r.price*45;let profit=revenue-totalCost;return{litres,fuelCost,totalCost,revenue,profit};}
+function renderRoutes(){let h="";ROUTES.forEach(r=>{let active=selectedRoute.id==r.id?"active":"";let c=calcRoute(r);h+=`<div class="route-card ${active}" onclick="pickRoute('${r.id}')"><b>${r.from} → ${r.to}</b><br><span class="badge">R${r.price}</span><span class="badge">${r.km}km</span><span class="badge">${r.time}</span><span class="badge-gold badge">Profit R${c.profit}</span><br><small>Stops: ${r.stops.join(", ")} • Toll R${r.toll} • Fuel R${c.fuelCost}</small></div>`;});document.getElementById("routeList").innerHTML=h;document.getElementById("paxFromTo").value=selectedRoute.from+" → "+selectedRoute.to+" R"+selectedRoute.price;let cc=calcRoute(selectedRoute);document.getElementById("routeCalc").innerHTML=`⛽ <b>${selectedRoute.to} Calculator:</b> ${selectedRoute.km}km = ${cc.litres.toFixed(1)}L x R21.5 = <b>R${cc.fuelCost}</b> | Toll R${selectedRoute.toll} | Driver R800 | Total R${cc.totalCost} | Revenue 45xR${selectedRoute.price}=R${cc.revenue} | <b style="color:green">PROFIT R${cc.profit}</b>`;}
+function pickRoute(id){selectedRoute=ROUTES.find(x=>x.id==id);renderRoutes();renderSeats();}
+function renderSeats(){let h="";for(let i=1;i<=45;i++){let booked=bookings.find(b=>b.seat==i && b.route.includes(selectedRoute.to));let cls=booked?"booked":(selectedSeat==i?"selected":"free");h+=`<div class="seat ${cls}" onclick="pickSeat(${i})">${i}</div>`;}document.getElementById("seatGrid").innerHTML=h;}
+function pickSeat(n){let booked=bookings.find(b=>b.seat==n && b.route.includes(selectedRoute.to));if(booked) return alert("Seat "+n+" already booked!");selectedSeat=n;renderSeats();}
+function clearSel(){selectedSeat=null;renderSeats();}
+function bookSeat(){if(!selectedSeat) return alert("Pick seat!");let name=document.getElementById("paxName").value||"Passenger";let phone=document.getElementById("paxPhone").value||"27780233263";let b={seat:selectedSeat,route:selectedRoute.from+" → "+selectedRoute.to,pax:name,phone:phone,price:selectedRoute.price,paid:false,time:new Date().toLocaleString(),km:selectedRoute.km};bookings.push(b);save();document.getElementById("payInfo").innerHTML=`<b>${name} Seat ${selectedSeat} ${b.route} R${b.price}</b><br>PayShap link generated`;document.getElementById("payLink").value=`https://payshap.pay/${selectedRoute.id}/R${b.price}/Seat${selectedSeat}/${Date.now()}`;tab('pay');}
+function copyPay(){navigator.clipboard.writeText(document.getElementById("payLink").value);alert("Link copied!");}
+function sendWA(){let link=document.getElementById("payLink").value;let msg=`*MAKHANANI LOGISTICS - Ticket*\nRoute: ${selectedRoute.from} → ${selectedRoute.to} R${selectedRoute.price}\nSeat: ${selectedSeat}\nPay: ${link}`;window.open("https://wa.me/"+document.getElementById("paxPhone").value.replace(/[^0-9]/g,"")+"?text="+encodeURIComponent(msg));}
+function simPaid(){let last=bookings[bookings.length-1];last.paid=true;save();document.getElementById("ticketBox").innerHTML=`<b>✅ PAID CONFIRMED</b><br>Operator: ${document.getElementById("opInput").value}<br>Pax: ${last.pax}<br>Route: ${last.route} Seat ${last.seat} R${last.price}<br>QR: [MAKHANANI-${last.seat}-${Date.now()}]<br><button class="btn" onclick="window.print()">Print Ticket</button>`;document.getElementById("ticketBox").classList.remove("hidden");render();}
+function tab(id){document.querySelectorAll('[id^="t-"]').forEach(e=>e.classList.add("hidden"));document.getElementById("t-"+id).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>{b.classList.remove("active");if(b.getAttribute("onclick").includes(id)) b.classList.add("active")});if(id=="owner"||id=="driver") renderOwner();}
+function renderOwner(){let rev=0;bookings.forEach(b=>{if(b.paid) rev+=b.price});document.getElementById("totalRev").innerText="R"+rev;let profitEst=0;bookings.forEach(b=>{if(b.paid){let r=ROUTES.find(x=>b.route.includes(x.to));if(r){let c=calcRoute(r);profitEst+=c.profit/45;}}});document.getElementById("totalProfit").innerText="R"+Math.round(profitEst);document.getElementById("totalSeats").innerText=bookings.length+"/360";let ot="<tr><th>Time</th><th>Pax</th><th>Route</th><th>Seat</th><th>Paid</th></tr>";bookings.slice().reverse().forEach(b=>{ot+=`<tr><td>${b.time}</td><td>${b.pax}</td><td>${b.route}</td><td>${b.seat}</td><td>${b.paid?'✅':'⏳'}</td></tr>`});document.getElementById("ownerTable").innerHTML=ot;document.getElementById("drvTable").innerHTML=ot;}
+function startTrip(){let r=selectedRoute;let c=calcRoute(r);alert(`🚌 MAKHANANI LOGISTICS - TRIP STARTED\n\nBus: ${document.getElementById("busReg").value}\nDriver: ${document.getElementById("drvName").value}\nRoute: ${r.from} → ${r.to}\nDistance: ${r.km}km • Time: ${r.time}\nStops: ${r.stops.join(", ")}\n\n⛽ FUEL: ${c.litres.toFixed(1)}L x R21.5 = R${c.fuelCost}\n🛣️ TOLL (N1): R${r.toll} [Pumulani R27, Carousel R33, Kranskop R42, Nyl R48]\n👨‍✈️ Driver: R800\n💰 Total Cost: R${c.totalCost}\n\n🎫 Revenue 45xR${r.price} = R${c.revenue}\n✅ PROFIT = R${c.profit}\n\n✅ Offline mode active`);}
+function calcSARS(){let vat=parseInt(document.getElementById("vat").value)||15;let rev=0,fuelTotal=0,tollTotal=0;bookings.forEach(b=>{if(b.paid){rev+=b.price;let route=ROUTES.find(r=>b.route.includes(r.to));if(route){fuelTotal+=Math.round(route.km*35/100*21.5)/45;tollTotal+=route.toll/45;}}});let vatAmt=Math.round(rev*vat/115);let profit=rev-Math.round(fuelTotal)-Math.round(tollTotal)-800;document.getElementById("sarsBox").innerHTML=`<b>SARS VAT Report - MAKHANANI LOGISTICS</b><br>Total Incl: R${rev}<br>VAT ${vat}%: R${vatAmt}<br>Excl VAT: R${rev-vatAmt}<br>⛽ Fuel Total: R${Math.round(fuelTotal)}<br>🛣️ Toll Total (N1): R${Math.round(tollTotal)}<br>✅ Net Profit: R${profit}<br>Routes: ${ROUTES.length} (incl 4 Limpopo)<br>`;document.getElementById("sarsBox").classList.remove("hidden");}
+function exportCSV(){let csv="time,pax,route,seat,price,paid,km,toll,fuel\n";bookings.forEach(b=>{let r=ROUTES.find(x=>b.route.includes(x.to));csv+=`${b.time},${b.pax},${b.route},${b.seat},${b.price},${b.paid},${r?r.km:''},${r?r.toll:''},${r?Math.round(r.km*35/100*21.5):''}\n`;});let blob=new Blob([csv],{type:"text/csv"});let url=URL.createObjectURL(blob);let a=document.createElement("a");a.href=url;a.download="makhanani_bookings_fuel_toll.csv";a.click();}
+let savedOp=localStorage.getItem("longOp");if(savedOp){document.getElementById("opInput").value=savedOp;document.getElementById("opName").innerText=savedOp;}renderRoutes();renderSeats();renderOwner();if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+</script>
+</body>
+</html>
