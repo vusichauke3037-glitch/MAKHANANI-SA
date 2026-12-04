@@ -9,13 +9,12 @@ function logout(){
   sessionStorage.clear();
   location.href='https://makhanani-ltsm.web.app/login.html';
 }
-window.logout=logout;
 </script>
 
 <div class="bg-black text-white rounded-2xl p-3 flex justify-between items-start gap-2">
   <div>
     <h1 class="font-black text-xl">MAKHANANI LTSM</h1>
-    <p class="text-xs" id="who"></p>
+    <p class="text-xs" id="who">Loading...</p>
     <p class="text-[10px] text-gray-400">XINTIMANI GROUP • Reg 2026/934898/07 • www.xintimani.co.za</p>
     <p id="subStatus" class="text-[11px] font-bold mt-1"></p>
   </div>
@@ -25,7 +24,7 @@ window.logout=logout;
   </div>
 </div>
 
-<!-- NOT LOGGED IN — Show this -->
+<!-- NOT LOGGED IN -->
 <div id="notLoggedIn" class="bg-white rounded-2xl p-6 mt-3 text-center shadow" style="display:none">
   <p class="text-4xl">📚</p>
   <h2 class="font-black text-2xl mt-2">Welcome to Makhanani LTSM</h2>
@@ -37,7 +36,7 @@ window.logout=logout;
   <p class="text-xs text-gray-400 mt-3">Standard R8,700 / year • Premium R14,500 / year • 7-day grace after expiry</p>
 </div>
 
-<!-- LOGGED IN — Show your cards -->
+<!-- LOGGED IN -->
 <div id="loggedIn" style="display:none">
   <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3" id="cards"></div>
   <div class="bg-white rounded-2xl p-3 mt-3 flex justify-between flex-wrap gap-2 text-sm">
@@ -54,20 +53,24 @@ window.logout=logout;
 </div>
 </div>
 
-<script type="module">
-import {initializeApp} from 'firebase/app';
-import {getFirestore,collection,query,where,getDocs} from 'firebase/firestore';
-const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-let db=null; try{ db=getFirestore(initializeApp(cfg)); }catch(e){}
-
-if(!S || !S.name){
-  document.getElementById('notLoggedIn').style.display='block';
-  document.getElementById('who').textContent='Not logged in • Please log in below';
-} else {
-  document.getElementById('loggedIn').style.display='block';
-  document.getElementById('logoutBtn').style.display='block';
-  document.getElementById('who').textContent=(S.name||'')+' • '+(S.role||'')+' • EMIS '+(S.emis||'—');
-  let all=[
+<script>
+// PLAIN SCRIPT - NO MODULE, NO FIREBASE IMPORT - THIS IS THE FIX
+(function(){
+  var who=document.getElementById('who');
+  var notIn=document.getElementById('notLoggedIn');
+  var loggedIn=document.getElementById('loggedIn');
+  var logoutBtn=document.getElementById('logoutBtn');
+  if(!S || !S.name){
+    who.textContent='Not logged in • Please log in below';
+    notIn.style.display='block';
+    loggedIn.style.display='none';
+    return;
+  }
+  who.textContent=(S.name||'')+' • '+(S.role||'')+' • EMIS '+(S.emis||'—');
+  notIn.style.display='none';
+  loggedIn.style.display='block';
+  logoutBtn.style.display='block';
+  var all=[
     {t:'TEACHER', d:'Request + Issue', href:'https://makhanani-ltsm.web.app/teacher.html', roles:['TEACHER','HOD','PRINCIPAL','ADMIN','SUPER_ADMIN'], e:'👨🏾‍🏫'},
     {t:'HOD', d:'Approve + Issue', href:'https://makhanani-ltsm.web.app/hod.html', roles:['HOD','PRINCIPAL','ADMIN','SUPER_ADMIN'], e:'👩🏾‍🏫'},
     {t:'PRINCIPAL', d:'Dashboard', href:'https://makhanani-ltsm.web.app/principal.html', roles:['PRINCIPAL','ADMIN','SUPER_ADMIN'], e:'👨🏾‍💼'},
@@ -80,22 +83,12 @@ if(!S || !S.name){
     {t:'PARENT', d:'My Children', href:'https://makhanani-ltsm.web.app/parent.html', roles:['PARENT','SUPER_ADMIN'], e:'👨‍👩‍👧'},
     {t:'SUPER ADMIN', d:'All Schools', href:'https://makhanani-ltsm.web.app/super-admin.html', roles:['SUPER_ADMIN'], e:'⚙️'},
   ];
-  document.getElementById('cards').innerHTML=all.filter(c=>c.roles.includes(S.role)).map(c=>`<a href="${c.href}" class="bg-white rounded-2xl p-4 text-center shadow hover:shadow-lg"><div class="text-3xl">${c.e}</div><p class="font-black mt-1">${c.t}</p><p class="text-xs text-gray-500">${c.d}</p></a>`).join('');
-  try{
-    let q=query(collection(db,'subscriptions'), where('emis','==', String(S.emis||'')));
-    let snap=await getDocs(q);
-    let sub=snap.docs.map(d=>d.data())[0];
-    let el=document.getElementById('subStatus');
-    if(!sub){ el.textContent='⚠️ NO SUBSCRIPTION FOUND — Contact 078 023 3263'; el.className='text-[11px] font-bold mt-1 text-yellow-400'; }
-    else{
-      let end=new Date(sub.endDate); let today=new Date(); today.setHours(0,0,0,0);
-      let diffDays=Math.ceil((end-today)/(1000*60*60*24));
-      if(diffDays<0 && Math.abs(diffDays)>7){ el.textContent='🔒 LOCKED — Expired '+Math.abs(diffDays)+' days ago. Pay to unlock.'; el.className='text-[11px] font-bold mt-1 text-red-400'; }
-      else if(diffDays<0){ el.textContent='⚠️ GRACE — Expired '+Math.abs(diffDays)+' day(s) ago. '+(7-Math.abs(diffDays))+' days left to pay.'; el.className='text-[11px] font-bold mt-1 text-yellow-400'; }
-      else if(diffDays<=14){ el.textContent='⚠️ EXPIRES IN '+diffDays+' DAYS — '+sub.plan+' • Ends '+sub.endDate; el.className='text-[11px] font-bold mt-1 text-yellow-400'; }
-      else{ el.textContent='✅ ACTIVE — '+sub.plan+' • Ends '+sub.endDate+' • '+diffDays+' days left'; el.className='text-[11px] font-bold mt-1 text-green-400'; }
-    }
-  }catch(e){}
-}
-window.addEventListener('pageshow', e=>{ if(!localStorage.getItem('makhanani_session')){ /* stay on ltsm.html, show login box */ } });
+  var role=(S.role||'').toUpperCase();
+  var html='';
+  for(var i=0;i<all.length;i++){
+    if(all[i].roles.indexOf(role)===-1) continue;
+    html+='<a href="'+all[i].href+'" class="bg-white rounded-2xl p-4 text-center shadow hover:shadow-lg"><div class="text-3xl">'+all[i].e+'</div><p class="font-black mt-1">'+all[i].t+'</p><p class="text-xs text-gray-500">'+all[i].d+'</p></a>';
+  }
+  document.getElementById('cards').innerHTML=html||'<p class="col-span-3 text-center font-bold">No cards for role: '+role+'</p>';
+})();
 </script></body></html>
