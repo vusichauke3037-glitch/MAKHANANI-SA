@@ -3,107 +3,209 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>V10 Long - MAKHANANI LOGISTICS | 12 National + Limpopo Routes</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f5d2f">
+<title>Booking — Xintimani Group | Transport, Appointments, Venues, Services</title>
+<meta name="description" content="Book transport, appointments, venues, services with Xintimani Group. Pick a date, pick a time, WhatsApp confirm.">
 <style>
-:root{--g:#0f5d2f;--gold:#d4af37;--bg:#f5f7f5;--card:#fff}
+:root{--cyan:#06b6d4;--gold:#d4af37;--bg:#f5f7f5}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
 body{background:var(--bg);color:#111}
-header{background:var(--g);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+header{background:#000;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
 header b{color:var(--gold)}
-.tabs{display:flex;gap:6px;padding:10px;background:#fff;position:sticky;top:56px;z-index:98;overflow:auto}
-.tabs button{padding:10px 14px;border:2px solid var(--g);border-radius:20px;background:#fff;font-weight:700;white-space:nowrap}
-.tabs button.active{background:var(--g);color:#fff}
-.container{padding:12px;max-width:1100px;margin:auto}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-h2{margin-bottom:8px;color:var(--g)}
-.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
-.seat{padding:10px 0;border-radius:8px;border:2px solid #ccc;text-align:center;font-weight:800;cursor:pointer}
-.seat.free{background:#e8f5e9;border-color:#4caf50}
-.seat.booked{background:#ffcdd2;border-color:#e53935;color:#900;text-decoration:line-through}
-.seat.selected{background:var(--gold);border-color:#000}
-.route-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.route-card{border:2px solid var(--g);border-radius:12px;padding:12px;background:#fff;cursor:pointer}
-.route-card.active{border-color:var(--gold);background:#fffbe6}
-.badge{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--g);color:#fff;font-size:11px;margin-right:4px}
-.badge-gold{background:var(--gold);color:#000}
-input,select,button{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%;margin:6px 0}
-.btn{background:var(--g);color:#fff;font-weight:800;border:none;padding:12px}
+.topnav{display:flex;gap:6px;padding:8px 12px;background:#111;overflow:auto;position:sticky;top:56px;z-index:98}
+.topnav a{color:#fff;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap;background:#222;padding:7px 10px;border-radius:20px}
+.topnav a.gold{background:var(--gold);color:#000}
+.container{padding:12px;max-width:900px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h2{margin-bottom:8px}
+.service-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0}
+.service{border:2px solid #ddd;border-radius:12px;padding:14px;cursor:pointer;background:#fff;text-align:left}
+.service.active{border-color:var(--cyan);background:#ecfeff}
+.service b{font-size:15px}
+.service small{color:#666}
+input,select,textarea,button{padding:11px;border-radius:10px;border:1px solid #ccc;width:100%;margin:6px 0;font-size:15px}
+label{font-weight:800;font-size:13px;margin-top:8px;display:block}
+.btn{background:var(--cyan);color:#fff;font-weight:800;border:none;padding:13px;cursor:pointer}
+.btn-green{background:#22c55e;color:#fff}
 .btn-gold{background:var(--gold);color:#000}
+.btn-black{background:#000;color:#fff}
 .flex{display:flex;gap:8px}
 .hidden{display:none}
+.summary{border:2px dashed var(--gold);background:#fffde7;border-radius:12px;padding:12px;margin:10px 0}
+.price{font-size:22px;font-weight:900}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;background:#000;color:#fff;font-size:11px;margin-right:4px}
+.badge-cyan{background:var(--cyan)}
+.footer{background:#000;color:#fff;text-align:center;padding:16px;border-radius:14px;margin:12px}
+.footer a{color:#d4af37;font-weight:800;text-decoration:none}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
-.pro{border:2px dashed var(--gold);background:#fffde7}
-.calc{border:2px solid var(--g);background:#e8f5e9;border-radius:12px;padding:10px;margin:8px 0}
 </style>
 </head>
 <body>
 <header>
-<div><b>V10 Long</b> - <span id="opName">MAKHANANI LOGISTICS</span><br><small style="font-size:11px">12 Routes • N1 Toll • Fuel Auto • PayShap/Ozow/Paystack</small></div>
-<div style="text-align:right"><small>Operator</small><br><input id="opInput" value="MAKHANANI LOGISTICS" style="width:160px;padding:4px" onchange="saveOp()"></div>
+<div><b>📅 BOOKING</b> - XINTIMANI GROUP<br><small style="font-size:11px">Transport • Appointments • Venues • Services</small></div>
+<div style="text-align:right"><small>WhatsApp</small><br><b>078 023 3263</b></div>
 </header>
-<div class="tabs">
-<button class="active" onclick="tab('book')">🎫 PAX BOOK</button>
-<button onclick="tab('pay')">💳 PAY</button>
-<button onclick="tab('driver')">🚌 DRIVER</button>
-<button onclick="tab('owner')">👑 OWNER</button>
-<button onclick="tab('routes')">🗺️ ROUTES</button>
+<div class="topnav">
+<a href="index.html">🌐 XINTIMANI</a>
+<a href="academy.html">🎓 ACADEMY</a>
+<a href="makhanani-final.html">🎓 FINAL</a>
+<a href="ltsm.html">📚 LTSM</a>
+<a href="digitals.html">💻 DIGITALS</a>
+<a href="booking.html" class="gold">📅 BOOKING</a>
+<a href="fast-food.html">🍔 FAST-FOOD</a>
+<a href="logistics.html">🚚 LOGISTICS</a>
+<a href="https://wa.me/27780233263">📱 078 023 3263</a>
 </div>
+
 <div class="container">
-<div id="t-book" class="card">
-<h2>🎫 Book Seat - 12 National Routes + Limpopo 4</h2>
-<div id="routeList" class="route-grid"></div>
-<div id="routeCalc" class="calc"></div>
-<label>Pick Seat (Red = Booked 6 & 7)</label>
-<div id="seatGrid" class="seats"></div>
-<div class="flex"><input id="paxName" placeholder="Passenger Name"><input id="paxPhone" placeholder="WhatsApp: 27..." type="tel"></div>
-<input id="paxFromTo" readonly>
-<div class="flex"><button class="btn" onclick="bookSeat()">📲 Book & Create Pay Link</button><button class="btn-gold" onclick="clearSel()">Clear</button></div>
+
+<div class="card" style="background:#06b6d4;color:#fff">
+<h2 style="font-size:24px">📅 Book In 1 Minute</h2>
+<p style="font-size:14px;opacity:.9">1. Pick service → 2. Pick date + time → 3. Send WhatsApp → Done. We confirm in minutes.</p>
+<div class="flex" style="margin-top:10px">
+<button class="btn-black" onclick="document.getElementById('bookForm').scrollIntoView({behavior:'smooth'})">📅 Book Now ↓</button>
+<button class="btn-green" onclick="window.open('https://wa.me/27780233263?text='+encodeURIComponent('Hi, I want to make a booking.'))">📱 WhatsApp Us</button>
 </div>
-<div id="t-pay" class="card hidden"><h2>💳 PayShap / Ozow / Paystack - Auto PAID</h2><div id="payInfo"></div><input id="payLink" readonly><div class="flex"><button class="btn" onclick="copyPay()">Copy Link</button><button class="btn-gold" onclick="sendWA()">Send WhatsApp Ticket</button></div><button class="btn" style="margin-top:8px;background:#000" onclick="simPaid()">✅ Simulate Paid → Auto Ticket</button><div id="ticketBox" class="pro card hidden"></div></div>
-<div id="t-driver" class="card hidden"><h2>🚌 Driver Mode - N1 Toll + Fuel Calculator - Offline Karoo!</h2><input id="drvName" value="Driver - Makhanani"><input id="busReg" value="ND 456 GP"><div class="flex"><button class="btn" onclick="startTrip()">▶️ Start Trip - Show Fuel/Toll/Profit</button><button class="btn-gold" onclick="exportCSV()">Export CSV</button></div><table id="drvTable"></table><small>N1 Toll gates: Pumulani R27, Carousel R33, Kranskop R42, Nyl R48</small></div>
-<div id="t-owner" class="card hidden"><h2>👑 Owner - MAKHANANI LOGISTICS</h2><div class="flex"><div class="card" style="flex:1"><b id="totalRev">R0</b><br><small>Revenue</small></div><div class="card" style="flex:1"><b id="totalProfit">R0</b><br><small>Profit (Fuel+Toll)</small></div><div class="card" style="flex:1"><b id="totalSeats">0/360</b><br><small>Booked</small></div></div><input id="vat" value="15" type="number"><button class="btn" onclick="calcSARS()">📊 SARS VAT Report with Fuel & Toll</button><div id="sarsBox" class="card hidden"></div><table id="ownerTable"></table></div>
-<div id="t-routes" class="card hidden"><h2>🗺️ 12 National Routes</h2><ul style="margin:10px 18px;line-height:1.9"><li>JHB → Durban R560 • 570km</li><li>JHB → Cape Town R1250 • 1400km</li><li>JHB → Port Elizabeth R980</li><li>JHB → Lusikisiki R950</li><li>JHB → Polokwane R350</li><li>JHB → Nelspruit R380</li><li>JHB → Rustenburg R280</li><li>JHB → Bloemfontein R450</li><li>🔥 JHB → Giyani R420 • 530km Toll R110</li><li>🔥 JHB → Malamulele R450 • 560km Toll R120</li><li>🔥 JHB → Thohoyandou R480 • 520km Toll R115</li><li>🔥 JHB → Tzaneen R400 • 420km Toll R95</li></ul><button class="btn" onclick="tab('book')">Book Any Route Now</button></div>
+</div>
+
+<div class="card" id="bookForm">
+<h2>1. What Do You Want To Book?</h2>
+<div class="service-grid" id="serviceGrid"></div>
+
+<h2>2. When + Where?</h2>
+<div class="flex">
+<div style="flex:1"><label>Date</label><input type="date" id="bDate"></div>
+<div style="flex:1"><label>Time</label><input type="time" id="bTime" value="09:00"></div>
+</div>
+<div class="flex">
+<div style="flex:1"><label>From / Pickup</label><input id="bFrom" placeholder="e.g. Giyani, Polokwane, JHB"></div>
+<div style="flex:1"><label>To / Venue / Location</label><input id="bTo" placeholder="e.g. Thohoyandou, School, Hall"></div>
+</div>
+<div class="flex">
+<div style="flex:1"><label>How Many People?</label><input type="number" id="bPeople" value="1" min="1" max="100"></div>
+<div style="flex:1"><label>Your Name</label><input id="bName" placeholder="Full Name"></div>
+</div>
+<label>WhatsApp Number</label>
+<input id="bPhone" placeholder="e.g. 078 023 3263" type="tel">
+<label>Notes (optional)</label>
+<textarea id="bNotes" rows="2" placeholder="e.g. Need car seat, need projector, need 2 cars, etc."></textarea>
+
+<div class="summary" id="summaryBox">
+<b>Your Booking:</b><br><span id="summaryText">Pick a service above to see price.</span><br><span class="price" id="summaryPrice"></span>
+</div>
+
+<div class="flex">
+<button class="btn-green" onclick="sendBooking()">📲 Send Booking on WhatsApp →</button>
+<button class="btn-gold" onclick="saveBooking()">💾 Save Booking (This Phone)</button>
+</div>
+<button class="btn-black" onclick="copyBooking()">📋 Copy Booking Text</button>
+<p style="font-size:12px;color:#666;margin-top:6px">No payment here. We confirm price + availability on WhatsApp, then you pay via EFT / PayShap / Cash.</p>
+</div>
+
+<div class="card">
+<h2>💰 Prices — Guide Only</h2>
+<table>
+<tr><th>Service</th><th>From</th><th>Notes</th></tr>
+<tr><td>🚗 Transport — Local (in town)</td><td><b>R150</b></td><td>1-4 people, one way</td></tr>
+<tr><td>🚐 Transport — Long Distance</td><td><b>R350</b></td><td>Per trip, fuel included*</td></tr>
+<tr><td>📅 Appointment — Academy / LTSM Demo</td><td><b>Free</b></td><td>30 min, WhatsApp / in-person</td></tr>
+<tr><td>🏫 Venue — Classroom / Hall</td><td><b>R500</b></td><td>Half day, chairs + tables</td></tr>
+<tr><td>🧹 Cleaning / Environmental</td><td><b>R800</b></td><td>Per visit, team of 2</td></tr>
+<tr><td>🏗️ Construction Quote Visit</td><td><b>Free</b></td><td>Site visit + quote</td></tr>
+<tr><td>🖨️ Printing / Press</td><td><b>R250</b></td><td>Flyers / workbooks — quote</td></tr>
+<tr><td>💻 Website / Digitals Consult</td><td><b>Free</b></td><td>30 min, WhatsApp / call</td></tr>
+</table>
+<p style="font-size:12px;color:#666;margin-top:6px">* Long distance final price depends on km + tolls + passengers. We confirm on WhatsApp before you pay.</p>
+</div>
+
+<div class="card">
+<h2>📋 My Saved Bookings (This Phone)</h2>
+<div id="myBookings"></div>
+<button class="btn" onclick="clearMyBookings()" style="background:#ef4444">🗑️ Clear My Bookings</button>
+</div>
+
+<div class="footer"><b>BOOKING — XINTIMANI GROUP</b> • Reg 2026/934898/07<br><a href="index.html">← Back to Xintimani</a> • <a href="academy.html">Academy</a> • <a href="digitals.html">Digitals</a> • <a href="logistics.html">Logistics — Bus Seats →</a> • <a href="https://wa.me/27780233263">WhatsApp 078 023 3263</a></div>
+
 </div>
 <script>
-const ROUTES = [
- {id:"JHB-DUR",from:"JHB Park",to:"Durban",price:560,km:570,time:"6h30",toll:250,stops:["Heidelberg","Harrismith","Mooi River"]},
- {id:"JHB-CPT",from:"JHB Park",to:"Cape Town",price:1250,km:1400,time:"14h",toll:350,stops:["Bloemfontein","Beaufort West","Laingsburg"]},
- {id:"JHB-PE",from:"JHB Park",to:"Port Elizabeth / Gqeberha",price:980,km:1000,time:"10h30",toll:300,stops:["Bloem","Cradock"]},
- {id:"JHB-LSK",from:"JHB Park",to:"Lusikisiki",price:950,km:950,time:"10h",toll:280,stops:["Durban","Port Shepstone"]},
- {id:"JHB-PLK",from:"JHB Park",to:"Polokwane",price:350,km:280,time:"3h30",toll:80,stops:["Hammanskraal"]},
- {id:"JHB-MBM",from:"JHB Park",to:"Nelspruit / Mbombela",price:380,km:330,time:"4h",toll:120,stops:["Machadodorp"]},
- {id:"JHB-RST",from:"JHB Park",to:"Rustenburg",price:280,km:120,time:"2h",toll:60,stops:["Brits"]},
- {id:"JHB-BFN",from:"JHB Park",to:"Bloemfontein",price:450,km:400,time:"4h30",toll:150,stops:["Kroonstad"]},
- {id:"JHB-GIY",from:"JHB Park",to:"Giyani",price:420,km:530,time:"6h",toll:110,stops:["Polokwane","Mooketsi"]},
- {id:"JHB-MAL",from:"JHB Park",to:"Malamulele",price:450,km:560,time:"6h30",toll:120,stops:["Giyani","Malamelele"]},
- {id:"JHB-THO",from:"JHB Park",to:"Thohoyandou",price:480,km:520,time:"6h15",toll:115,stops:["Louis Trichardt","Thohoyandou"]},
- {id:"JHB-TZA",from:"JHB Park",to:"Tzaneen",price:400,km:420,time:"5h",toll:95,stops:["Polokwane","Mooketsi","Tzaneen"]},
+const SERVICES=[
+{id:"transport-local",emoji:"🚗",name:"Transport — Local",price:150,unit:"per trip",desc:"In town, 1-4 people, one way"},
+{id:"transport-long",emoji:"🚐",name:"Transport — Long Distance",price:350,unit:"from / per trip",desc:"Giyani, Thohoyandou, Polokwane, JHB, etc."},
+{id:"appointment",emoji:"📅",name:"Appointment — Academy / LTSM Demo",price:0,unit:"free",desc:"30 min demo / enrolment / meeting"},
+{id:"venue",emoji:"🏫",name:"Venue — Classroom / Hall",price:500,unit:"half day",desc:"Chairs, tables, projector on request"},
+{id:"cleaning",emoji:"🧹",name:"Cleaning / Environmental",price:800,unit:"per visit",desc:"Team of 2, school / office / home"},
+{id:"construction",emoji:"🏗️",name:"Construction Quote Visit",price:0,unit:"free",desc:"Site visit + written quote"},
+{id:"printing",emoji:"🖨️",name:"Printing / Press",price:250,unit:"from",desc:"Flyers, workbooks, yearbooks — quote"},
+{id:"digitals",emoji:"💻",name:"Website / Digitals Consult",price:0,unit:"free",desc:"Website, app, social media — 30 min"},
 ];
-let selectedRoute = ROUTES[8];
-let selectedSeat = null;
-let bookings = JSON.parse(localStorage.getItem("v10bookings")||"[]");
-if(bookings.length==0){bookings=[{seat:6,route:"JHB Park → Giyani",pax:"Demo Booked",phone:"27...",paid:true,time:new Date().toLocaleString(),price:420},{seat:7,route:"JHB Park → Giyani",pax:"Demo Booked",phone:"27...",paid:true,time:new Date().toLocaleString(),price:420}];save();}
-function save(){localStorage.setItem("v10bookings",JSON.stringify(bookings));render();}
-function saveOp(){localStorage.setItem("longOp",document.getElementById("opInput").value);document.getElementById("opName").innerText=document.getElementById("opInput").value;}
-function calcRoute(r){let litres=(r.km*35/100);let fuelCost=Math.round(litres*21.5);let totalCost=fuelCost+r.toll+800;let revenue=r.price*45;let profit=revenue-totalCost;return{litres,fuelCost,totalCost,revenue,profit};}
-function renderRoutes(){let h="";ROUTES.forEach(r=>{let active=selectedRoute.id==r.id?"active":"";let c=calcRoute(r);h+=`<div class="route-card ${active}" onclick="pickRoute('${r.id}')"><b>${r.from} → ${r.to}</b><br><span class="badge">R${r.price}</span><span class="badge">${r.km}km</span><span class="badge">${r.time}</span><span class="badge-gold badge">Profit R${c.profit}</span><br><small>Stops: ${r.stops.join(", ")} • Toll R${r.toll} • Fuel R${c.fuelCost}</small></div>`;});document.getElementById("routeList").innerHTML=h;document.getElementById("paxFromTo").value=selectedRoute.from+" → "+selectedRoute.to+" R"+selectedRoute.price;let cc=calcRoute(selectedRoute);document.getElementById("routeCalc").innerHTML=`⛽ <b>${selectedRoute.to} Calculator:</b> ${selectedRoute.km}km = ${cc.litres.toFixed(1)}L x R21.5 = <b>R${cc.fuelCost}</b> | Toll R${selectedRoute.toll} | Driver R800 | Total R${cc.totalCost} | Revenue 45xR${selectedRoute.price}=R${cc.revenue} | <b style="color:green">PROFIT R${cc.profit}</b>`;}
-function pickRoute(id){selectedRoute=ROUTES.find(x=>x.id==id);renderRoutes();renderSeats();}
-function renderSeats(){let h="";for(let i=1;i<=45;i++){let booked=bookings.find(b=>b.seat==i && b.route.includes(selectedRoute.to));let cls=booked?"booked":(selectedSeat==i?"selected":"free");h+=`<div class="seat ${cls}" onclick="pickSeat(${i})">${i}</div>`;}document.getElementById("seatGrid").innerHTML=h;}
-function pickSeat(n){let booked=bookings.find(b=>b.seat==n && b.route.includes(selectedRoute.to));if(booked) return alert("Seat "+n+" already booked!");selectedSeat=n;renderSeats();}
-function clearSel(){selectedSeat=null;renderSeats();}
-function bookSeat(){if(!selectedSeat) return alert("Pick seat!");let name=document.getElementById("paxName").value||"Passenger";let phone=document.getElementById("paxPhone").value||"27780233263";let b={seat:selectedSeat,route:selectedRoute.from+" → "+selectedRoute.to,pax:name,phone:phone,price:selectedRoute.price,paid:false,time:new Date().toLocaleString(),km:selectedRoute.km};bookings.push(b);save();document.getElementById("payInfo").innerHTML=`<b>${name} Seat ${selectedSeat} ${b.route} R${b.price}</b><br>PayShap link generated`;document.getElementById("payLink").value=`https://payshap.pay/${selectedRoute.id}/R${b.price}/Seat${selectedSeat}/${Date.now()}`;tab('pay');}
-function copyPay(){navigator.clipboard.writeText(document.getElementById("payLink").value);alert("Link copied!");}
-function sendWA(){let link=document.getElementById("payLink").value;let msg=`*MAKHANANI LOGISTICS - Ticket*\nRoute: ${selectedRoute.from} → ${selectedRoute.to} R${selectedRoute.price}\nSeat: ${selectedSeat}\nPay: ${link}`;window.open("https://wa.me/"+document.getElementById("paxPhone").value.replace(/[^0-9]/g,"")+"?text="+encodeURIComponent(msg));}
-function simPaid(){let last=bookings[bookings.length-1];last.paid=true;save();document.getElementById("ticketBox").innerHTML=`<b>✅ PAID CONFIRMED</b><br>Operator: ${document.getElementById("opInput").value}<br>Pax: ${last.pax}<br>Route: ${last.route} Seat ${last.seat} R${last.price}<br>QR: [MAKHANANI-${last.seat}-${Date.now()}]<br><button class="btn" onclick="window.print()">Print Ticket</button>`;document.getElementById("ticketBox").classList.remove("hidden");render();}
-function tab(id){document.querySelectorAll('[id^="t-"]').forEach(e=>e.classList.add("hidden"));document.getElementById("t-"+id).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>{b.classList.remove("active");if(b.getAttribute("onclick").includes(id)) b.classList.add("active")});if(id=="owner"||id=="driver") renderOwner();}
-function renderOwner(){let rev=0;bookings.forEach(b=>{if(b.paid) rev+=b.price});document.getElementById("totalRev").innerText="R"+rev;let profitEst=0;bookings.forEach(b=>{if(b.paid){let r=ROUTES.find(x=>b.route.includes(x.to));if(r){let c=calcRoute(r);profitEst+=c.profit/45;}}});document.getElementById("totalProfit").innerText="R"+Math.round(profitEst);document.getElementById("totalSeats").innerText=bookings.length+"/360";let ot="<tr><th>Time</th><th>Pax</th><th>Route</th><th>Seat</th><th>Paid</th></tr>";bookings.slice().reverse().forEach(b=>{ot+=`<tr><td>${b.time}</td><td>${b.pax}</td><td>${b.route}</td><td>${b.seat}</td><td>${b.paid?'✅':'⏳'}</td></tr>`});document.getElementById("ownerTable").innerHTML=ot;document.getElementById("drvTable").innerHTML=ot;}
-function startTrip(){let r=selectedRoute;let c=calcRoute(r);alert(`🚌 MAKHANANI LOGISTICS - TRIP STARTED\n\nBus: ${document.getElementById("busReg").value}\nDriver: ${document.getElementById("drvName").value}\nRoute: ${r.from} → ${r.to}\nDistance: ${r.km}km • Time: ${r.time}\nStops: ${r.stops.join(", ")}\n\n⛽ FUEL: ${c.litres.toFixed(1)}L x R21.5 = R${c.fuelCost}\n🛣️ TOLL (N1): R${r.toll} [Pumulani R27, Carousel R33, Kranskop R42, Nyl R48]\n👨‍✈️ Driver: R800\n💰 Total Cost: R${c.totalCost}\n\n🎫 Revenue 45xR${r.price} = R${c.revenue}\n✅ PROFIT = R${c.profit}\n\n✅ Offline mode active`);}
-function calcSARS(){let vat=parseInt(document.getElementById("vat").value)||15;let rev=0,fuelTotal=0,tollTotal=0;bookings.forEach(b=>{if(b.paid){rev+=b.price;let route=ROUTES.find(r=>b.route.includes(r.to));if(route){fuelTotal+=Math.round(route.km*35/100*21.5)/45;tollTotal+=route.toll/45;}}});let vatAmt=Math.round(rev*vat/115);let profit=rev-Math.round(fuelTotal)-Math.round(tollTotal)-800;document.getElementById("sarsBox").innerHTML=`<b>SARS VAT Report - MAKHANANI LOGISTICS</b><br>Total Incl: R${rev}<br>VAT ${vat}%: R${vatAmt}<br>Excl VAT: R${rev-vatAmt}<br>⛽ Fuel Total: R${Math.round(fuelTotal)}<br>🛣️ Toll Total (N1): R${Math.round(tollTotal)}<br>✅ Net Profit: R${profit}<br>Routes: ${ROUTES.length} (incl 4 Limpopo)<br>`;document.getElementById("sarsBox").classList.remove("hidden");}
-function exportCSV(){let csv="time,pax,route,seat,price,paid,km,toll,fuel\n";bookings.forEach(b=>{let r=ROUTES.find(x=>b.route.includes(x.to));csv+=`${b.time},${b.pax},${b.route},${b.seat},${b.price},${b.paid},${r?r.km:''},${r?r.toll:''},${r?Math.round(r.km*35/100*21.5):''}\n`;});let blob=new Blob([csv],{type:"text/csv"});let url=URL.createObjectURL(blob);let a=document.createElement("a");a.href=url;a.download="makhanani_bookings_fuel_toll.csv";a.click();}
-let savedOp=localStorage.getItem("longOp");if(savedOp){document.getElementById("opInput").value=savedOp;document.getElementById("opName").innerText=savedOp;}renderRoutes();renderSeats();renderOwner();if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+let selected=SERVICES[0];
+let myBookings=JSON.parse(localStorage.getItem("xintimani_bookings")||"[]");
+function renderServices(){
+  document.getElementById("serviceGrid").innerHTML=SERVICES.map(s=>{
+    let act=selected.id==s.id?"active":"";
+    return `<button class="service ${act}" onclick="pickService('${s.id}')"><div style="font-size:28px">${s.emoji}</div><b>${s.name}</b><br><small>${s.desc}</small><br><b style="color:#06b6d4">${s.price==0?"FREE":"R"+s.price+" "+s.unit}</b></button>`;
+  }).join("");
+  updateSummary();
+}
+function pickService(id){selected=SERVICES.find(s=>s.id==id);renderServices();}
+function updateSummary(){
+  let date=document.getElementById("bDate").value||"(pick date)";
+  let time=document.getElementById("bTime").value||"09:00";
+  let from=document.getElementById("bFrom").value||"___";
+  let to=document.getElementById("bTo").value||"___";
+  let people=document.getElementById("bPeople").value||"1";
+  document.getElementById("summaryText").innerHTML=`${selected.emoji} <b>${selected.name}</b> • ${date} at ${time} • ${people} person(s)<br>From: ${from} → To: ${to}`;
+  document.getElementById("summaryPrice").innerText=selected.price==0?"FREE — We confirm on WhatsApp":"Guide Price: R"+selected.price+" "+selected.unit;
+}
+["bDate","bTime","bFrom","bTo","bPeople","bName","bPhone","bNotes"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",updateSummary);
+});
+function buildText(){
+  let date=document.getElementById("bDate").value;
+  let time=document.getElementById("bTime").value;
+  let from=document.getElementById("bFrom").value;
+  let to=document.getElementById("bTo").value;
+  let people=document.getElementById("bPeople").value;
+  let name=document.getElementById("bName").value||"—";
+  let phone=document.getElementById("bPhone").value||"—";
+  let notes=document.getElementById("bNotes").value||"—";
+  if(!date) return null;
+  return `*NEW BOOKING - XINTIMANI GROUP*\n\nService: ${selected.emoji} ${selected.name}\nGuide Price: ${selected.price==0?"FREE": "R"+selected.price+" "+selected.unit}\nDate: ${date}\nTime: ${time}\nFrom: ${from}\nTo / Venue: ${to}\nPeople: ${people}\nName: ${name}\nWhatsApp: ${phone}\nNotes: ${notes}\n\nPlease confirm availability + final price.`;
+}
+function sendBooking(){
+  let txt=buildText();
+  if(!txt) return alert("Pick a DATE first!");
+  window.open("https://wa.me/27780233263?text="+encodeURIComponent(txt));
+}
+function saveBooking(){
+  let txt=buildText();
+  if(!txt) return alert("Pick a DATE first!");
+  myBookings.push({date:new Date().toLocaleString(),service:selected.name,price:selected.price,text:txt});
+  localStorage.setItem("xintimani_bookings",JSON.stringify(myBookings));
+  renderMy();
+  alert("Saved! See My Saved Bookings below.");
+}
+function renderMy(){
+  if(myBookings.length==0){document.getElementById("myBookings").innerHTML="<p style='color:#666'>No saved bookings yet.</p>";return;}
+  document.getElementById("myBookings").innerHTML=myBookings.slice().reverse().map((b,i)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:6px 0"><b>${b.service}</b> — ${b.price==0?"FREE":"R"+b.price}<br><small>${b.date}</small><br><button class="btn-green" style="padding:8px;margin-top:6px" onclick="resend(${myBookings.length-1-i})">📲 Resend on WhatsApp</button></div>`).join("");
+}
+function resend(idx){
+  let b=myBookings[idx];
+  window.open("https://wa.me/27780233263?text="+encodeURIComponent(b.text));
+}
+function copyBooking(){
+  let txt=buildText();
+  if(!txt) return alert("Pick a DATE first!");
+  navigator.clipboard.writeText(txt).then(()=>alert("Booking text copied! Paste it in WhatsApp."));
+}
+function clearMyBookings(){
+  if(!confirm("Clear all saved bookings on this phone?")) return;
+  myBookings=[];localStorage.removeItem("xintimani_bookings");renderMy();
+}
+let today=new Date();let iso=today.toISOString().split("T")[0];
+document.getElementById("bDate").value=iso;
+document.getElementById("bDate").min=iso;
+renderServices();renderMy();updateSummary();
 </script>
 </body>
 </html>
