@@ -1,64 +1,216 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>📄 Textbook Loan Form — Makhanani LTSM — Xintimani 2026/934898/07</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script></head>
-<body class="bg-gray-100 pb-24"><div class="max-w-2xl mx-auto p-3">
-<div class="bg-black text-white rounded-2xl p-4 text-center print:hidden"><p class="text-[9px] font-black tracking-widest text-yellow-400">XINTIMANI GROUP • REG 2026/934898/07</p><h1 class="font-black text-xl">📄 Textbook Loan Form</h1><p class="text-xs text-gray-300">Parent / Guardian Acceptance — Auto-Filled From Firestore</p></div>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Textbook Loan Form — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script><style>@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%;padding:12px}.no-print{display:none!important}</style></head>
+<body class="bg-gray-100 p-3"><div class="max-w-3xl mx-auto">
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between flex-wrap gap-2 no-print"><div><h1 class="font-black text-xl">📝 Textbook Loan Form</h1><p class="text-xs text-gray-300">Makhanani LTSM • Xintimani Group • Reg 2026/934898/07</p></div><div class="flex gap-1 flex-wrap"><a href="teacher.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">TEACHER</a><a href="hod.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">HOD</a><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
 
-<div class="bg-white rounded-2xl p-4 mt-3 shadow"><h2 class="font-black">🔍 Find Learner — Auto-Fill</h2><div class="flex gap-2 mt-2 print:hidden"><input id="searchId" placeholder="Type Learner ID — e.g. 10A001" class="border-2 rounded-lg px-2 py-2 flex-1"><button onclick="loadLearner()" class="bg-black text-white px-4 py-2 rounded-lg font-black text-sm">LOAD →</button></div><p id="loadMsg" class="text-sm font-bold mt-1 print:hidden"></p></div>
+<div class="bg-yellow-100 border-2 border-yellow-400 rounded-2xl p-3 mt-3 text-sm no-print"><b>1 EMIS = 1 School.</b> Type EMIS → School locks. You cannot use the same EMIS for a different school.<br><span class="text-xs">Example: EMIS <b>700310854</b> = <b>WHS</b> only. EMIS <b>911360870</b> = <b>GSHS</b> only.</span></div>
 
-<!-- PRINT AREA -->
-<div id="formArea" class="bg-white rounded-2xl p-5 mt-3 shadow border-2 border-black">
-<div class="text-center border-b pb-2"><p class="text-[10px] font-black tracking-widest">XINTIMANI GROUP HOLDINGS (PTY) LTD • REG 2026/934898/07 • CIPC 20 NOV 2026</p><h2 class="font-black text-xl">MAKHANANI LTSM — TEXTBOOK LOAN FORM</h2><p class="text-xs">Wordsworth High (700310854) • George Sonto High (911360870) • We TRACK textbooks — We do NOT supply textbooks.</p></div>
-<div class="grid grid-cols-2 gap-2 mt-3 text-sm">
-<div><b>School:</b> <span id="fSchool">—</span></div><div><b>Date:</b> <span id="fDate"></span></div>
-<div><b>Learner Name:</b> <input id="fName" class="border-b w-full font-bold" placeholder="Learner Name"></div>
-<div><b>Learner ID:</b> <input id="fLearnerId" class="border-b w-full font-bold" placeholder="e.g. 10A001"></div>
-<div><b>Grade / Class:</b> <input id="fClass" class="border-b w-full font-bold" placeholder="e.g. 10A"></div>
-<div><b>Parent / Guardian:</b> <input id="fParent" class="border-b w-full font-bold" placeholder="Parent Full Name"></div>
-<div><b>Parent Phone:</b> <input id="fPhone" class="border-b w-full font-bold" placeholder="e.g. 078 123 4567"></div>
-<div><b>Parent Email:</b> <input id="fEmail" class="border-b w-full font-bold" placeholder="email@example.com"></div>
+<div class="bg-white rounded-2xl p-4 mt-3 no-print">
+<h2 class="font-black">1. School + Learner — EMIS Locked</h2>
+<div class="grid grid-cols-2 gap-2 mt-2">
+<input id="fEmis" placeholder="EMIS * — e.g. 700310854" class="border-2 rounded p-2" oninput="onEmisChange()">
+<input id="fSchool" placeholder="School Name * — auto-locks from EMIS" class="border-2 rounded p-2 bg-gray-100">
 </div>
-<h3 class="font-black mt-4">📚 Textbooks Issued — Auto-Filled</h3>
-<table class="w-full text-sm mt-2 border"><thead><tr class="bg-gray-100"><th class="border p-1 text-left">Textbook Title</th><th class="border p-1">Textbook Number</th><th class="border p-1">Subject</th><th class="border p-1">Status</th></tr></thead><tbody id="bookRows"><tr><td colspan="4" class="p-2 text-center text-gray-400">Load Learner ID above to auto-fill books</td></tr></tbody></table>
-<div class="mt-3 text-xs leading-relaxed border rounded p-2 bg-gray-50"><b>TERMS:</b> 1. Textbooks remain property of the school. 2. Learner must keep cover on, no writing, no tearing. 3. Learner must return all books at end of term / year or on transfer. 4. If Lost: R250 fee. If Damaged: R150 fee (as per Finance). 5. Parent is responsible for lost / damaged books. 6. This form is a TRACKING record — Not a sale. We TRACK textbooks — We do NOT supply textbooks. We do NOT lend money.</div>
-<div class="grid grid-cols-2 gap-4 mt-4 text-sm"><div><p class="font-black">✍️ Parent / Guardian Signature (Type Full Name = Online Signing)</p><input id="sigParent" placeholder="Type Full Name to Sign" class="border-2 rounded-lg px-2 py-3 w-full font-black text-lg mt-1" oninput="document.getElementById('sigPreview').textContent=this.value"><p class="text-xs text-gray-500 mt-1">Signature: <span id="sigPreview" class="font-black italic text-lg"></span></p><p class="text-xs">Date: <span id="sigDate"></span></p></div><div><p class="font-black">✍️ Learner Signature</p><input id="sigLearner" placeholder="Learner Full Name to Sign" class="border-2 rounded-lg px-2 py-3 w-full font-black text-lg mt-1"><p class="text-xs text-gray-500 mt-1">By signing, I accept I received the books above and will return them.</p></div></div>
-<div class="mt-3 text-sm"><label class="flex gap-2 items-start"><input type="checkbox" id="accept" class="mt-1"><span><b>I accept</b> — I have checked the books, titles and numbers above are correct. I agree to return them or pay Lost/Damaged fee.</span></label></div>
-<p class="text-xs mt-2">Form ID: <span id="formId" class="font-black"></span> • Status: <span id="formStatus" class="font-black text-orange-600">DRAFT — Not Signed Yet</span></p>
+<p id="emisMsg" class="text-sm font-bold mt-1"></p>
+<div class="grid grid-cols-2 gap-2 mt-2">
+<input id="fLearner" placeholder="Learner Full Names *" class="border-2 rounded p-2">
+<input id="fLearnerId" placeholder="Learner ID *" class="border-2 rounded p-2">
+<input id="fClass" placeholder="Class — e.g. 10A *" class="border-2 rounded p-2">
+<input id="fGrade" placeholder="Grade — e.g. 10 *" class="border-2 rounded p-2">
+<input id="fParent" placeholder="Parent / Guardian Full Names *" class="border-2 rounded p-2">
+<input id="fParentPhone" placeholder="Parent WhatsApp — e.g. 078..." class="border-2 rounded p-2">
+<input id="fTeacher" placeholder="Teacher Name" class="border-2 rounded p-2">
+<input id="fDate" type="date" class="border-2 rounded p-2">
 </div>
 
-<div class="bg-white rounded-2xl p-4 mt-3 shadow print:hidden"><h2 class="font-black">📤 Send / Save Form</h2><div class="grid grid-cols-2 gap-2 mt-2"><button onclick="saveForm()" class="bg-black text-white py-3 rounded-xl font-black">💾 SAVE SIGNED FORM</button><button onclick="window.print()" class="bg-gray-200 py-3 rounded-xl font-black">🖨️ PRINT FORM</button><button onclick="sendEmail()" class="bg-blue-600 text-white py-3 rounded-xl font-black">✉️ EMAIL TO PARENT</button><button onclick="sendWhatsApp()" class="bg-green-600 text-white py-3 rounded-xl font-black">💬 WHATSAPP TO PARENT</button></div><p id="sendMsg" class="text-sm font-bold mt-2"></p><p class="text-xs text-gray-500 mt-1">Email opens your mail app with full form. WhatsApp opens WhatsApp with full form + link. Print prints ONLY the form.</p></div>
-<div class="bg-black text-white rounded-2xl p-4 mt-3 print:hidden"><p class="text-xs">Reg 2026/934898/07 • 293 Smit Street, Hillbrow • 078 023 3263 • info@xintimani.co.za</p></div>
+<h2 class="font-black mt-4">2. Textbook Details — 1 Learner = 1 Title</h2>
+<div class="grid grid-cols-2 gap-2 mt-2">
+<input id="fTitle" placeholder="Title — e.g. Maths Grade 10 *" class="border-2 rounded p-2">
+<input id="fBookNo" placeholder="Textbook Number *" class="border-2 rounded p-2">
+<input id="fSubject" placeholder="Subject" class="border-2 rounded p-2">
+<input id="fPublisher" placeholder="Publisher (optional)" class="border-2 rounded p-2">
+<select id="fCondition" class="border-2 rounded p-2 font-black"><option>Condition on Issue: GOOD</option><option>Condition on Issue: FAIR</option><option>Condition on Issue: NEW</option><option>Condition on Issue: WORN</option></select>
+<input id="fReturnDate" type="date" class="border-2 rounded p-2">
 </div>
-<style>@media print{ body *{ visibility:hidden; } #formArea, #formArea *{ visibility:visible; } #formArea{ position:absolute; left:0; top:0; width:100%; box-shadow:none; border:none; } }</style>
-<script type="module">
-import { initializeApp } from 'firebase/app'; import { getFirestore, collection, onSnapshot, addDoc, query, where, getDocs } from 'firebase/firestore'; import { getAuth, signInAnonymously } from 'firebase/auth';
-const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",databaseURL:"https://makhanani-ltsm-default-rtdb.firebaseio.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};
-const app=initializeApp(cfg); const fdb=getFirestore(app); const auth=getAuth(app); await signInAnonymously(auth).catch(()=>{});
-let allBooks=[], allLearners=[];
-onSnapshot(collection(fdb,'books'), s=>{ allBooks=s.docs.map(d=>({id:d.id,...d.data()})); });
-onSnapshot(collection(fdb,'learners'), s=>{ allLearners=s.docs.map(d=>({id:d.id,...d.data()})); });
-let today=new Date(); document.getElementById('fDate').textContent=today.toLocaleDateString(); document.getElementById('sigDate').textContent=today.toLocaleDateString(); document.getElementById('formId').textContent='LTSM-'+Date.now();
-// Auto-load from URL ?learner=10A001 or ?emis=
-let params=new URLSearchParams(location.search); if(params.get('learner')){ document.getElementById('searchId').value=params.get('learner'); setTimeout(loadLearner, 500); }
-window.loadLearner=async()=>{
-  let id=document.getElementById('searchId').value.trim().toUpperCase(); if(!id) return document.getElementById('loadMsg').textContent='❌ Type Learner ID';
-  let l=allLearners.find(x=>String(x.learnerId).toUpperCase()===id);
-  if(!l){ document.getElementById('loadMsg').textContent='❌ Learner not found: '+id; return; }
-  document.getElementById('loadMsg').textContent='✅ Found: '+l.name+' • Class '+l.classCode;
-  document.getElementById('fName').value=l.name; document.getElementById('fLearnerId').value=l.learnerId; document.getElementById('fClass').value=l.classCode; document.getElementById('fSchool').textContent=String(l.emis)==='700310854'?'Wordsworth High — 700310854':'George Sonto High — 911360870'; document.getElementById('fParent').value=l.parentName||''; document.getElementById('fPhone').value=l.parentPhone||''; document.getElementById('fEmail').value=l.parentEmail||'';
-  let books=allBooks.filter(b=>b.issuedTo===l.learnerId);
-  // Also show AVAILABLE books for this class/grade if none issued yet
-  document.getElementById('bookRows').innerHTML=books.length?books.map(b=>`<tr><td class="border p-1">${b.title}</td><td class="border p-1 text-center font-black">${b.barcode}</td><td class="border p-1 text-center">${b.subject}</td><td class="border p-1 text-center">${b.status}</td></tr>`).join(''):'<tr><td colspan="4" class="p-2 text-center">No books issued yet — Teacher must ISSUE first in teacher.html, then reload this form</td></tr>';
-};
-function buildText(){
-  let rows=[...document.querySelectorAll('#bookRows tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>td.textContent).join(' | ')).join('\n');
-  return `📄 MAKHANANI LTSM — TEXTBOOK LOAN FORM\nReg 2026/934898/07 • Xintimani Group Holdings (Pty) Ltd\n\nSchool: ${document.getElementById('fSchool').textContent}\nDate: ${document.getElementById('fDate').textContent}\nLearner Name: ${document.getElementById('fName').value}\nLearner ID: ${document.getElementById('fLearnerId').value}\nGrade/Class: ${document.getElementById('fClass').value}\nParent: ${document.getElementById('fParent').value}\nPhone: ${document.getElementById('fPhone').value}\nEmail: ${document.getElementById('fEmail').value}\n\nTEXTBOOKS ISSUED:\n${rows}\n\nTERMS: Books remain school property. Return at end of term/year. Lost R250 / Damaged R150. Parent responsible.\n\nParent Signature (Online): ${document.getElementById('sigParent').value} — Date: ${document.getElementById('sigDate').textContent}\nLearner Signature: ${document.getElementById('sigLearner').value}\nAccepted: ${document.getElementById('accept').checked?'YES':'NO'}\nForm ID: ${document.getElementById('formId').textContent}\n\nWe TRACK textbooks — We do NOT supply textbooks. We do NOT lend money.\nContact: 078 023 3263 • info@xintimani.co.za`;
+<input id="fNotes" placeholder="Notes (optional) — e.g. Cover torn, page 12 marked" class="border-2 rounded p-2 w-full mt-2">
+
+<h2 class="font-black mt-4">3. Terms — Read Before You Accept</h2>
+<div class="bg-gray-50 border rounded p-3 text-sm space-y-1 mt-2">
+<p><b>1.</b> This textbook is LOANED to the learner. It remains school property. We TRACK textbooks — we do NOT supply textbooks.</p>
+<p><b>2.</b> 1 learner = 1 title. Do not swap, sell, or give this book to another learner.</p>
+<p><b>3.</b> Keep the book clean, covered, and safe. No tearing, writing, or water damage.</p>
+<p><b>4.</b> Return the SAME book (same Textbook Number) on or before the Return Date, or when the teacher asks.</p>
+<p><b>5.</b> If lost or damaged beyond normal use, parent / guardian is responsible for replacement / repair cost as set by the school.</p>
+<p><b>6.</b> The teacher will check condition on return and record it.</p>
+</div>
+
+<h2 class="font-black mt-4">4. Electronic Acceptance ✅</h2>
+<div class="bg-green-50 border-2 border-green-400 rounded p-3 mt-2">
+<label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" id="fAccept" class="w-5 h-5 mt-0.5" onchange="updateAccept()"><span class="text-sm"><b>I, the Parent / Guardian + Learner named above, ACCEPT these terms.</b> I understand this is a LOAN, I must return the SAME book by the Return Date, and I am responsible if it is lost or damaged. <br><span class="text-xs text-gray-600">Ticking this box + sending on WhatsApp / Email = electronic signature. No paper signature needed.</span></span></label>
+<div class="grid grid-cols-2 gap-2 mt-2"><input id="fAcceptName" placeholder="Type Full Name as Electronic Signature *" class="border-2 rounded p-2"><input id="fAcceptRole" placeholder="Role — Parent / Guardian / Learner" class="border-2 rounded p-2"></div>
+<p id="acceptStatus" class="text-sm font-bold mt-1 text-red-600">❌ Not accepted yet — tick the box + type your name.</p>
+</div>
+
+<h2 class="font-black mt-4">5. Send / Print</h2>
+<div class="grid grid-cols-3 gap-2 mt-2">
+<button onclick="sendWhatsApp()" class="bg-green-500 text-white py-3 rounded font-black">📲 WhatsApp<br><span class="text-[11px] font-normal">Electronic Acceptance</span></button>
+<button onclick="sendEmail()" class="bg-blue-600 text-white py-3 rounded font-black">📧 Email<br><span class="text-[11px] font-normal">Electronic Acceptance</span></button>
+<button onclick="doPrint()" class="bg-black text-white py-3 rounded font-black">🖨️ Print<br><span class="text-[11px] font-normal">Paper Signature</span></button>
+</div>
+<div class="flex gap-2 mt-2"><button onclick="saveForm()" class="bg-yellow-400 text-black flex-1 py-2 rounded font-black">💾 Save This Form (This Phone)</button><button onclick="clearForm()" class="bg-gray-200 flex-1 py-2 rounded font-black">✖ Clear</button></div>
+<p id="fMsg" class="text-sm font-bold mt-1"></p>
+</div>
+
+<div class="bg-white rounded-2xl p-4 mt-3 no-print"><h2 class="font-black">📋 Saved Loan Forms (This Phone)</h2><div id="savedList" class="mt-2 space-y-1 text-sm"></div></div>
+<div class="bg-white rounded-2xl p-4 mt-3 no-print"><h2 class="font-black">🏫 Known EMIS → School (This Phone)</h2><p class="text-xs text-gray-500">Once an EMIS is linked to a school, it cannot be changed here. Contact Admin to correct a wrong link.</p><div id="emisList" class="mt-2 space-y-1 text-sm"></div></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center text-xs no-print"><p class="font-black">XINTIMANI GROUP • Reg 2026/934898/07 • We TRACK textbooks — We do NOT supply textbooks.</p></div>
+</div>
+
+<div id="printArea" class="hidden"><div id="printContent"></div></div>
+
+<script>
+let S=null;try{S=JSON.parse(localStorage.getItem('makhanani_session')||'null')}catch(e){}
+// --- 1 EMIS = 1 SCHOOL ---
+// Known schools — add more here, they can never change
+const KNOWN_SCHOOLS={"700310854":"WHS","911360870":"GSHS"};
+function getEmisMap(){try{return JSON.parse(localStorage.getItem('makhanani_emis_school')||'{}')}catch(e){return {}}}
+function saveEmisMap(m){localStorage.setItem('makhanani_emis_school',JSON.stringify(m));renderEmisList()}
+function lookupSchool(emis){emis=String(emis||'').trim();if(!emis)return '';if(KNOWN_SCHOOLS[emis])return KNOWN_SCHOOLS[emis];let m=getEmisMap();return m[emis]||''}
+function onEmisChange(){
+  let emis=document.getElementById('fEmis').value.trim();
+  let schoolEl=document.getElementById('fSchool');
+  let msg=document.getElementById('emisMsg');
+  if(!emis){schoolEl.value='';schoolEl.readOnly=false;msg.textContent='';return}
+  let known=lookupSchool(emis);
+  if(known){
+    schoolEl.value=known; schoolEl.readOnly=true; schoolEl.classList.add('bg-gray-100');
+    msg.textContent='🔒 EMIS '+emis+' = '+known+' — locked. Cannot use a different school for this EMIS.';
+    msg.className='text-sm font-bold mt-1 text-green-700';
+  }else{
+    schoolEl.readOnly=false; schoolEl.classList.remove('bg-gray-100');
+    msg.textContent='🆕 New EMIS — type School Name. It will lock to this EMIS once saved / sent.';
+    msg.className='text-sm font-bold mt-1 text-blue-700';
+  }
 }
-window.saveForm=async()=>{
-  if(!document.getElementById('sigParent').value || !document.getElementById('accept').checked) return document.getElementById('sendMsg').textContent='❌ Parent must type signature + tick Accept';
-  let data={ formId: document.getElementById('formId').textContent, learnerId: document.getElementById('fLearnerId').value, learnerName: document.getElementById('fName').value, classCode: document.getElementById('fClass').value, parentName: document.getElementById('fParent').value, parentPhone: document.getElementById('fPhone').value, parentEmail: document.getElementById('fEmail').value, books: [...document.querySelectorAll('#bookRows tr')].map(tr=>tr.textContent), sigParent: document.getElementById('sigParent').value, sigLearner: document.getElementById('sigLearner').value, accepted: true, createdAt: new Date().toISOString(), status:'SIGNED' };
-  await addDoc(collection(fdb,'loanForms'), data);
-  document.getElementById('formStatus').textContent='✅ SIGNED & SAVED'; document.getElementById('formStatus').className='font-black text-green-600';
-  document.getElementById('sendMsg').textContent='✅ Form saved to Firestore — loanForms collection';
-};
-window.sendEmail=()=>{ let email=document.getElementById('fEmail').value; if(!email) return document.getElementById('sendMsg').textContent='❌ Type Parent Email first'; window.location.href=`mailto:${email}?subject=${encodeURIComponent('Textbook Loan Form — '+document.getElementById('fName').value+' ('+document.getElementById('fLearnerId').value+')')}&body=${encodeURIComponent(buildText())}`; };
-window.sendWhatsApp=()=>{ let phone=document.getElementById('fPhone').value.replace(/\D/g,''); if(phone.startsWith('0')) phone='27'+phone.slice(1); if(!phone) return document.getElementById('sendMsg').textContent='❌ Type Parent Phone first'; window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildText())}`, '_blank'); };
+function validateEmisSchool(){
+  let emis=document.getElementById('fEmis').value.trim();
+  let school=document.getElementById('fSchool').value.trim();
+  if(!emis)return {error:'❌ EMIS required'};
+  if(!school)return {error:'❌ School Name required'};
+  let known=lookupSchool(emis);
+  if(known && known.toLowerCase()!==school.toLowerCase()){
+    return {error:'❌ BLOCKED — 1 EMIS = 1 School. EMIS '+emis+' already belongs to "'+known+'". You cannot use it for "'+school+'". Check EMIS or School Name.'};
+  }
+  return {emis,school};
+}
+function lockEmisSchool(emis,school){
+  if(KNOWN_SCHOOLS[emis])return;
+  let m=getEmisMap();
+  if(!m[emis]){m[emis]=school;saveEmisMap(m)}
+}
+function renderEmisList(){
+  let m={...KNOWN_SCHOOLS,...getEmisMap()};
+  document.getElementById('emisList').innerHTML=Object.entries(m).map(([e,s])=>`<div class="border rounded p-2 flex justify-between"><span>EMIS <b>${e}</b></span><span>🏫 <b>${s}</b> 🔒</span></div>`).join('')||'No EMIS linked yet.';
+}
+document.getElementById('fSchool').addEventListener('input',()=>{
+  let emis=document.getElementById('fEmis').value.trim();
+  let known=lookupSchool(emis);
+  if(known && document.getElementById('fSchool').value.trim() && document.getElementById('fSchool').value.trim().toLowerCase()!==known.toLowerCase()){
+    document.getElementById('emisMsg').textContent='❌ BLOCKED — EMIS '+emis+' = '+known+'. Cannot change to "'+document.getElementById('fSchool').value.trim()+'".';
+    document.getElementById('emisMsg').className='text-sm font-bold mt-1 text-red-600';
+  }
+});
+// --- rest ---
+function val(id){return document.getElementById(id).value.trim()}
+function updateAccept(){
+  let ok=document.getElementById('fAccept').checked&&val('fAcceptName');
+  document.getElementById('acceptStatus').textContent=ok?'✅ ACCEPTED — '+val('fAcceptName')+' ('+(val('fAcceptRole')||'Parent / Guardian')+') — Ready to send':'❌ Not accepted yet — tick the box + type your name.';
+  document.getElementById('acceptStatus').className='text-sm font-bold mt-1 '+(ok?'text-green-700':'text-red-600');
+}
+document.getElementById('fAcceptName').addEventListener('input',updateAccept);
+function buildText(){
+  let v=validateEmisSchool();if(v.error)return v;
+  let missing=[];['fLearner','fLearnerId','fClass','fGrade','fParent','fTitle','fBookNo'].forEach(id=>{if(!val(id))missing.push(id)});
+  if(missing.length)return {error:'❌ Fill: Learner, Learner ID, Class, Grade, Parent, Title, Book No'};
+  let accepted=document.getElementById('fAccept').checked&&val('fAcceptName');
+  let t=`*TEXTBOOK LOAN FORM — MAKHANANI LTSM*\n\nSchool: ${val('fSchool')} • EMIS: ${val('fEmis')} (1 EMIS = 1 School)\nDate: ${val('fDate')||new Date().toISOString().slice(0,10)}\n\n*LEARNER*\nName: ${val('fLearner')}\nID: ${val('fLearnerId')}\nClass: ${val('fClass')} • Grade: ${val('fGrade')}\nParent / Guardian: ${val('fParent')}\nParent WhatsApp: ${val('fParentPhone')||'—'}\nTeacher: ${val('fTeacher')||'—'}\n\n*TEXTBOOK — 1 Learner = 1 Title*\nTitle: ${val('fTitle')}\nTextbook No: ${val('fBookNo')}\nSubject: ${val('fSubject')||'—'}\nPublisher: ${val('fPublisher')||'—'}\nCondition on Issue: ${val('fCondition')}\nReturn By: ${val('fReturnDate')||'—'}\nNotes: ${val('fNotes')||'—'}\n\n*TERMS*\n1. Book is LOANED, remains school property.\n2. 1 learner = 1 title. No swapping / selling.\n3. Keep clean, covered, safe.\n4. Return SAME book (same number) by Return Date.\n5. If lost / damaged, parent / guardian pays replacement / repair as set by school.\n6. Teacher checks condition on return.\n\n*ELECTRONIC ACCEPTANCE*\n${accepted?'✅ ACCEPTED': '❌ NOT ACCEPTED YET'}\nAccepted By: ${val('fAcceptName')||'—'} (${val('fAcceptRole')||'—'})\nAccepted At: ${new Date().toLocaleString()}\n\nTicking + sending this = electronic signature.`;
+  return {text:t,accepted,emis:v.emis,school:v.school};
+}
+function sendWhatsApp(){
+  let r=buildText();if(r.error){document.getElementById('fMsg').textContent=r.error;return}
+  lockEmisSchool(r.emis,r.school);
+  if(!r.accepted){if(!confirm('Not accepted yet (no tick / name). Send anyway as DRAFT?'))return}
+  let phone=val('fParentPhone').replace(/[^0-9]/g,'');
+  let to=phone?phone:'27780233263';
+  window.open('https://wa.me/'+to+'?text='+encodeURIComponent(r.text));
+  document.getElementById('fMsg').textContent='✅ WhatsApp opened — EMIS '+r.emis+' locked to '+r.school+'. That message IS the electronic acceptance.';
+}
+function sendEmail(){
+  let r=buildText();if(r.error){document.getElementById('fMsg').textContent=r.error;return}
+  lockEmisSchool(r.emis,r.school);
+  if(!r.accepted){if(!confirm('Not accepted yet. Send anyway as DRAFT?'))return}
+  let subject=encodeURIComponent('Textbook Loan Form — '+val('fLearner')+' — '+val('fTitle')+' — '+val('fBookNo'));
+  let body=encodeURIComponent(r.text+'\n\n—\nSent from Makhanani LTSM Loan Form');
+  window.location.href='mailto:info@xintimani.co.za?subject='+subject+'&body='+body;
+  document.getElementById('fMsg').textContent='✅ Email opened — EMIS '+r.emis+' locked to '+r.school+'. That email IS the electronic acceptance.';
+}
+function doPrint(){
+  let r=buildText();if(r.error){document.getElementById('fMsg').textContent=r.error;return}
+  lockEmisSchool(r.emis,r.school);
+  let accepted=document.getElementById('fAccept').checked;
+  document.getElementById('printContent').innerHTML=`
+  <div style="font-family:system-ui"><h2 style="margin:0">TEXTBOOK LOAN FORM — MAKHANANI LTSM</h2><p style="margin:4px 0">Xintimani Group Holdings (Pty) Ltd • Reg 2026/934898/07 • We TRACK textbooks — We do NOT supply textbooks.</p>
+  <table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px">
+  <tr><td><b>School</b></td><td>${val('fSchool')}</td><td><b>EMIS</b></td><td>${val('fEmis')} — 1 EMIS = 1 School</td></tr>
+  <tr><td><b>Learner</b></td><td>${val('fLearner')}</td><td><b>Learner ID</b></td><td>${val('fLearnerId')}</td></tr>
+  <tr><td><b>Class</b></td><td>${val('fClass')}</td><td><b>Grade</b></td><td>${val('fGrade')}</td></tr>
+  <tr><td><b>Parent / Guardian</b></td><td>${val('fParent')}</td><td><b>Parent WhatsApp</b></td><td>${val('fParentPhone')||'—'}</td></tr>
+  <tr><td><b>Teacher</b></td><td>${val('fTeacher')||'—'}</td><td><b>Date</b></td><td>${val('fDate')||''}</td></tr>
+  <tr><td><b>Title</b></td><td>${val('fTitle')}</td><td><b>Textbook No</b></td><td>${val('fBookNo')}</td></tr>
+  <tr><td><b>Subject</b></td><td>${val('fSubject')||'—'}</td><td><b>Publisher</b></td><td>${val('fPublisher')||'—'}</td></tr>
+  <tr><td><b>Condition</b></td><td>${val('fCondition')}</td><td><b>Return By</b></td><td>${val('fReturnDate')||'—'}</td></tr>
+  <tr><td colspan="4"><b>Notes:</b> ${val('fNotes')||'—'}</td></tr>
+  </table>
+  <h3>Terms</h3><ol style="font-size:13px;line-height:1.6"><li>This textbook is LOANED. It remains school property.</li><li>1 learner = 1 title. Do not swap, sell, or give to another learner.</li><li>Keep clean, covered, safe. No tearing, writing, water damage.</li><li>Return the SAME book (same Textbook Number) on or before Return Date.</li><li>If lost / damaged, parent / guardian pays replacement / repair as set by school.</li><li>Teacher checks condition on return.</li></ol>
+  <h3>Acceptance</h3><p style="font-size:13px">${accepted?'✅ <b>ELECTRONICALLY ACCEPTED</b> — '+val('fAcceptName')+' ('+val('fAcceptRole')+') — '+new Date().toLocaleString():'☐ I ACCEPT the terms above.'}</p>
+  <br><br><table style="width:100%;font-size:13px"><tr><td>Learner Signature: ____________________</td><td>Parent / Guardian: ____________________</td></tr><tr><td style="padding-top:20px">Teacher: ____________________</td><td style="padding-top:20px">HOD: ____________________</td></tr><tr><td style="padding-top:20px">Date: ____________________</td><td style="padding-top:20px">Condition on Return: ____________________</td></tr></table>
+  </div>`;
+  document.getElementById('printArea').classList.remove('hidden');
+  setTimeout(()=>{window.print();setTimeout(()=>document.getElementById('printArea').classList.add('hidden'),500)},100);
+}
+function saveForm(){
+  let r=buildText();if(r.error){document.getElementById('fMsg').textContent=r.error;return}
+  lockEmisSchool(r.emis,r.school);
+  let list=JSON.parse(localStorage.getItem('makhanani_loanforms')||'[]');
+  list.push({at:new Date().toLocaleString(),learner:val('fLearner'),title:val('fTitle'),bookNo:val('fBookNo'),class:val('fClass'),accepted:r.accepted,text:r.text,emis:r.emis,school:r.school});
+  localStorage.setItem('makhanani_loanforms',JSON.stringify(list));renderSaved();
+  document.getElementById('fMsg').textContent='✅ Saved — EMIS '+r.emis+' locked to '+r.school+'.';
+}
+function renderSaved(){
+  let list=JSON.parse(localStorage.getItem('makhanani_loanforms')||'[]');
+  document.getElementById('savedList').innerHTML=list.slice().reverse().map((f,i)=>`<div class="border rounded p-2 flex justify-between flex-wrap"><span><b>${f.learner}</b> • ${f.title} • ${f.bookNo} • ${f.class} • ${f.school||''} (${f.emis||''}) • ${f.accepted?'✅ Accepted':'❌ Not accepted'} • ${f.at}</span><button onclick="resendSaved(${list.length-1-i})" class="bg-green-500 text-white px-2 py-1 rounded text-xs font-black">📲 Resend WhatsApp</button></div>`).join('')||'No saved forms yet.';
+}
+function resendSaved(idx){
+  let list=JSON.parse(localStorage.getItem('makhanani_loanforms')||'[]');let f=list[idx];if(!f)return;
+  window.open('https://wa.me/27780233263?text='+encodeURIComponent(f.text));
+}
+function clearForm(){['fEmis','fSchool','fLearner','fLearnerId','fClass','fGrade','fParent','fParentPhone','fTeacher','fTitle','fBookNo','fSubject','fPublisher','fNotes','fAcceptName','fAcceptRole'].forEach(id=>document.getElementById(id).value='');document.getElementById('fAccept').checked=false;document.getElementById('fSchool').readOnly=false;updateAccept();document.getElementById('fMsg').textContent='Cleared.';document.getElementById('emisMsg').textContent='';}
+let p=new URLSearchParams(location.search);
+if(p.get('learner'))document.getElementById('fLearner').value=p.get('learner');
+if(p.get('id'))document.getElementById('fLearnerId').value=p.get('id');
+if(p.get('class'))document.getElementById('fClass').value=p.get('class');
+if(p.get('grade'))document.getElementById('fGrade').value=p.get('grade');
+if(p.get('title'))document.getElementById('fTitle').value=p.get('title');
+if(p.get('book'))document.getElementById('fBookNo').value=p.get('book');
+if(p.get('subject'))document.getElementById('fSubject').value=p.get('subject');
+if(p.get('teacher'))document.getElementById('fTeacher').value=p.get('teacher');
+if(p.get('emis'))document.getElementById('fEmis').value=p.get('emis');
+if(p.get('school'))document.getElementById('fSchool').value=p.get('school');
+if(p.get('parent'))document.getElementById('fParent').value=p.get('parent');
+if(p.get('phone'))document.getElementById('fParentPhone').value=p.get('phone');
+if(S){if(!val('fTeacher'))document.getElementById('fTeacher').value=S.name||'';if(!val('fEmis'))document.getElementById('fEmis').value=S.emis||'';}
+// If school passed via URL but EMIS already locked to another school, force locked school
+onEmisChange();
+document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+let ret=new Date();ret.setDate(ret.getDate()+90);document.getElementById('fReturnDate').value=ret.toISOString().slice(0,10);
+renderSaved();renderEmisList();updateAccept();
 </script></body></html>
