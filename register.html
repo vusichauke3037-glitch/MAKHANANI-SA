@@ -1,191 +1,227 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Register — Makhanani LTSM</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>*{box-sizing:border-box}html,body{overflow-x:hidden}</style>
-</head>
-<body class="bg-[#FFFDE7] pb-10">
-<div class="max-w-md mx-auto p-3">
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Period Register — Makhanani LTSM</title><script src="https://cdn.tailwindcss.com"></script><script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script><style>#scanVideo{width:100%;border-radius:12px;background:#000}</style></head>
+<body class="bg-gray-100 p-3"><div class="max-w-6xl mx-auto"><script>let S=JSON.parse(localStorage.getItem('makhanani_session')||'null');if(!S||!['TEACHER','HOD','LIBRARIAN','ADMIN','SUPER_ADMIN'].includes(S.role))location.href='login.html';function logout(){localStorage.removeItem('makhanani_session');location.href='login.html'}</script>
+<div class="bg-black text-white rounded-2xl p-3 flex justify-between flex-wrap gap-2 sticky top-0 z-50"><div><h1 class="font-black text-xl">📋 Period Register — <span id="schoolName"></span></h1><p class="text-xs" id="who"></p><p class="text-xs text-yellow-300" id="scope"></p></div><div class="flex gap-1 flex-wrap"><a href="teacher.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">TEACHER</a><a href="loan-form.html" class="bg-yellow-400 text-black px-2 py-1 rounded font-black text-xs">📝 LOAN FORM</a><a href="hod.html" class="bg-purple-600 px-2 py-1 rounded font-black text-xs">HOD</a><button onclick="logout()" class="bg-red-600 px-2 py-1 rounded font-black text-xs">LOGOUT</button><a href="index.html" class="bg-white text-black px-2 py-1 rounded font-black text-xs">HOME</a></div></div>
 
-<!-- HEADER -->
-<div class="bg-black text-white rounded-3xl p-4 text-center">
-  <img src="logo.png" class="w-[70px] h-[70px] object-contain bg-white rounded-full p-1 mx-auto">
-  <p class="text-[10px] font-black tracking-widest text-yellow-400 mt-2">XINTIMANI GROUP HOLDINGS (PTY) LTD • 2026/934898/07</p>
-  <h1 class="font-black text-[28px] leading-[1]">Create Account</h1>
-  <p class="text-sm text-gray-300">Makhanani LTSM • Join your school</p>
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">📋 1. Pick Period</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+<input type="date" id="rDate" class="border-2 rounded p-2">
+<select id="rClass" class="border-2 rounded p-2 font-black"><option value="">— Pick My Class —</option></select>
+<select id="rPeriod" class="border-2 rounded p-2 font-black"><option>Period 1 — 07:30</option><option>Period 2 — 08:20</option><option>Period 3 — 09:10</option><option>Break — 10:00</option><option>Period 4 — 10:20</option><option>Period 5 — 11:10</option><option>Period 6 — 12:00</option><option>Period 7 — 12:50</option><option>Period 8 — 13:40</option></select>
+<select id="rSubject" class="border-2 rounded p-2 font-black"><option value="">— Subject —</option></select>
+</div>
+<div class="flex gap-2 mt-2"><button onclick="markAll('PRESENT')" class="bg-green-600 text-white flex-1 py-2 rounded font-black">✅ ALL PRESENT</button><button onclick="markAll('ABSENT')" class="bg-red-600 text-white flex-1 py-2 rounded font-black">❌ ALL ABSENT</button><button onclick="saveRegister()" class="bg-black text-white flex-1 py-2 rounded font-black">💾 SAVE REGISTER</button></div>
+<p id="rMsg" class="text-sm font-bold mt-1"></p></div>
+
+<!-- SCAN / TYPE / SELECT TO MARK -->
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">📷 Scan / ⌨️ Type / 👇 Select — Mark Learner Fast</h2><p class="text-xs text-gray-500">Scan learner ID card → auto-marks. Or type ID. Or select learner + status. All update the list below instantly.</p>
+<div class="flex gap-1 mt-2"><button id="tabScan" onclick="setMarkMode('SCAN')" class="flex-1 py-2 rounded font-black bg-black text-white">📷 SCAN</button><button id="tabType" onclick="setMarkMode('TYPE')" class="flex-1 py-2 rounded font-black bg-gray-200">⌨️ TYPE</button><button id="tabSelect" onclick="setMarkMode('SELECT')" class="flex-1 py-2 rounded font-black bg-gray-200">👇 SELECT</button></div>
+
+<div id="modeScan" class="mt-2">
+<div class="bg-gray-900 text-white rounded p-3 text-center"><p class="text-sm">Point camera at learner ID card barcode / QR. Then pick status below first.</p>
+<div class="flex gap-1 mt-2"><button onclick="setScanStatus('PRESENT')" id="scanPresent" class="flex-1 py-2 rounded font-black bg-green-600 text-white">✅ PRESENT</button><button onclick="setScanStatus('ABSENT')" id="scanAbsent" class="flex-1 py-2 rounded font-black bg-gray-700">❌ ABSENT</button><button onclick="setScanStatus('LATE')" id="scanLate" class="flex-1 py-2 rounded font-black bg-gray-700">⏰ LATE</button></div>
+<p class="text-xs text-yellow-300 mt-1">Scan will mark as: <b id="scanStatusLabel">PRESENT</b></p>
+<video id="scanVideo" playsinline class="hidden mt-2"></video><p id="scanStatus" class="text-xs text-yellow-300 mt-1">Camera off</p>
+<div class="flex gap-2 mt-2"><button onclick="startScan()" class="bg-green-500 text-white flex-1 py-2 rounded font-black">📷 START CAMERA SCAN</button><button onclick="stopScan()" class="bg-red-600 text-white flex-1 py-2 rounded font-black">⏹ STOP</button></div>
+<p class="text-xs text-gray-400 mt-1">If camera not supported, paste scanned code here:</p><input id="scanManual" placeholder="Paste / type scanned Learner ID here → auto-marks" oninput="onScannedId(this.value)" class="border-2 rounded p-2 w-full text-black mt-1"></div>
+<p class="text-xs mt-1">Last scanned: <b id="lastScanned">—</b></p>
 </div>
 
-<div class="bg-white rounded-3xl p-4 mt-3 shadow">
-  <p id="regMsg" class="text-sm font-bold text-center min-h-[20px]"></p>
-
-  <label class="text-xs font-bold">FULL NAME *</label>
-  <input id="regName" placeholder="e.g. MR ZORMELO" class="border-2 rounded-lg px-3 py-2 w-full uppercase mb-2">
-
-  <label class="text-xs font-bold">EMAIL *</label>
-  <input id="regEmail" type="email" placeholder="you@school.co.za" class="border-2 rounded-lg px-3 py-2 w-full mb-2">
-
-  <label class="text-xs font-bold">PASSWORD * (6+ characters)</label>
-  <input id="regPass" type="password" placeholder="••••••••" class="border-2 rounded-lg px-3 py-2 w-full mb-2">
-
-  <label class="text-xs font-bold">CONFIRM PASSWORD *</label>
-  <input id="regPass2" type="password" placeholder="••••••••" class="border-2 rounded-lg px-3 py-2 w-full mb-2">
-
-  <label class="text-xs font-bold">SCHOOL EMIS *</label>
-  <input id="regEmis" placeholder="e.g. 700310854" class="border-2 rounded-lg px-3 py-2 w-full mb-2">
-
-  <label class="text-xs font-bold">SCHOOL NAME</label>
-  <input id="regSchool" placeholder="e.g. MAKHANANI SECONDARY" class="border-2 rounded-lg px-3 py-2 w-full uppercase mb-2">
-
-  <label class="text-xs font-bold">ROLE *</label>
-  <select id="regRole" class="border-2 rounded-lg px-3 py-2 w-full font-bold mb-2">
-    <option value="">Select Role...</option>
-    <option value="TEACHER">TEACHER</option>
-    <option value="HOD">HOD</option>
-    <option value="LIBRARIAN">LIBRARIAN</option>
-    <option value="PRINCIPAL">PRINCIPAL</option>
-  </select>
-
-  <!-- TEACHER / HOD FIELDS - Show only for TEACHER / HOD -->
-  <div id="teacherFields" class="hidden bg-yellow-50 border-2 border-yellow-400 rounded-xl p-3 mb-2">
-    <b class="text-sm">👩‍🏫 Teacher Details — Required for TEACHER / HOD</b>
-    <p class="text-xs text-gray-500 mb-2">This controls which books you see. Teacher sees ONLY own Department.</p>
-
-    <label class="text-xs font-bold">YOUR DEPARTMENT *</label>
-    <select id="regDept" class="border-2 rounded-lg px-3 py-2 w-full font-bold mb-2">
-      <option value="">Select Department...</option>
-      <option value="MATHEMATICS">MATHEMATICS</option>
-      <option value="COMMERCE">COMMERCE</option>
-      <option value="LANGUAGES">LANGUAGES</option>
-      <option value="SCIENCES">SCIENCES</option>
-      <option value="HUMANITIES">HUMANITIES</option>
-      <option value="TECHNOLOGY">TECHNOLOGY</option>
-      <option value="ARTS">ARTS</option>
-      <option value="LIFE ORIENTATION">LIFE ORIENTATION</option>
-    </select>
-
-    <label class="text-xs font-bold">YOUR SUBJECT *</label>
-    <input id="regSubject" placeholder="e.g. MATHEMATICS / BUSINESS STUDIES" class="border-2 rounded-lg px-3 py-2 w-full uppercase mb-2">
-
-    <label class="text-xs font-bold">YOUR CLASS / GRADE *</label>
-    <input id="regClass" placeholder="e.g. 10A / Grade 10" class="border-2 rounded-lg px-3 py-2 w-full uppercase mb-2">
-
-    <label class="text-xs font-bold">GRADE (Number only)</label>
-    <input id="regGrade" placeholder="e.g. 10" class="border-2 rounded-lg px-3 py-2 w-full mb-1">
-    <p class="text-xs text-gray-500">If you type 10A above, Grade auto-fills to 10.</p>
-  </div>
-
-  <button id="registerBtn" onclick="registerUser()" class="bg-black text-white py-3 rounded-full font-black w-full mt-2">✅ CREATE ACCOUNT</button>
-
-  <p class="text-center text-sm mt-3">Already have account? <a href="login.html" class="font-black text-blue-600 underline">Login here</a></p>
-  <p class="text-center text-xs mt-2"><a href="index.html" class="text-gray-500 underline">← Back to Home</a></p>
+<div id="modeType" class="mt-2 hidden">
+<div class="flex gap-1 mt-1"><button onclick="setScanStatus('PRESENT')" id="typePresent" class="flex-1 py-2 rounded font-black bg-green-600 text-white">✅ PRESENT</button><button onclick="setScanStatus('ABSENT')" id="typeAbsent" class="flex-1 py-2 rounded font-black bg-gray-200">❌ ABSENT</button><button onclick="setScanStatus('LATE')" id="typeLate" class="flex-1 py-2 rounded font-black bg-gray-200">⏰ LATE</button></div>
+<p class="text-xs mt-1">Typing will mark as: <b id="typeStatusLabel">PRESENT</b></p>
+<input id="typeLearnerId" placeholder="Type Learner ID + press Enter — e.g. 12345" onkeydown="if(event.key==='Enter'){onScannedId(this.value);this.value='';this.focus()}" class="border-2 rounded p-2 w-full mt-2">
+<button onclick="onScannedId(document.getElementById('typeLearnerId').value);document.getElementById('typeLearnerId').value=''" class="bg-black text-white w-full py-2 rounded font-black mt-2">✔ MARK THIS LEARNER</button>
+<p class="text-xs text-gray-500 mt-1">Tip: keep this box focused, type ID, Enter, next learner — fast line marking.</p>
 </div>
 
-<div class="text-center text-xs text-gray-400 mt-4">Xintimani Group Holdings (Pty) Ltd • 2026/934898/07</div>
+<div id="modeSelect" class="mt-2 hidden">
+<label class="font-bold text-xs block">👇 Select Learner (This Class Only)</label><select id="selLearner" class="border-2 rounded p-2 w-full font-black mt-1"><option value="">— Pick Learner —</option></select>
+<label class="font-bold text-xs block mt-2">👇 Select Status</label><select id="selStatus" class="border-2 rounded p-2 w-full font-black mt-1"><option>PRESENT</option><option>ABSENT</option><option>LATE</option></select>
+<button onclick="markSelected()" class="bg-black text-white w-full py-2 rounded font-black mt-2">✔ MARK SELECTED LEARNER</button>
+<p class="text-xs text-gray-500 mt-1">No typing, no camera — just pick + mark.</p>
+</div>
 </div>
 
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">👩🏾‍🎓 2. Mark Learners — My Class Only</h2>
+<div class="grid grid-cols-4 gap-2 mt-2 text-center"><div class="bg-gray-100 rounded p-2"><p class="text-xs font-bold">TOTAL</p><p class="font-black text-xl" id="cTotal">—</p></div><div class="bg-green-100 rounded p-2"><p class="text-xs font-bold">PRESENT</p><p class="font-black text-xl text-green-600" id="cPresent">—</p></div><div class="bg-red-100 rounded p-2"><p class="text-xs font-bold">ABSENT</p><p class="font-black text-xl text-red-600" id="cAbsent">—</p></div><div class="bg-yellow-100 rounded p-2"><p class="text-xs font-bold">LATE</p><p class="font-black text-xl text-yellow-600" id="cLate">—</p></div></div>
+<input id="rSearch" placeholder="Search learner / ID" oninput="renderLearners()" class="border-2 rounded p-2 w-full mt-2">
+<div id="learnersList" class="mt-2 space-y-1 text-sm max-h-[450px] overflow-auto"></div></div>
+
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">📲 3. Absent Alerts — Send To Parent</h2><p class="text-xs text-gray-500">Only ABSENT learners show here. Tap one button per learner. WhatsApp = instant. SMS = opens phone SMS app. Email = opens email app.</p>
+<div class="flex gap-2 mt-2"><button onclick="sendAllAbsentWhatsApp()" class="bg-green-500 text-white flex-1 py-2 rounded font-black">📲 SEND ALL ABSENT — WhatsApp</button><button onclick="sendAllAbsentEmail()" class="bg-blue-600 text-white flex-1 py-2 rounded font-black">📧 SEND ALL ABSENT — Email</button></div>
+<div id="absentList" class="mt-2 space-y-2 text-sm"></div></div>
+
+<div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">📜 Saved Registers — Today / My Classes</h2><div id="savedList" class="mt-2 space-y-1 text-sm max-h-[250px] overflow-auto"></div></div>
+<div class="bg-black text-white rounded-2xl p-4 mt-3 text-center text-xs"><p class="font-black">XINTIMANI GROUP • Reg 2026/934898/07 • We TRACK textbooks — We do NOT supply textbooks.</p></div></div>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-// ✅ YOUR REAL CONFIG - DO NOT CHANGE
-const firebaseConfig = {
-  apiKey: "AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",
-  authDomain: "makhanani-ltsm.firebaseapp.com",
-  databaseURL: "https://makhanani-ltsm-default-rtdb.firebaseio.com",
-  projectId: "makhanani-ltsm",
-  storageBucket: "makhanani-ltsm.firebasestorage.app",
-  messagingSenderId: "247180363183",
-  appId: "1:247180363183:web:4e5a399d4e306192e01b5a",
-  measurementId: "G-PEST1XFCR8"
+import {initializeApp} from 'firebase/app';import {getFirestore,collection,query,where,onSnapshot,addDoc} from 'firebase/firestore';
+const cfg={apiKey:"AIzaSyDPcF5zaCD6Mp9TfpiMPoc3xG0qSPwO7oA",authDomain:"makhanani-ltsm.firebaseapp.com",projectId:"makhanani-ltsm",storageBucket:"makhanani-ltsm.firebasestorage.app",messagingSenderId:"247180363183",appId:"1:247180363183:web:4e5a399d4e306192e01b5a"};const db=getFirestore(initializeApp(cfg));
+document.getElementById('who').textContent=S.name+' • '+S.role+' • EMIS '+S.emis;
+document.getElementById('schoolName').textContent=String(S.emis)==='700310854'?'WHS':String(S.emis)==='911360870'?'GSHS':'EMIS '+S.emis;
+let myClasses=(S.classes||[]).map(c=>String(c).toUpperCase()),mySubjects=(S.subjects||[]),myDepts=(S.departments||[]);
+document.getElementById('scope').textContent='🔒 My Classes: '+(myClasses.join(', ')||'ALL')+' • My Subjects: '+(mySubjects.join(', ')||'ALL');
+let learners=[],marks={};
+let savedRegs=[];
+let markMode='SCAN',scanStatusToMark='PRESENT';
+function esc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+function cleanPhone(p){let d=String(p||'').replace(/[^0-9]/g,'');if(d.startsWith('0'))d='27'+d.slice(1);return d}
+function getClassLearners(){let cls=document.getElementById('rClass').value;if(!cls)return [];return learners.filter(l=>String(l.class||'').toUpperCase()===cls)}
+function counts(){let list=getClassLearners();let p=0,a=0,l=0;list.forEach(x=>{let m=marks[x.learnerId||x.id]||'PRESENT';if(m==='PRESENT')p++;else if(m==='ABSENT')a++;else if(m==='LATE')l++;});document.getElementById('cTotal').textContent=list.length;document.getElementById('cPresent').textContent=p;document.getElementById('cAbsent').textContent=a;document.getElementById('cLate').textContent=l}
+/* --- SCAN / TYPE / SELECT MODE --- */
+window.setMarkMode=(m)=>{
+  markMode=m;
+  ['Scan','Type','Select'].forEach(t=>{document.getElementById('tab'+t).className='flex-1 py-2 rounded font-black '+(t.toUpperCase()===m?'bg-black text-white':'bg-gray-200')});
+  document.getElementById('modeScan').classList.toggle('hidden',m!=='SCAN');
+  document.getElementById('modeType').classList.toggle('hidden',m!=='TYPE');
+  document.getElementById('modeSelect').classList.toggle('hidden',m!=='SELECT');
+  if(m!=='SCAN')stopScan();
+  if(m==='SELECT')refreshSelLearner();
+  if(m==='TYPE')setTimeout(()=>document.getElementById('typeLearnerId').focus(),100);
 };
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
-
-// Show / Hide Teacher Fields
-document.getElementById('regRole').addEventListener('change', (e)=>{
-  let show = (e.target.value==='TEACHER' || e.target.value==='HOD');
-  document.getElementById('teacherFields').classList.toggle('hidden', !show);
-});
-
-// Auto-fill Grade from Class e.g. 10A -> 10
-document.getElementById('regClass').addEventListener('input', (e)=>{
-  let g = String(e.target.value||'').replace(/[^0-9]/g,'');
-  document.getElementById('regGrade').value = g;
-});
-
-window.registerUser = async ()=>{
-  let msg = document.getElementById('regMsg');
-  let btn = document.getElementById('registerBtn');
-  let name = String(document.getElementById('regName').value||'').trim().toUpperCase();
-  let email = String(document.getElementById('regEmail').value||'').trim().toLowerCase();
-  let pass = document.getElementById('regPass').value;
-  let pass2 = document.getElementById('regPass2').value;
-  let emis = String(document.getElementById('regEmis').value||'').trim();
-  let school = String(document.getElementById('regSchool').value||'').trim().toUpperCase();
-  let role = document.getElementById('regRole').value;
-  let dept = document.getElementById('regDept').value;
-  let subject = String(document.getElementById('regSubject').value||'').trim().toUpperCase();
-  let className = String(document.getElementById('regClass').value||'').trim().toUpperCase();
-  let grade = String(document.getElementById('regGrade').value||'').trim() || className.replace(/[^0-9]/g,'');
-
-  // Validation
-  if(!name || !email || !pass || !emis || !role){ msg.innerHTML='❌ Fill Name, Email, Password, EMIS, Role'; return; }
-  if(pass.length < 6){ msg.innerHTML='❌ Password must be 6+ characters'; return; }
-  if(pass !== pass2){ msg.innerHTML='❌ Passwords do not match'; return; }
-  if(!emis.match(/^[0-9]{5,}$/)){ msg.innerHTML='❌ EMIS must be numbers only, e.g. 700310854'; return; }
-  if((role==='TEACHER' || role==='HOD') && (!dept || !subject || !className)){
-    msg.innerHTML='❌ TEACHER / HOD must select Department + Subject + Class'; return;
-  }
-
-  btn.disabled = true; btn.innerHTML = '⏳ Creating...';
-  msg.innerHTML = '⏳ Creating account...';
-
+window.setScanStatus=(s)=>{
+  scanStatusToMark=s;
+  document.getElementById('scanStatusLabel').textContent=s;
+  document.getElementById('typeStatusLabel').textContent=s;
+  ['scanPresent','scanAbsent','scanLate','typePresent','typeAbsent','typeLate'].forEach(id=>{
+    let el=document.getElementById(id);if(!el)return;
+    let isActive=(id.toLowerCase().includes(s.toLowerCase()));
+    el.className='flex-1 py-2 rounded font-black '+(isActive?(s==='PRESENT'?'bg-green-600 text-white':s==='ABSENT'?'bg-red-600 text-white':'bg-yellow-500 text-black'):'bg-gray-200');
+  });
+};
+function refreshSelLearner(){
+  let sl=document.getElementById('selLearner');let cur=sl.value;
+  sl.innerHTML='<option value="">— Pick Learner —</option>'+getClassLearners().map(l=>`<option value="${esc(l.learnerId||l.id)}">${esc(l.name||l.learnerName)} • ID ${esc(l.learnerId||l.id)} • ${esc(l.class)}</option>`).join('');
+  sl.value=cur;
+}
+window.markSelected=()=>{
+  let id=document.getElementById('selLearner').value;let st=document.getElementById('selStatus').value;
+  if(!id){alert('Pick a learner first');return}
+  onScannedId(id,st);
+};
+window.onScannedId=(raw,forcedStatus)=>{
+  let id=String(raw||'').trim();if(!id)return;
+  let l=getClassLearners().find(x=>String(x.learnerId||x.id)===String(id));
+  if(!l){document.getElementById('rMsg').textContent='❌ Learner ID '+id+' not found in '+document.getElementById('rClass').value+' — check class or TYPE mode';document.getElementById('lastScanned').textContent='❌ Not found: '+id;return}
+  let st=forcedStatus||scanStatusToMark;
+  marks[l.learnerId||l.id]=st;
+  document.getElementById('lastScanned').textContent='✅ '+l.name+' • '+id+' → '+st;
+  document.getElementById('rMsg').textContent='✅ Marked '+l.name+' → '+st;
+  if(navigator.vibrate)navigator.vibrate(150);
+  renderLearners();
+};
+/* --- CAMERA SCAN --- */
+let scanStream=null,scanTimer=null;
+window.startScan=async()=>{
+  let st=document.getElementById('scanStatus');
+  if(!navigator.mediaDevices){st.textContent='❌ Camera not supported — use TYPE or SELECT, or paste code.';return}
   try{
-    // 1. Create Auth user
-    let cred = await createUserWithEmailAndPassword(auth, email, pass);
-    let uid = cred.user.uid;
-
-    // 2. Save profile in Firestore - WITH DEPARTMENT
-    await setDoc(doc(db,'users',uid), {
-      name, email, role,
-      emis: String(emis),
-      schoolName: school || '',
-      department: dept || '',
-      subject: subject || '',
-      className: className || '',
-      class: className || '',
-      grade: grade || '',
-      createdAt: new Date().toISOString()
-    });
-
-    // 3. Save session for auto-login
-    localStorage.setItem('session', JSON.stringify({ uid, name, email, role, emis:String(emis), schoolName:school, department:dept||'', subject:subject||'', className:className||'', class:className||'', grade:grade||'' }));
-
-    msg.innerHTML = '✅ Account created! Redirecting...';
-    // 4. Redirect by role
-    setTimeout(()=>{
-      if(role==='TEACHER') window.location.href='teacher-dashboard.html';
-      else if(role==='HOD') window.location.href='hod-dashboard.html';
-      else if(role==='LIBRARIAN') window.location.href='librarian-dashboard.html';
-      else if(role==='PRINCIPAL') window.location.href='principal-dashboard.html';
-      else window.location.href='login.html';
-    }, 800);
-
-  }catch(e){
-    btn.disabled = false; btn.innerHTML = '✅ CREATE ACCOUNT';
-    // Friendly errors
-    if(e.code==='auth/email-already-in-use') msg.innerHTML='❌ Email already registered. Go to Login.';
-    else if(e.code==='auth/invalid-email') msg.innerHTML='❌ Invalid email';
-    else if(e.code==='auth/weak-password') msg.innerHTML='❌ Password too weak — 6+ characters';
-    else msg.innerHTML='❌ '+e.message;
-    console.error(e);
-  }
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    let v=document.getElementById('scanVideo');v.classList.remove('hidden');v.srcObject=scanStream;await v.play();
+    st.textContent='📷 Camera ON — point at learner ID barcode / QR... Marking as '+scanStatusToMark;
+    if('BarcodeDetector' in window){
+      let det=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','upc_a','qr_code']});
+      scanTimer=setInterval(async()=>{try{let codes=await det.detect(v);if(codes.length){onScannedId(codes[0].rawValue);}}catch(e){}},500);
+    }else{st.textContent='⚠️ BarcodeDetector not supported in this browser — use paste box / TYPE / SELECT.'}
+  }catch(e){st.textContent='❌ Camera blocked: '+(e.message||e)+' — use TYPE or SELECT.'}
 };
-</script>
-</body>
-</html>
+window.stopScan=()=>{
+  if(scanTimer)clearInterval(scanTimer);scanTimer=null;
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+  let v=document.getElementById('scanVideo');if(v){v.classList.add('hidden');v.srcObject=null}
+  let st=document.getElementById('scanStatus');if(st&&st.textContent.includes('Camera ON'))st.textContent='Camera off';
+};
+window.renderLearners=()=>{
+  let cls=document.getElementById('rClass').value;
+  if(!cls){document.getElementById('learnersList').innerHTML='Pick a class above first.';return}
+  let q=(document.getElementById('rSearch').value||'').toLowerCase();
+  let list=getClassLearners().filter(l=>!q||((l.name||l.learnerName||'')+' '+(l.learnerId||l.id||'')).toLowerCase().includes(q));
+  document.getElementById('learnersList').innerHTML=list.map(l=>{
+    let id=l.learnerId||l.id;let m=marks[id]||'PRESENT';
+    let btn=(label,val,col)=>`<button onclick="setMark('${esc(id)}','${val}')" class="${m===val?col+' text-white':'bg-gray-100'} px-2 py-1 rounded font-black text-xs">${label}</button>`;
+    return `<div class="border rounded p-2 flex justify-between flex-wrap gap-1"><span><b>${l.name||l.learnerName}</b> • ID ${id} • ${l.class} • Grade ${l.grade} • Parent: ${l.parentName||l.guardian||'—'} • ${l.parentPhone||l.parentWhatsapp||l.phone||'No phone'}</span><div class="flex gap-1">${btn('✅ PRESENT','PRESENT','bg-green-600')}${btn('❌ ABSENT','ABSENT','bg-red-600')}${btn('⏰ LATE','LATE','bg-yellow-500')}</div></div>`;
+  }).join('')||'No learners in this class.';
+  counts();renderAbsent();refreshSelLearner();
+};
+window.setMark=(id,val)=>{marks[id]=val;renderLearners()};
+window.markAll=(val)=>{getClassLearners().forEach(l=>{marks[l.learnerId||l.id]=val});renderLearners()};
+function absentLearners(){return getClassLearners().filter(l=>marks[l.learnerId||l.id]==='ABSENT')}
+function absentMsg(l){
+  let date=document.getElementById('rDate').value||new Date().toISOString().slice(0,10);
+  let period=document.getElementById('rPeriod').value;
+  let subj=document.getElementById('rSubject').value||'Class';
+  let cls=document.getElementById('rClass').value;
+  return `*ABSENT ALERT — MAKHANANI LTSM*\n\nDear Parent / Guardian of ${l.name||l.learnerName},\n\nYour child ${l.name||l.learnerName} (ID: ${l.learnerId||l.id}, Class: ${cls}, Grade: ${l.grade}) was marked ABSENT on ${date} — ${period} — ${subj}.\n\nTeacher: ${S.name}\nSchool EMIS: ${S.emis}\n\nIf your child is sick / at home, please reply to confirm. If this is a mistake, please contact the school.\n\n— Makhanani LTSM • Xintimani Group • 078 023 3263`;
+}
+function renderAbsent(){
+  let list=absentLearners();
+  document.getElementById('absentList').innerHTML=list.map(l=>{
+    let phone=cleanPhone(l.parentPhone||l.parentWhatsapp||l.phone||'');
+    let email=l.parentEmail||l.email||'';
+    return `<div class="border border-red-300 rounded p-3 bg-red-50"><b>❌ ${l.name||l.learnerName}</b> • ${l.class} • Parent: ${l.parentName||l.guardian||'—'} • Phone: ${phone||'No phone'} • Email: ${email||'No email'}
+    <div class="flex gap-1 flex-wrap mt-2">
+    <button onclick="sendOneWhatsApp('${esc(l.learnerId||l.id)}')" class="bg-green-500 text-white px-3 py-1 rounded font-black text-xs">📲 WhatsApp Parent</button>
+    <button onclick="sendOneSMS('${esc(l.learnerId||l.id)}')" class="bg-black text-white px-3 py-1 rounded font-black text-xs">💬 SMS Parent</button>
+    <button onclick="sendOneEmail('${esc(l.learnerId||l.id)}')" class="bg-blue-600 text-white px-3 py-1 rounded font-black text-xs">📧 Email Parent</button>
+    </div></div>`;
+  }).join('')||'No absent learners in this period. 🎉';
+}
+window.sendOneWhatsApp=(id)=>{
+  let l=getClassLearners().find(x=>String(x.learnerId||x.id)===String(id));if(!l)return;
+  let phone=cleanPhone(l.parentPhone||l.parentWhatsapp||l.phone||'');
+  if(!phone){alert('No parent phone for '+l.name);return}
+  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(absentMsg(l)));
+};
+window.sendOneSMS=(id)=>{
+  let l=getClassLearners().find(x=>String(x.learnerId||x.id)===String(id));if(!l)return;
+  let phone=cleanPhone(l.parentPhone||l.parentWhatsapp||l.phone||'');
+  if(!phone){alert('No parent phone for '+l.name);return}
+  window.location.href='sms:'+phone+'?body='+encodeURIComponent(absentMsg(l));
+};
+window.sendOneEmail=(id)=>{
+  let l=getClassLearners().find(x=>String(x.learnerId||x.id)===String(id));if(!l)return;
+  let email=l.parentEmail||l.email||'';
+  if(!email){if(!confirm('No parent email for '+l.name+'. Send to info@xintimani.co.za instead?'))return;email='info@xintimani.co.za';}
+  let subj=encodeURIComponent('Absent Alert — '+(l.name||l.learnerName)+' — '+document.getElementById('rDate').value+' — '+document.getElementById('rClass').value);
+  window.location.href='mailto:'+email+'?subject='+subj+'&body='+encodeURIComponent(absentMsg(l));
+};
+window.sendAllAbsentWhatsApp=()=>{
+  let list=absentLearners();if(!list.length){alert('No absent learners');return}
+  list.forEach((l,i)=>{setTimeout(()=>sendOneWhatsApp(l.learnerId||l.id),i*800)});
+  alert('Opening WhatsApp for '+list.length+' absent parents — send each one.');
+};
+window.sendAllAbsentEmail=()=>{
+  let list=absentLearners();if(!list.length){alert('No absent learners');return}
+  let emails=list.map(l=>l.parentEmail||l.email||'').filter(Boolean);
+  let body=list.map(l=>absentMsg(l)).join('\n\n---\n\n');
+  let to=emails.length?emails.join(','):'info@xintimani.co.za';
+  window.location.href='mailto:'+to+'?subject='+encodeURIComponent('Absent Alert — '+document.getElementById('rClass').value+' — '+document.getElementById('rDate').value)+'&body='+encodeURIComponent(body);
+  alert('Email opened for '+list.length+' absent learners.');
+};
+window.saveRegister=async()=>{
+  let cls=document.getElementById('rClass').value,date=document.getElementById('rDate').value,period=document.getElementById('rPeriod').value,subj=document.getElementById('rSubject').value;
+  if(!cls||!date){document.getElementById('rMsg').textContent='❌ Pick Class + Date';return}
+  let list=getClassLearners();
+  if(!list.length){document.getElementById('rMsg').textContent='❌ No learners in this class';return}
+  let rows=list.map(l=>({learnerId:l.learnerId||l.id,learnerName:l.name||l.learnerName,class:l.class,grade:l.grade,status:marks[l.learnerId||l.id]||'PRESENT',parentName:l.parentName||l.guardian||'',parentPhone:l.parentPhone||l.parentWhatsapp||l.phone||'',parentEmail:l.parentEmail||l.email||''}));
+  try{
+    await addDoc(collection(db,'registers'),{emis:String(S.emis),teacher:S.name,date,class:cls,period,subject:subj,rows,present:rows.filter(r=>r.status==='PRESENT').length,absent:rows.filter(r=>r.status==='ABSENT').length,late:rows.filter(r=>r.status==='LATE').length,createdAt:new Date().toISOString()});
+    document.getElementById('rMsg').textContent='✅ Register saved — '+cls+' • '+date+' • '+period+' • Present '+rows.filter(r=>r.status==='PRESENT').length+' • Absent '+rows.filter(r=>r.status==='ABSENT').length;
+    let abs=rows.filter(r=>r.status==='ABSENT');
+    if(abs.length&&confirm('✅ Saved. '+abs.length+' absent. Send WhatsApp alerts to parents now?'))sendAllAbsentWhatsApp();
+  }catch(e){document.getElementById('rMsg').textContent='❌ Failed: '+(e.message||e)}
+};
+onSnapshot(query(collection(db,'learners'),where('emis','==',String(S.emis))),s=>{
+  let all=s.docs.map(d=>d.data());
+  learners=myClasses.length?all.filter(l=>myClasses.includes(String(l.class||'').toUpperCase())):all;
+  let cs=document.getElementById('rClass');let cur=cs.value;cs.innerHTML='<option value="">— Pick My Class —</option>'+myClasses.map(c=>`<option>${c}</option>`).join('');cs.value=cur||myClasses[0]||'';
+  let ss=document.getElementById('rSubject');let curS=ss.value;ss.innerHTML='<option value="">— Subject —</option>'+(mySubjects.length?mySubjects:[...new Set(learners.map(l=>l.subject).filter(Boolean))]).map(x=>`<option>${x}</option>`).join('');ss.value=curS;
+  renderLearners();
+});
+onSnapshot(query(collection(db,'registers'),where('emis','==',String(S.emis))),s=>{
+  savedRegs=s.docs.map(d=>d.data()).filter(r=>!myClasses.length||myClasses.includes(String(r.class).toUpperCase()));
+  document.getElementById('savedList').innerHTML=savedRegs.slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,20).map(r=>`<div class="border rounded p-2 flex justify-between flex-wrap"><span><b>${r.class}</b> • ${r.date} • ${r.period} • ${r.subject} • Teacher ${r.teacher}</span><span>✅ ${r.present} • ❌ ${r.absent} • ⏰ ${r.late}</span></div>`).join('')||'No saved registers yet.';
+});
+document.getElementById('rDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('rClass').addEventListener('change',()=>{marks={};renderLearners()});
+document.getElementById('rDate').addEventListener('change',renderLearners);
+</script></body></html>
