@@ -6,13 +6,12 @@
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
 <input type="date" id="rDate" class="border-2 rounded p-2">
 <select id="rClass" class="border-2 rounded p-2 font-black"><option value="">— Pick My Class —</option></select>
-<select id="rPeriod" class="border-2 rounded p-2 font-black"><option>Period 1 — 07:30</option><option>Period 2 — 08:20</option><option>Period 3 — 09:10</option><option>Break — 10:00</option><option>Period 4 — 10:20</option><option>Period 5 — 11:10</option><option>Period 6 — 12:00</option><option>Period 7 — 12:50</option><option>Period 8 — 13:40</option></select>
+<select id="rPeriod" class="border-2 rounded p-2 font-black"><option>Period 1</option><option>Period 2</option><option>Period 3</option><option>Break</option><option>Period 4</option><option>Period 5</option><option>Period 6</option><option>Period 7</option><option>Period 8</option></select>
 <select id="rSubject" class="border-2 rounded p-2 font-black"><option value="">— Subject —</option></select>
 </div>
 <div class="flex gap-2 mt-2"><button onclick="markAll('PRESENT')" class="bg-green-600 text-white flex-1 py-2 rounded font-black">✅ ALL PRESENT</button><button onclick="markAll('ABSENT')" class="bg-red-600 text-white flex-1 py-2 rounded font-black">❌ ALL ABSENT</button><button onclick="saveRegister()" class="bg-black text-white flex-1 py-2 rounded font-black">💾 SAVE REGISTER</button></div>
 <p id="rMsg" class="text-sm font-bold mt-1"></p></div>
 
-<!-- SCAN / TYPE / SELECT TO MARK -->
 <div class="bg-white rounded-2xl p-4 mt-3"><h2 class="font-black">📷 Scan / ⌨️ Type / 👇 Select — Mark Learner Fast</h2><p class="text-xs text-gray-500">Scan learner ID card → auto-marks. Or type ID. Or select learner + status. All update the list below instantly.</p>
 <div class="flex gap-1 mt-2"><button id="tabScan" onclick="setMarkMode('SCAN')" class="flex-1 py-2 rounded font-black bg-black text-white">📷 SCAN</button><button id="tabType" onclick="setMarkMode('TYPE')" class="flex-1 py-2 rounded font-black bg-gray-200">⌨️ TYPE</button><button id="tabSelect" onclick="setMarkMode('SELECT')" class="flex-1 py-2 rounded font-black bg-gray-200">👇 SELECT</button></div>
 
@@ -67,7 +66,6 @@ function esc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
 function cleanPhone(p){let d=String(p||'').replace(/[^0-9]/g,'');if(d.startsWith('0'))d='27'+d.slice(1);return d}
 function getClassLearners(){let cls=document.getElementById('rClass').value;if(!cls)return [];return learners.filter(l=>String(l.class||'').toUpperCase()===cls)}
 function counts(){let list=getClassLearners();let p=0,a=0,l=0;list.forEach(x=>{let m=marks[x.learnerId||x.id]||'PRESENT';if(m==='PRESENT')p++;else if(m==='ABSENT')a++;else if(m==='LATE')l++;});document.getElementById('cTotal').textContent=list.length;document.getElementById('cPresent').textContent=p;document.getElementById('cAbsent').textContent=a;document.getElementById('cLate').textContent=l}
-/* --- SCAN / TYPE / SELECT MODE --- */
 window.setMarkMode=(m)=>{
   markMode=m;
   ['Scan','Type','Select'].forEach(t=>{document.getElementById('tab'+t).className='flex-1 py-2 rounded font-black '+(t.toUpperCase()===m?'bg-black text-white':'bg-gray-200')});
@@ -109,7 +107,6 @@ window.onScannedId=(raw,forcedStatus)=>{
   if(navigator.vibrate)navigator.vibrate(150);
   renderLearners();
 };
-/* --- CAMERA SCAN --- */
 let scanStream=null,scanTimer=null;
 window.startScan=async()=>{
   let st=document.getElementById('scanStatus');
